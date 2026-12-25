@@ -1882,9 +1882,19 @@ async function emailReportPdf(){
   const duplicate=main.querySelector('#rgSharedGreetingBox');
   if(duplicate)duplicate.remove();
   // Reuse and relocate the already-existing print/import/export controls only.
-  const wanted=[...main.querySelectorAll('button,input[type="button"],input[type="submit"]')].filter(el=>{
+  const candidates=[...main.querySelectorAll('button,input[type="button"],input[type="submit"]')];
+  const actionType=el=>{
    const t=txt(el)||String(el.value||'').toLowerCase();
-   return /^(print|print \/ save pdf|excel import|import|excel export|export)$/.test(t)||/print/.test(t);
+   if(/print/.test(t))return 'print';
+   if(/^(excel import|import)$/.test(t))return 'import';
+   if(/^(excel export|export)$/.test(t))return 'export';
+   return '';
+  };
+  const wanted=[],seen=new Set();
+  candidates.forEach(el=>{
+   const type=actionType(el);if(!type)return;
+   if(seen.has(type)){el.remove();return;}
+   seen.add(type);wanted.push(el);
   });
   const oldBox=main.querySelector('.rg-action-box'); if(oldBox)oldBox.remove();
   main.querySelectorAll('.rg-action-box-title').forEach(x=>x.remove());
