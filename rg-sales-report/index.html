@@ -286,6 +286,32 @@ header.top{position:sticky!important;top:0!important;z-index:200!important}
 <link rel="apple-touch-icon" href="./Icon/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style id="v49-navigation-language-about-fixes">
+/* Navigation: first/company/login page has none; after login desktop left, mobile bottom. */
+@media (min-width:901px){#tabs{display:flex!important}#tabs.hidden{display:none!important}#mobileNav{display:none!important}}
+@media (max-width:900px){.workspace{display:block!important;min-height:calc(100vh - 60px)!important}#tabs{display:none!important}#mobileNav{display:flex!important;position:fixed;left:0;right:0;bottom:0;z-index:80;background:var(--surface);border-top:1px solid var(--border);padding:7px 4px calc(7px + env(safe-area-inset-bottom));justify-content:space-around;box-shadow:0 -2px 10px #14233a10}#mobileNav.hidden,#mobileNav.hidden{display:none!important}#mobileNav .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 2px;font-size:12px}#main{padding-bottom:90px!important}}
+.box-section.form-closed{display:none!important}
+
+/* RG Sales Report: hide number steppers only on Rate and weight inputs. */
+#entryForm input[name="rate"],
+#entryForm input[name="billedWeight"],
+#entryForm input[name="actualWeight"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+#entryForm input[name="rate"]::-webkit-inner-spin-button,
+#entryForm input[name="rate"]::-webkit-outer-spin-button,
+#entryForm input[name="billedWeight"]::-webkit-inner-spin-button,
+#entryForm input[name="billedWeight"]::-webkit-outer-spin-button,
+#entryForm input[name="actualWeight"]::-webkit-inner-spin-button,
+#entryForm input[name="actualWeight"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+</style>
+<style id="v57-incomplete-row-edit">.incomplete-entry-row{cursor:pointer}.incomplete-entry-row:hover{background:var(--green2)}.incomplete-entry-row:focus-within{outline:2px solid var(--green);outline-offset:-2px}</style>
+<style id="v56-incomplete-miti-sort">.incomplete-miti-sort{all:unset;display:inline-flex;align-items:center;gap:5px;justify-content:center;cursor:pointer;font:inherit;font-weight:inherit;color:inherit;width:100%;min-height:28px}.incomplete-miti-sort span{font-size:10px;opacity:.8}</style>
 </head><body><!-- PINNED UPDATE COMMENT — V56 INCOMPLETE LIST MITI SORT
 Click the Incomplete Entry Reminders MITI heading to toggle ascending/descending order.
 PINNED UPDATE COMMENT — V55 STICKY HEADER + NAVIGATION: Header and navigation remain fixed in view while page content scrolls.\nPINNED UPDATE COMMENT — V51 REPORT SCROLL FIX: Report preview table supports vertical page scrolling and horizontal table scrolling on touch devices.
@@ -738,29 +764,3 @@ const oldToast=window.toast;if(typeof oldToast==='function')window.toast=functio
 const mo=new MutationObserver(()=>{if((localStorage.getItem('rg_sales_language')||'en')==='ne')apply()});mo.observe(document.getElementById('main')||document.body,{childList:true,subtree:true});
 })();
 </script></body></html>
-<style id="v49-navigation-language-about-fixes">
-/* Navigation: first/company/login page has none; after login desktop left, mobile bottom. */
-@media (min-width:901px){#tabs{display:flex!important}#tabs.hidden{display:none!important}#mobileNav{display:none!important}}
-@media (max-width:900px){.workspace{display:block!important;min-height:calc(100vh - 60px)!important}#tabs{display:none!important}#mobileNav{display:flex!important;position:fixed;left:0;right:0;bottom:0;z-index:80;background:var(--surface);border-top:1px solid var(--border);padding:7px 4px calc(7px + env(safe-area-inset-bottom));justify-content:space-around;box-shadow:0 -2px 10px #14233a10}#mobileNav.hidden,#mobileNav.hidden{display:none!important}#mobileNav .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 2px;font-size:12px}#main{padding-bottom:90px!important}}
-.box-section.form-closed{display:none!important}
-
-/* RG Sales Report: hide number steppers only on Rate and weight inputs. */
-#entryForm input[name="rate"],
-#entryForm input[name="billedWeight"],
-#entryForm input[name="actualWeight"] {
-  -moz-appearance: textfield;
-  appearance: textfield;
-}
-#entryForm input[name="rate"]::-webkit-inner-spin-button,
-#entryForm input[name="rate"]::-webkit-outer-spin-button,
-#entryForm input[name="billedWeight"]::-webkit-inner-spin-button,
-#entryForm input[name="billedWeight"]::-webkit-outer-spin-button,
-#entryForm input[name="actualWeight"]::-webkit-inner-spin-button,
-#entryForm input[name="actualWeight"]::-webkit-outer-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
-
-</style>
-<style id="v57-incomplete-row-edit">.incomplete-entry-row{cursor:pointer}.incomplete-entry-row:hover{background:var(--green2)}.incomplete-entry-row:focus-within{outline:2px solid var(--green);outline-offset:-2px}</style>
-<style id="v56-incomplete-miti-sort">.incomplete-miti-sort{all:unset;display:inline-flex;align-items:center;gap:5px;justify-content:center;cursor:pointer;font:inherit;font-weight:inherit;color:inherit;width:100%;min-height:28px}.incomplete-miti-sort span{font-size:10px;opacity:.8}</style>
