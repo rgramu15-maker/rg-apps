@@ -3,8 +3,8 @@ const APP_SHELL = [
   './',
   './index.html',
   './manifest.json',
-  './icons/icon-192.png',
-  './icons/icon-512.png'
+  './Icon/icon-192.png',
+  './Icon/icon-512.png'
 ];
 
 self.addEventListener('install', event => {
