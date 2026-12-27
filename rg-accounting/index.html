@@ -706,6 +706,11 @@ body:not(.portalbody) .greeting-box{display:block}
  .mobile-form-collapsed{display:none!important}
  .main{padding-bottom:145px!important}
 }
+
+/* Income & Expense: keep the only vertical rule at the Income/Expense split in preview and print. */
+.report-preview table.income-expense-table th,.report-preview table.income-expense-table td{border-left:0!important;border-right:0!important;}
+.report-preview table.income-expense-table th:nth-child(2),.report-preview table.income-expense-table td:nth-child(2){border-right:1px solid #66736b!important;}
+@media print{.report-preview table.income-expense-table th,.report-preview table.income-expense-table td{border-left:0!important;border-right:0!important;}.report-preview table.income-expense-table th:nth-child(2),.report-preview table.income-expense-table td:nth-child(2){border-right:1px solid #333!important;}}
 </style>
 <style>
 @media screen{
