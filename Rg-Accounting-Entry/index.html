@@ -23,7 +23,7 @@ textarea{min-height:78px;resize:vertical}.full{grid-column:1/-1}.actions{display
 button{border:0;border-radius:9px;padding:11px 17px;font:600 14px system-ui;cursor:pointer;min-height:42px}.primary{background:var(--blue);color:white}.secondary{background:#e8f3ea;color:#26372c}.outline{background:white;border:1px solid var(--line);color:var(--ink)}
 .entry-panel[hidden]{display:none}.page-actions .action-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.page-actions button{width:100%}@media(max-width:560px){.page-actions .action-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.toolbar h2{margin:0}
 .tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:650px}th,td{padding:10px 9px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}th{background:var(--blue2);font-size:13px}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}.summary{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.chip{background:#eaf5ec;border:1px solid var(--line);border-radius:9px;padding:9px 12px}.chip b{margin-left:5px}
-.empty{text-align:center;color:var(--muted);padding:24px}.small{font-size:12px;color:var(--muted)}.rowbtn{padding:5px 9px;min-height:30px;background:#fff0f0;color:var(--red)}
+.empty{text-align:center;color:var(--muted);padding:24px}.small{font-size:12px;color:var(--muted)}.ledger-particulars{white-space:normal!important;min-width:180px}.ledger-particulars>div+div{margin-top:3px}.ledger-opposite{font-weight:650}.ledger-narration{font-size:12px;color:var(--muted);white-space:normal}.rowbtn{padding:5px 9px;min-height:30px;background:#fff0f0;color:var(--red)}
 @media(max-width:899px){.formgrid{grid-template-columns:1fr}.full{grid-column:auto}.panel{padding:14px}header.app-header{padding:12px 15px}}
 .app-page{display:none}.app-page.active{display:block}
 .bottom-nav{position:fixed;z-index:1200;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:0;background:#fff;border-top:1px solid var(--line);box-shadow:0 -3px 14px #163d2410;padding:7px max(10px,calc((100% - 1050px)/2));}
@@ -99,6 +99,8 @@ body{padding-bottom:76px}@media(min-width:900px){body{padding-bottom:0}}
  #ledgerPreview th,#ledgerPreview td{border:0!important;border-bottom:1px solid #777!important;padding:2mm 1.5mm!important;white-space:normal!important;overflow-wrap:anywhere!important}
  #ledgerPreview th{background:#eee!important;color:#111!important}
  #ledgerPreview .summary{display:none!important}
+ #ledgerPreview table.ledger-print-table tbody tr > td:not(.ledger-particulars){vertical-align:middle!important}
+ #ledgerPreview table.ledger-print-table tbody tr > td.ledger-particulars{vertical-align:top!important}
 }
 
 /* SHARED OPTION FIELD STYLE — Entry Type design is the standard for all current and future option fields. */
@@ -1601,7 +1603,7 @@ function renderLedger(){
   const a=entrySides(e),d=a.dr===account?Number(e.amount):0,c=a.cr===account?Number(e.amount):0;
   debit+=d;credit+=c;balance+=c-d;
   const side=balance>0?'Cr.':balance<0?'Dr.':'';
-  html+=`<tr><td>${esc(nd(e.date))}</td><td>${esc(dateLabel(e.date))}</td><td>${esc(e.narration)}</td><td class="num">${d?money(d):'—'}</td><td class="num">${c?money(c):'—'}</td><td class="num">${money(Math.abs(balance))}${side?' '+sideLabel(side):''}</td></tr>`;
+  html+=`<tr><td>${esc(nd(e.date))}</td><td>${esc(dateLabel(e.date))}</td><td class="ledger-particulars"><div class="ledger-opposite">${d?'To':'By'} ${esc(d?a.cr:a.dr)}</div><div class="ledger-narration">${esc(e.narration)}</div></td><td class="num">${d?money(d):'—'}</td><td class="num">${c?money(c):'—'}</td><td class="num">${money(Math.abs(balance))}${side?' '+sideLabel(side):''}</td></tr>`;
  });
  const accountInfo=accountDetails[account]||{};
  const periodFrom=from?nd(from):(ne?'सुरुवात':'Beginning'),periodTo=to?nd(to):(ne?'आज':'Today');
