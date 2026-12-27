@@ -612,6 +612,17 @@ Only the downloadable filename increments.
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RG Accounting Entry">
+
+<style id="ledger-print-vertical-alignment-fix">
+@media print {
+  #ledgerPreview table.ledger-print-table tbody tr > td:not(.ledger-particulars) {
+    vertical-align: middle !important;
+  }
+  #ledgerPreview table.ledger-print-table tbody tr > td.ledger-particulars {
+    vertical-align: top !important;
+  }
+}
+</style>
 </head>
 <body>
 <section id="companyPortal" aria-label="Company portal"></section>
