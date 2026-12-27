@@ -584,7 +584,7 @@ header.app-header .app-logo img{display:block;background:transparent!important;b
 
 </style>
 <style>
-/* Income & Expense: uniform outer and horizontal borders; exactly one center divider. */
+/* Income & Expense: single 1px border system; no shadows. */
 #reportDetailPage table.income-exp-print-table{
  border:1px solid #66736b!important;
  border-collapse:collapse!important;
@@ -603,12 +603,13 @@ header.app-header .app-logo img{display:block;background:transparent!important;b
 #reportDetailPage table.income-exp-print-table tr > :last-child{
  border-right:1px solid #66736b!important;
 }
-/* Divider is after all three Income columns, not inside the Income group. */
+/* Only the divider between the complete Income and Expense groups. */
 #reportDetailPage table.income-exp-print-table thead tr:first-child th:nth-child(2),
 #reportDetailPage table.income-exp-print-table thead tr:nth-child(2) th:nth-child(4),
 #reportDetailPage table.income-exp-print-table tbody tr:not(.ledger-total) td:nth-child(4),
 #reportDetailPage table.income-exp-print-table tr.ledger-total td:nth-child(3){
  border-left:1px solid #66736b!important;
+ box-shadow:none!important;
 }
 @media print{
  body.print-current-page #reportDetailPage table.income-exp-print-table{
@@ -634,6 +635,7 @@ header.app-header .app-logo img{display:block;background:transparent!important;b
  body.print-current-page #reportDetailPage table.income-exp-print-table tbody tr:not(.ledger-total) td:nth-child(4),
  body.print-current-page #reportDetailPage table.income-exp-print-table tr.ledger-total td:nth-child(3){
   border-left:1px solid #66736b!important;
+  box-shadow:none!important;
  }
 }
 </style>
