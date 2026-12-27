@@ -1054,9 +1054,18 @@ function saveCompanySnapshot(){
 }
 function rgMasterCanonicalName(value){return String(value??'').trim().replace(/\s+/g,' ').toLocaleUpperCase();}
 function rgMasterKey(value){return rgMasterCanonicalName(value).toLocaleLowerCase();}
-function saveAccounts(){localStorage.setItem(ACCOUNTS_KEY,JSON.stringify(accounts));saveCompanySnapshot();}
-function saveCompanies(){localStorage.setItem('pr_register_companies_v1',JSON.stringify(companies));saveCompanySnapshot();}
-function saveAccountDetails(){localStorage.setItem('pr_register_account_details_v1',JSON.stringify(accountDetails));saveCompanySnapshot()}
+function rgNormalizeMasterCollections(){
+ const normalizedAccounts=[],seenAccounts=new Set();
+ (Array.isArray(accounts)?accounts:[]).forEach(value=>{const name=rgMasterCanonicalName(value),key=rgMasterKey(name);if(name&&!seenAccounts.has(key)){normalizedAccounts.push(name);seenAccounts.add(key);}});
+ const normalizedDetails={};
+ Object.entries(accountDetails&&typeof accountDetails==='object'?accountDetails:{}).forEach(([key,value])=>{const name=rgMasterCanonicalName(key);if(name&&!Object.prototype.hasOwnProperty.call(normalizedDetails,name))normalizedDetails[name]=value;});
+ const normalizedCompanies=[],seenCompanies=new Set();
+ (Array.isArray(companies)?companies:[]).forEach(company=>{if(!company||typeof company!=='object')return;const name=rgMasterCanonicalName(company.name),key=rgMasterKey(name);if(name&&!seenCompanies.has(key)){normalizedCompanies.push({...company,name});seenCompanies.add(key);}});
+ accounts=normalizedAccounts;accountDetails=normalizedDetails;companies=normalizedCompanies;
+}
+function saveAccounts(){rgNormalizeMasterCollections();localStorage.setItem(ACCOUNTS_KEY,JSON.stringify(accounts));localStorage.setItem('pr_register_account_details_v1',JSON.stringify(accountDetails));saveCompanySnapshot();}
+function saveCompanies(){rgNormalizeMasterCollections();localStorage.setItem('pr_register_companies_v1',JSON.stringify(companies));saveCompanySnapshot();}
+function saveAccountDetails(){rgNormalizeMasterCollections();localStorage.setItem('pr_register_account_details_v1',JSON.stringify(accountDetails));saveCompanySnapshot();}
 if(rgObCleanupChanged)saveCompanySnapshot();
 function renderPrintCompanyHeader(target){
   if(!target)return;
