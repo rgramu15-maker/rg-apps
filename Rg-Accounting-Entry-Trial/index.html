@@ -1061,6 +1061,8 @@ function saveCompanySnapshot(){
   localStorage.setItem(RG_COMPANY_DATA_PREFIX+rgActiveCompanyId,JSON.stringify({entries,accounts,accountDetails,autoEntryTemplates}));
  }catch(e){console.warn('Company data snapshot could not be saved',e)}
 }
+function rgMasterCanonicalName(value){return String(value??'').trim().replace(/\s+/g,' ').toLocaleUpperCase();}
+function rgMasterKey(value){return rgMasterCanonicalName(value).toLocaleLowerCase();}
 function saveAccounts(){localStorage.setItem(ACCOUNTS_KEY,JSON.stringify(accounts));saveCompanySnapshot();}
 function saveCompanies(){localStorage.setItem('pr_register_companies_v1',JSON.stringify(companies));saveCompanySnapshot();}
 function saveAccountDetails(){localStorage.setItem('pr_register_account_details_v1',JSON.stringify(accountDetails));saveCompanySnapshot()}
@@ -1856,15 +1858,15 @@ $('excelImportFile').addEventListener('change',async ev=>{
    if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!isValidBsDate(date)||!['Receipt','Payment','Journal','Contra'].includes(type)||!Number.isFinite(amount)||amount<=0||!narration)
     throw new Error('row '+(i+1));
    const rec={id:String(obj.id||''),date,type,amount,narration,created:Number(obj.created)||Date.now()+i};
-   if(hasDrCr){rec.drAccount=String(obj.draccount||'').trim();rec.crAccount=String(obj.craccount||'').trim();if(!rec.drAccount||!rec.crAccount)throw new Error('row '+(i+1));}
-   else {rec.account=String(obj.account||'').trim();if(!rec.account)throw new Error('row '+(i+1));}
+   if(hasDrCr){rec.drAccount=rgMasterCanonicalName(obj.draccount);rec.crAccount=rgMasterCanonicalName(obj.craccount);if(!rec.drAccount||!rec.crAccount)throw new Error('row '+(i+1));}
+   else {rec.account=rgMasterCanonicalName(obj.account);if(!rec.account)throw new Error('row '+(i+1));}
    imported.push(rec);
   }
   if(!imported.length)throw new Error('empty');
   if(!await appConfirm(`Import ${imported.length} records from this Excel (.xlsx) file? Records will be added to existing data.`))return;
-  const old=entries.slice();const ids=new Set(entries.map(e=>String(e.id)));
+  const old=entries.slice(),oldAccounts=accounts.slice(),oldDetails={...accountDetails};const ids=new Set(entries.map(e=>String(e.id)));
   imported.forEach(e=>{if(!e.id||ids.has(e.id))e.id=crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random();ids.add(e.id);});
-  entries=entries.concat(imported);try{saveStore();render();alert(`${imported.length} records imported successfully.`);}catch(err){entries=old;throw err;}
+  entries=entries.concat(imported);try{const known=new Set(accounts.map(rgMasterKey));imported.forEach(e=>{[e.account,e.drAccount,e.crAccount].filter(Boolean).forEach(a=>{const key=rgMasterKey(a);if(key!==rgMasterKey(CASH_ACCOUNT)&&!known.has(key)){accounts.push(rgMasterCanonicalName(a));known.add(key);}})});saveAccounts();saveStore();render();alert(`${imported.length} records imported successfully.`);}catch(err){entries=old;accounts=oldAccounts;accountDetails=oldDetails;throw err;}
  }catch(err){console.warn(err);alert('Could not import this file. Please use an RG Accounting Entry Excel Export (.xlsx) with valid BS dates, entry types and amounts. No invalid rows were imported.');}
  finally{ev.target.value='';}
 });
@@ -2030,10 +2032,10 @@ $('companyList').addEventListener('click',e=>{
  // Company deletion is intentionally disabled; company details can only be edited.
 });
 $('companyForm').addEventListener('submit',e=>{
- e.preventDefault();const name=$('newCompanyName').value.trim();if(!name)return;
+ e.preventDefault();const name=rgMasterCanonicalName($('newCompanyName').value);if(!name)return;
  const fyVal=$('newCompanyFY').value.trim();if(!/^\d{4}\/\d{2}$/.test(fyVal)){alert('Fiscal Year is required (format YYYY/YY, e.g. 2083/84).');$('newCompanyFY').focus();return;}
  if(editingCompanyIndex===null&&companies.length>=1){alert('Only one company is allowed. Edit the existing company instead.');return}
- if(companies.some((x,i)=>i!==editingCompanyIndex&&x.name.toLowerCase()===name.toLowerCase())){alert('This company already exists.');return}
+ if(companies.some((x,i)=>i!==editingCompanyIndex&&rgMasterKey(x.name)===rgMasterKey(name))){alert('This company already exists.');return}
  const item={...(editingCompanyIndex!==null&&editingCompanyIndex>=0?companies[editingCompanyIndex]:{}),name,address:$('newCompanyAddress').value.trim(),mobile:$('newCompanyMobile').value.trim(),email:$('newCompanyEmail').value.trim(),fy:$('newCompanyFY').value.trim()};
  if(editingCompanyIndex!==null&&editingCompanyIndex>=0)companies[editingCompanyIndex]=item;else companies.push(item);
  try{saveCompanies()}catch(err){alert('Could not save company.');return}
@@ -2610,8 +2612,8 @@ $('masterAccountList').addEventListener('click',async e=>{
 });
 $('closeAccountDialog').addEventListener('click',()=>$('accountDialog').close());
 $('accountForm').addEventListener('submit',e=>{
- e.preventDefault();const name=$('newAccountName').value.trim();if(!name)return;
- if(accounts.some(a=>a.toLowerCase()===name.toLowerCase()&&a!==editingAccountName)){alert('This account already exists.');return}
+ e.preventDefault();const name=rgMasterCanonicalName($('newAccountName').value);if(!name)return;
+ if(accounts.some(a=>rgMasterKey(a)===rgMasterKey(name)&&a!==editingAccountName)){alert('This account already exists.');return}
  const oldName=editingAccountName,type=$('newAccountType').value||'Personal',details={type};if(['Personal','Bank'].includes(type)){details.address=$('newAccountAddress').value.trim();details.mobile=$('newAccountMobile').value.trim();details.email=$('newAccountEmail').value.trim();details.ob=$('newAccountOb').value===''?'':Number($('newAccountOb').value);details.obType=$('newAccountObType').value==='Cr'?'Cr':'Dr';}else{details.ob='';details.obType='Dr';}
  if(oldName){const idx=accounts.indexOf(oldName);if(idx<0)return;accounts[idx]=name;delete accountDetails[oldName];entries.forEach(x=>{if(x.account===oldName)x.account=name;if(x.drAccount===oldName)x.drAccount=name;if(x.crAccount===oldName)x.crAccount=name;});}
  else accounts.push(name);
@@ -3020,9 +3022,9 @@ PORTAL.addEventListener('submit',async e=>{
    if(pass!==confirm)return setError('Passwords do not match.');
    if(questions.some(q=>!q)||new Set(questions).size!==3)return setError('Please select three different security questions.');
    if(answers.some(a=>a.length<2))return setError('All three security answers are required.');
-   const cs=companies();if(cs.some(c=>String(c.name).trim().toLowerCase()===name.toLowerCase()))return setError('A company with this name already exists.');
+   const canonicalName=rgMasterCanonicalName(name);const cs=companies();if(cs.some(c=>rgMasterKey(c.name)===rgMasterKey(canonicalName)))return setError('A company with this name already exists.');
    const ph=await hashSecret(pass),answerHashes=await Promise.all(answers.map(a=>hashSecret(a.toLocaleLowerCase())));
-   const c={id:makeId(),name,fy:String(fd.get('coFY')||'').trim(),mobile:String(fd.get('coMobile')||'').trim(),email:String(fd.get('coEmail')||'').trim(),panVat:String(fd.get('coPanVat')||'').trim(),regdNo:String(fd.get('coRegdNo')||'').trim(),address:String(fd.get('coAddress')||'').trim(),passwordHash:ph,securityQuestions:questions,securityAnswerHashes:answerHashes};
+   const c={id:makeId(),name:canonicalName,fy:String(fd.get('coFY')||'').trim(),mobile:String(fd.get('coMobile')||'').trim(),email:String(fd.get('coEmail')||'').trim(),panVat:String(fd.get('coPanVat')||'').trim(),regdNo:String(fd.get('coRegdNo')||'').trim(),address:String(fd.get('coAddress')||'').trim(),passwordHash:ph,securityQuestions:questions,securityAnswerHashes:answerHashes};
    cs.push(c);write(LIST_KEY,cs);writeSnapshot(c.id,{entries:[],accounts:[],accountDetails:{},autoEntryTemplates:[]});mode='list';errorText='';render();return;
   }
   if(f.id==='loginCompanyForm'){
