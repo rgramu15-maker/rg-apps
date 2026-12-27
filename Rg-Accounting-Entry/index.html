@@ -451,12 +451,23 @@ header.app-header .header-icon-btn{background:#fff!important;color:#111!importan
  body.print-ledger #ledgerPreview table {display:table!important;width:100%!important;min-width:0!important;table-layout:auto!important;}
  body.print-ledger #ledgerPreview .ledger-footer {display:flex!important;justify-content:space-between!important;margin-top:7mm!important;padding-top:3mm!important;border-top:1px solid #777!important;}
 }
+/* Income & Expense table: one vertical divider only, between the Income and Expense groups. */
+#reportDetailPage .income-exp-print-table{border-collapse:collapse!important;}
+#reportDetailPage .income-exp-print-table th,#reportDetailPage .income-exp-print-table td{border-left:0!important;border-right:0!important;}
+#reportDetailPage .income-exp-print-table thead tr:first-child th:nth-child(2),
+#reportDetailPage .income-exp-print-table thead tr:nth-child(2) th:nth-child(4),
+#reportDetailPage .income-exp-print-table tbody tr:not(.ledger-total) td:nth-child(4),
+#reportDetailPage .income-exp-print-table tr.ledger-total td:nth-child(3){
+ border-left:1px solid #66736b!important;box-shadow:inset 1px 0 0 #66736b!important;
+}
 @media print {
  body.print-current-page #reportDetailPage .income-exp-company-header, body.print-current-page #reportDetailPage .income-exp-print-title {display:block!important;}
  body.print-current-page #reportDetailPage .income-exp-as-on {display:block!important;text-align:right!important;font-size:10pt!important;margin:1mm 0 3mm!important;}
  body.print-current-page #reportDetailPage .income-exp-as-on, body.print-current-page #reportDetailPage .rp-as-on {display:block!important;text-align:center!important;font-size:14pt!important;line-height:1.15!important;margin:1mm 0 3mm!important;}
  /* Reliable center divider: inset shadow remains visible with collapsed print-table borders. */
  body.print-current-page #reportDetailPage table.income-exp-print-table {border-collapse:collapse!important;}
+ body.print-current-page #reportDetailPage .income-exp-print-table th,
+ body.print-current-page #reportDetailPage .income-exp-print-table td {border-left:0!important;border-right:0!important;}
  body.print-current-page #reportDetailPage .income-exp-print-table thead tr:first-child th:nth-child(2),
  body.print-current-page #reportDetailPage .income-exp-print-table thead tr:nth-child(2) th:nth-child(4),
  body.print-current-page #reportDetailPage .income-exp-print-table tbody tr:not(.ledger-total) td:nth-child(4) {
@@ -468,7 +479,7 @@ header.app-header .header-icon-btn{background:#fff!important;color:#111!importan
    border-left:0!important;border-right:0!important;box-shadow:none!important;
  }
  /* Total row: show only the single divider between Income and Expense. */
- body.print-current-page #reportDetailPage .income-exp-print-table tr.ledger-total td:nth-child(4) {
+ body.print-current-page #reportDetailPage .income-exp-print-table tr.ledger-total td:nth-child(3) {
    border-left:1px solid #555!important;
    box-shadow:inset 1px 0 0 #555!important;
  }
@@ -570,13 +581,7 @@ header.app-header .app-logo img{display:block;width:100%;height:100%;object-fit:
 header.app-header .app-logo{background:transparent!important;border:0!important;box-shadow:none!important;filter:none!important;}
 header.app-header .app-logo img{display:block;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;filter:none!important;mix-blend-mode:normal!important;}
 
-/* Income & Expense: keep the only vertical rule at the Income/Expense split in preview and print. */
-#reportDetailPage .income-exp-print-table th,#reportDetailPage .income-exp-print-table td{border-left:0!important;border-right:0!important;}
-#reportDetailPage .income-exp-print-table thead tr:first-child th{border-right:1px solid #66736b!important;}
-#reportDetailPage .income-exp-print-table thead tr:nth-child(2) th:nth-child(3),#reportDetailPage .income-exp-print-table tbody tr:not(.ledger-total) td:nth-child(3){border-right:1px solid #66736b!important;}
-#reportDetailPage .income-exp-print-table tr.ledger-total td{border-left:0!important;border-right:0!important;}
-#reportDetailPage .income-exp-print-table tr.ledger-total td:first-child{border-right:1px solid #66736b!important;}
-@media print{#reportDetailPage .income-exp-print-table th,#reportDetailPage .income-exp-print-table td{border-left:0!important;border-right:0!important;}#reportDetailPage .income-exp-print-table thead tr:first-child th{border-right:1px solid #333!important;}#reportDetailPage .income-exp-print-table thead tr:nth-child(2) th:nth-child(3),#reportDetailPage .income-exp-print-table tbody tr:not(.ledger-total) td:nth-child(3){border-right:1px solid #333!important;}#reportDetailPage .income-exp-print-table tr.ledger-total td:first-child{border-right:1px solid #333!important;}}
+
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/sudam-shrestha/nepali-calender@main/src/nepali-calendar.css">
 <!-- PINNED UPDATE COMMENT — 1.1
