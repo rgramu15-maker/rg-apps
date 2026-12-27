@@ -9,7 +9,7 @@
 *{box-sizing:border-box}body{margin:0;background:#f1f7f2;color:var(--ink);font:15px system-ui,-apple-system,"Noto Sans Devanagari",sans-serif}
 header.app-header{background:var(--blue);color:white;padding:12px max(16px,calc((100% - 1050px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px}
 header.app-header .app-header-left{display:flex;align-items:center;gap:12px;min-width:0}
-header.app-header .app-logo{display:grid;place-items:center;width:48px;height:48px;border-radius:13px;background:rgba(255,255,255,.2);color:#fff;font-weight:900;font-size:15px;flex-shrink:0}
+header.app-header .app-logo{display:grid;place-items:center;width:56px;height:56px;border-radius:13px;background:rgba(255,255,255,.2);color:#fff;font-weight:900;font-size:15px;flex-shrink:0}
 header.app-header .app-header-titles{min-width:0}
 header.app-header h1{margin:0;font-size:clamp(17px,3.6vw,22px);font-weight:800;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 header.app-header p{margin:3px 0 0;opacity:.9;font-size:12px;line-height:1.2}
@@ -389,6 +389,7 @@ button:active,.portal-btn:active,.settings-link:active,.header-icon-btn:active,.
 /* FINAL LAYOUT + PRINT AUDIT OVERRIDES */
 header.app-header{background:#fff!important;color:#111!important;border-bottom:1px solid #d4e5d8!important}
 header.app-header .app-logo{background:#e8f5ec!important;color:#111!important}
+@media(max-width:600px){header.app-header .app-logo{width:50px;height:50px}}
 header.app-header h1,header.app-header p{color:#111!important;opacity:1!important}
 header.app-header .header-icon-btn{background:#fff!important;color:#111!important;border-color:#bbb!important}
 @media print{
