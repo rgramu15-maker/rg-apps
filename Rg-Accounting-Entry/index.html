@@ -584,7 +584,7 @@ header.app-header .app-logo img{display:block;background:transparent!important;b
 
 </style>
 <style>
-/* Income & Expense report: consistent outer, horizontal-row and center-split borders in preview and print. */
+/* Income & Expense: uniform outer and horizontal borders; exactly one center divider. */
 #reportDetailPage table.income-exp-print-table{
  border:1px solid #66736b!important;
  border-collapse:collapse!important;
@@ -603,29 +603,38 @@ header.app-header .app-logo img{display:block;background:transparent!important;b
 #reportDetailPage table.income-exp-print-table tr > :last-child{
  border-right:1px solid #66736b!important;
 }
-/* The only internal vertical line: between the two Income columns and two Expense columns. */
+/* Divider is after all three Income columns, not inside the Income group. */
 #reportDetailPage table.income-exp-print-table thead tr:first-child th:nth-child(2),
-#reportDetailPage table.income-exp-print-table thead tr:nth-child(2) th:nth-child(3),
-#reportDetailPage table.income-exp-print-table tbody tr td:nth-child(3),
+#reportDetailPage table.income-exp-print-table thead tr:nth-child(2) th:nth-child(4),
+#reportDetailPage table.income-exp-print-table tbody tr:not(.ledger-total) td:nth-child(4),
 #reportDetailPage table.income-exp-print-table tr.ledger-total td:nth-child(3){
  border-left:1px solid #66736b!important;
 }
 @media print{
- #reportDetailPage table.income-exp-print-table{border:1px solid #333!important;}
- #reportDetailPage table.income-exp-print-table th,
- #reportDetailPage table.income-exp-print-table td{
-  border-top:1px solid #333!important;
-  border-bottom:1px solid #333!important;
+ body.print-current-page #reportDetailPage table.income-exp-print-table{
+  border:1px solid #66736b!important;
+  border-collapse:collapse!important;
+ }
+ body.print-current-page #reportDetailPage table.income-exp-print-table th,
+ body.print-current-page #reportDetailPage table.income-exp-print-table td{
+  border-top:1px solid #66736b!important;
+  border-bottom:1px solid #66736b!important;
   border-left:0!important;
   border-right:0!important;
   box-shadow:none!important;
  }
- #reportDetailPage table.income-exp-print-table tr > :first-child{border-left:1px solid #333!important;}
- #reportDetailPage table.income-exp-print-table tr > :last-child{border-right:1px solid #333!important;}
- #reportDetailPage table.income-exp-print-table thead tr:first-child th:nth-child(2),
- #reportDetailPage table.income-exp-print-table thead tr:nth-child(2) th:nth-child(3),
- #reportDetailPage table.income-exp-print-table tbody tr td:nth-child(3),
- #reportDetailPage table.income-exp-print-table tr.ledger-total td:nth-child(3){border-left:1px solid #333!important;}
+ body.print-current-page #reportDetailPage table.income-exp-print-table tr > :first-child{
+  border-left:1px solid #66736b!important;
+ }
+ body.print-current-page #reportDetailPage table.income-exp-print-table tr > :last-child{
+  border-right:1px solid #66736b!important;
+ }
+ body.print-current-page #reportDetailPage table.income-exp-print-table thead tr:first-child th:nth-child(2),
+ body.print-current-page #reportDetailPage table.income-exp-print-table thead tr:nth-child(2) th:nth-child(4),
+ body.print-current-page #reportDetailPage table.income-exp-print-table tbody tr:not(.ledger-total) td:nth-child(4),
+ body.print-current-page #reportDetailPage table.income-exp-print-table tr.ledger-total td:nth-child(3){
+  border-left:1px solid #66736b!important;
+ }
 }
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/sudam-shrestha/nepali-calender@main/src/nepali-calendar.css">
