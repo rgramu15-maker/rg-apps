@@ -1064,7 +1064,7 @@ function saveCompanySnapshot(){
 function rgMasterCanonicalName(value){
  const raw=String(value??'').trim().replace(/\s+/g,' ');
  if(!raw)return '';
- return raw.toLocaleLowerCase().replace(/(^|[\s-])(\p{L})/gu,(_,space,letter)=>space+letter.toLocaleUpperCase());
+ return raw.toLocaleLowerCase().replace(/(^|[\s.-])(\p{L})/gu,(_,space,letter)=>space+letter.toLocaleUpperCase());
 }
 function rgMasterKey(value){return rgMasterCanonicalName(value).toLocaleLowerCase();}
 function rgNormalizeMasterCollections(){
