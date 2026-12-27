@@ -839,7 +839,9 @@ Only the downloadable filename increments.
   </div>
   <button type="button" data-settings="autoentry">🔁 Auto Entry Settings</button>
   <button type="button" data-settings="masters">📚 Masters</button>
+  <button type="button" data-settings="policy">⚖️ Negative Cash/Bank Balance</button>
   <button type="button" id="navBackupAction">⬇ Backup Data</button>
+  <button type="button" id="navDeviceBackupFolderAction">📁 Set Device Backup Folder</button>
   <button type="button" id="navRestoreAction">↻ Restore Backup</button>
   <button type="button" data-settings="about">ℹ️ About Us</button>
   <button type="button" id="navLogoutAction">🚪 Log Out</button>
@@ -2042,7 +2044,7 @@ $('navEntry').addEventListener('click',()=>{closeAllNavSubs();showPage('entryPag
 document.querySelectorAll('[data-quick-report]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.quickReport;showReport(k);}));
 $('navSettings').addEventListener('click',(e)=>{e.stopPropagation();openNavSub('navSettingsSub');$('navSettings').classList.add('active');$('navMain').classList.remove('active');$('navEntry').classList.remove('active');$('navReports').classList.remove('active');});
 
-document.querySelectorAll('[data-settings]').forEach(b=>b.addEventListener('click',(e)=>{e.stopPropagation();const target=b.dataset.settings;closeAllNavSubs();showPage(target==='masters'?'mastersPage':target==='about'?'aboutPage':target==='autoentry'?'autoEntrySettingsPage':'aboutPage');}));
+document.querySelectorAll('[data-settings]').forEach(b=>b.addEventListener('click',(e)=>{e.stopPropagation();const target=b.dataset.settings;closeAllNavSubs();if(target==='policy'){showPage('settingsPage');setTimeout(()=>{const field=$('negativeBalancePolicy');if(field){field.scrollIntoView({behavior:'smooth',block:'center'});field.focus();}},0);return;}showPage(target==='masters'?'mastersPage':target==='about'?'aboutPage':target==='autoentry'?'autoEntrySettingsPage':target==='language'?'languagePage':'settingsPage');}));
 const negativeBalancePolicySelect=$('negativeBalancePolicy');if(negativeBalancePolicySelect){negativeBalancePolicySelect.value=rgGetNegativeBalancePolicy();negativeBalancePolicySelect.addEventListener('change',()=>{rgSetNegativeBalancePolicy(negativeBalancePolicySelect.value);appMessage(getAppLang()==='ne'?'नगद/बैंक ऋणात्मक मौज्दात सेटिङ सफलतापूर्वक सुरक्षित भयो।':'Negative Cash/Bank balance setting saved successfully.');});}
 $('navLanguageToggle').addEventListener('click',(e)=>{e.stopPropagation();const panel=$('navLanguageOptions');panel.classList.toggle('open');panel.style.display=panel.classList.contains('open')?'flex':'none';renderLanguageOptions();});
 document.querySelectorAll('[data-back-settings]').forEach(b=>b.addEventListener('click',()=>showPage('settingsPage')));
@@ -2684,6 +2686,7 @@ updateDashboardDateTime();setInterval(updateDashboardDateTime,1000);
 $('backupAction').addEventListener('click',()=>downloadBackup('manual-backup'));
  if($('deviceBackupFolderAction'))$('deviceBackupFolderAction').addEventListener('click',rgChooseDeviceBackupFolder);
 if($('navBackupAction'))$('navBackupAction').addEventListener('click',()=>downloadBackup('manual-backup'));
+if($('navDeviceBackupFolderAction'))$('navDeviceBackupFolderAction').addEventListener('click',()=>{closeAllNavSubs();showPage('settingsPage');rgChooseDeviceBackupFolder();});
 $('restoreAction').addEventListener('click',()=>rgPromptRestoreSource($('restoreFile')));
 if($('navRestoreAction'))$('navRestoreAction').addEventListener('click',()=>rgPromptRestoreSource($('restoreFile')));
 $('restoreFile').addEventListener('change',async ev=>{
