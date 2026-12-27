@@ -3029,7 +3029,8 @@ PORTAL.addEventListener('submit',async e=>{
    c.passwordHash=await hashSecret(p);delete c.password;write(LIST_KEY,companies());mode='login';errorText='';render();return;
   }
   if(f.id==='editCompanyForm'){
-   const c=companies().find(x=>x.id===loginId);if(!c)return setError('Company not found.');
+   const cs=companies();
+   const c=cs.find(x=>x.id===loginId);if(!c)return setError('Company not found.');
    if(!c.passwordHash||!await verifySecret(String(fd.get('password')||''),c.passwordHash))return setError('Incorrect company password.');
    const editFy=String(fd.get('editFY')||'').trim();if(!/^\d{4}\/\d{2}$/.test(editFy))return setError('Fiscal Year is required (format YYYY/YY, e.g. 2083/84).');
    const newPass=String(fd.get('editNewPassword')||''),confirmNewPass=String(fd.get('editConfirmNewPassword')||'');
@@ -3038,7 +3039,7 @@ PORTAL.addEventListener('submit',async e=>{
    const changingSQ=newQs.some(Boolean)||newAs.some(Boolean);
    if(changingSQ){if(newQs.some(q=>!q)||newAs.some(a=>a.length<2||a.length>100)||new Set(newQs).size!==3)return setError('Select three different security questions and enter all three answers (2–100 characters each).');c.securityQuestions=newQs;c.securityAnswerHashes=await Promise.all(newAs.map(a=>hashSecret(a.toLocaleLowerCase())));delete c.securityQuestion;delete c.securityAnswerHash;}
    c.name=String(fd.get('editName')||'').trim();c.fy=editFy;c.mobile=String(fd.get('editMobile')||'').trim();c.email=String(fd.get('editEmail')||'').trim();c.panVat=String(fd.get('editPanVat')||'').trim();c.regdNo=String(fd.get('editRegdNo')||'').trim();c.address=String(fd.get('editAddress')||'').trim();
-   write(LIST_KEY,companies());mode='list';errorText='';render();return;
+   write(LIST_KEY,cs);mode='list';errorText='';render();return;
   }
  }catch(err){setError('Could not complete this action. Check browser storage and try again.');}
 });
