@@ -534,15 +534,7 @@ function printCurrentTab(){if(page==='report'){printReport();return}let content;
 
 <!-- PINNED UPDATE COMMENT — V60 MAIN CONTENT LAYOUT FIX: Desktop fixed sidebar is removed from document flow and #main is explicitly laid out beside it so Entry/Report/Masters/Settings content remains visible. Mobile main content remains full-width. App version remains 1.0. -->
 
-<script>
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./service-worker.js').catch(err => {
-      console.warn('PWA service worker registration failed:', err);
-    });
-  });
-}
-</script>
+
 </body></html>`);w.document.close()}
 function buildExcelWorkbook(){
  if(!window.XLSX)throw new Error('Excel module could not load.');
@@ -763,4 +755,14 @@ const oldRender=window.render;if(typeof oldRender==='function')window.render=fun
 const oldToast=window.toast;if(typeof oldToast==='function')window.toast=function(m){return oldToast.call(this,window.rgTranslateValue(m))};
 const mo=new MutationObserver(()=>{if((localStorage.getItem('rg_sales_language')||'en')==='ne')apply()});mo.observe(document.getElementById('main')||document.body,{childList:true,subtree:true});
 })();
-</script></body></html>
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js').catch(err => {
+      console.warn('PWA service worker registration failed:', err);
+    });
+  });
+}
+</script>
+</body></html>
