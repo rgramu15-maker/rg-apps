@@ -1088,6 +1088,8 @@ function rgNormalizeMasterCollections(){
 function saveAccounts(){rgNormalizeMasterCollections();localStorage.setItem(ACCOUNTS_KEY,JSON.stringify(accounts));localStorage.setItem('pr_register_account_details_v1',JSON.stringify(accountDetails));saveCompanySnapshot();}
 function saveCompanies(){rgNormalizeMasterCollections();localStorage.setItem('pr_register_companies_v1',JSON.stringify(companies));saveCompanySnapshot();}
 function saveAccountDetails(){rgNormalizeMasterCollections();localStorage.setItem('pr_register_account_details_v1',JSON.stringify(accountDetails));saveCompanySnapshot();}
+// Migrate existing master names and transaction references on every app load (including Trial workspaces).
+try{rgNormalizeMasterCollections();localStorage.setItem(KEY,JSON.stringify(entries));localStorage.setItem(ACCOUNTS_KEY,JSON.stringify(accounts));localStorage.setItem('pr_register_account_details_v1',JSON.stringify(accountDetails));localStorage.setItem('pr_register_companies_v1',JSON.stringify(companies));saveCompanySnapshot();}catch(err){console.warn('Account name normalization on startup could not be saved',err)}
 if(rgObCleanupChanged)saveCompanySnapshot();
 function renderPrintCompanyHeader(target){
   if(!target)return;
