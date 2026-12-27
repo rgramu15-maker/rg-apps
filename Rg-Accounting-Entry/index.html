@@ -1052,15 +1052,37 @@ function saveCompanySnapshot(){
   localStorage.setItem(RG_COMPANY_DATA_PREFIX+rgActiveCompanyId,JSON.stringify({entries,accounts,accountDetails,autoEntryTemplates}));
  }catch(e){console.warn('Company data snapshot could not be saved',e)}
 }
-function rgMasterCanonicalName(value){return String(value??'').trim().replace(/\s+/g,' ').toLocaleUpperCase();}
+function rgMasterCanonicalName(value){
+ const raw=String(value??'').trim().replace(/\s+/g,' ');
+ if(!raw)return '';
+ return raw.toLocaleLowerCase().replace(/(^|[\\s-])(\\p{L})/gu,(_,space,letter)=>space+letter.toLocaleUpperCase());
+}
 function rgMasterKey(value){return rgMasterCanonicalName(value).toLocaleLowerCase();}
 function rgNormalizeMasterCollections(){
- const normalizedAccounts=[],seenAccounts=new Set();
- (Array.isArray(accounts)?accounts:[]).forEach(value=>{const name=rgMasterCanonicalName(value),key=rgMasterKey(name);if(name&&!seenAccounts.has(key)){normalizedAccounts.push(name);seenAccounts.add(key);}});
+ const normalizedAccounts=[],seenAccounts=new Set(),accountNameMap=new Map();
+ (Array.isArray(accounts)?accounts:[]).forEach(value=>{
+  const name=rgMasterCanonicalName(value),key=rgMasterKey(name);
+  if(!name)return;
+  if(!accountNameMap.has(key))accountNameMap.set(key,name);
+  if(!seenAccounts.has(key)){normalizedAccounts.push(name);seenAccounts.add(key);}
+ });
  const normalizedDetails={};
- Object.entries(accountDetails&&typeof accountDetails==='object'?accountDetails:{}).forEach(([key,value])=>{const name=rgMasterCanonicalName(key);if(name&&!Object.prototype.hasOwnProperty.call(normalizedDetails,name))normalizedDetails[name]=value;});
+ Object.entries(accountDetails&&typeof accountDetails==='object'?accountDetails:{}).forEach(([key,value])=>{
+  const canonicalKey=rgMasterKey(key),name=accountNameMap.get(canonicalKey)||rgMasterCanonicalName(key);
+  if(name&&!Object.prototype.hasOwnProperty.call(normalizedDetails,name))normalizedDetails[name]=value;
+ });
  const normalizedCompanies=[],seenCompanies=new Set();
- (Array.isArray(companies)?companies:[]).forEach(company=>{if(!company||typeof company!=='object')return;const name=rgMasterCanonicalName(company.name),key=rgMasterKey(name);if(name&&!seenCompanies.has(key)){normalizedCompanies.push({...company,name});seenCompanies.add(key);}});
+ (Array.isArray(companies)?companies:[]).forEach(company=>{
+  if(!company||typeof company!=='object')return;
+  const name=rgMasterCanonicalName(company.name),key=rgMasterKey(name);
+  if(name&&!seenCompanies.has(key)){normalizedCompanies.push({...company,name});seenCompanies.add(key);}
+ });
+ // Keep existing transaction references aligned with the renamed master records.
+ (Array.isArray(entries)?entries:[]).forEach(entry=>{
+  ['account','drAccount','crAccount'].forEach(field=>{
+   if(entry&&entry[field]){const mapped=accountNameMap.get(rgMasterKey(entry[field]));if(mapped)entry[field]=mapped;}
+  });
+ });
  accounts=normalizedAccounts;accountDetails=normalizedDetails;companies=normalizedCompanies;
 }
 function saveAccounts(){rgNormalizeMasterCollections();localStorage.setItem(ACCOUNTS_KEY,JSON.stringify(accounts));localStorage.setItem('pr_register_account_details_v1',JSON.stringify(accountDetails));saveCompanySnapshot();}
