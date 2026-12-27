@@ -1888,7 +1888,7 @@ $('excelImportFile').addEventListener('change',async ev=>{
   if(!await appConfirm(`Import ${imported.length} records from this Excel (.xlsx) file? Records will be added to existing data.`))return;
   const old=entries.slice(),oldAccounts=accounts.slice(),oldDetails={...accountDetails};const ids=new Set(entries.map(e=>String(e.id)));
   imported.forEach(e=>{if(!e.id||ids.has(e.id))e.id=crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random();ids.add(e.id);});
-  entries=entries.concat(imported);try{const known=new Set(accounts.map(rgMasterKey));imported.forEach(e=>{[e.account,e.drAccount,e.crAccount].filter(Boolean).forEach(a=>{const key=rgMasterKey(a);if(key!==rgMasterKey(CASH_ACCOUNT)&&!known.has(key)){accounts.push(rgMasterCanonicalName(a));known.add(key);}})});saveAccounts();saveStore();render();alert(`${imported.length} records imported successfully.`);}catch(err){entries=old;accounts=oldAccounts;accountDetails=oldDetails;throw err;}
+  entries=entries.concat(imported);try{const known=new Set(accounts.map(rgMasterKey));imported.forEach(e=>{[e.account,e.drAccount,e.crAccount].filter(Boolean).forEach(a=>{const key=rgMasterKey(a);if(key!==rgMasterKey(CASH_ACCOUNT)&&!known.has(key)){accounts.push(rgMasterCanonicalName(a));known.add(key);}})});rgNormalizeMasterCollections();saveAccounts();saveStore();render();alert(`${imported.length} records imported successfully.`);}catch(err){entries=old;accounts=oldAccounts;accountDetails=oldDetails;throw err;}
  }catch(err){console.warn(err);alert('Could not import this file. Please use an RG Accounting Entry Excel Export (.xlsx) with valid BS dates, entry types and amounts. No invalid rows were imported.');}
  finally{ev.target.value='';}
 });
