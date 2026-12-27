@@ -569,6 +569,14 @@ header.app-header .app-logo img{display:block;width:100%;height:100%;object-fit:
 /* Header logo: blend the image's white canvas into the header; remove any image shadow. */
 header.app-header .app-logo{background:transparent!important;border:0!important;box-shadow:none!important;filter:none!important;}
 header.app-header .app-logo img{display:block;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;filter:none!important;mix-blend-mode:normal!important;}
+
+/* Income & Expense: keep the only vertical rule at the Income/Expense split in preview and print. */
+#reportDetailPage .income-exp-print-table th,#reportDetailPage .income-exp-print-table td{border-left:0!important;border-right:0!important;}
+#reportDetailPage .income-exp-print-table thead tr:first-child th{border-right:1px solid #66736b!important;}
+#reportDetailPage .income-exp-print-table thead tr:nth-child(2) th:nth-child(3),#reportDetailPage .income-exp-print-table tbody tr:not(.ledger-total) td:nth-child(3){border-right:1px solid #66736b!important;}
+#reportDetailPage .income-exp-print-table tr.ledger-total td{border-left:0!important;border-right:0!important;}
+#reportDetailPage .income-exp-print-table tr.ledger-total td:first-child{border-right:1px solid #66736b!important;}
+@media print{#reportDetailPage .income-exp-print-table th,#reportDetailPage .income-exp-print-table td{border-left:0!important;border-right:0!important;}#reportDetailPage .income-exp-print-table thead tr:first-child th{border-right:1px solid #333!important;}#reportDetailPage .income-exp-print-table thead tr:nth-child(2) th:nth-child(3),#reportDetailPage .income-exp-print-table tbody tr:not(.ledger-total) td:nth-child(3){border-right:1px solid #333!important;}#reportDetailPage .income-exp-print-table tr.ledger-total td:first-child{border-right:1px solid #333!important;}}
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/sudam-shrestha/nepali-calender@main/src/nepali-calendar.css">
 <!-- PINNED UPDATE COMMENT — 1.1
