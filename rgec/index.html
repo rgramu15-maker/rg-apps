@@ -807,64 +807,6 @@ $('result').innerHTML=`<div><b>${esc(lastBill.customer||'ग्राहक')}</
 $('saveBill').onclick=()=>{db.bills.unshift(lastBill);save();renderBills();alert('Bill History मा सुरक्षित भयो।')};$('printBill').onclick=()=>printBill(lastBill)};
 function printBill(b){let w=window.open('','_blank');if(!w)return alert('Print popup अनुमति दिनुहोस्।');w.document.write(`<html><head><title>RG Electricity Bill</title><style>body{font:14px Arial;padding:25px}h1{color:#16834b}table{width:100%;border-collapse:collapse}td,th{border:1px solid #aaa;padding:8px;text-align:left}</style></head><body><h1>RG Electricity Calculator</h1><h2>Domestic Single Phase Electricity Bill</h2><p>Customer: ${esc(b.customer)} | Meter: ${esc(b.meter)}</p><p>Bill Date: ${esc(b.billDateBS||'—')} B.S. (${esc(b.billDateAD||'—')} A.D.)</p><p>Capacity: ${b.amp} | Units: ${b.units}</p><p>Tariff: ${esc(b.tariffName)}</p><table><tr><th>Unit Slab</th><th>Units</th><th>Rate</th><th>Amount</th></tr>${b.detail.map(d=>`<tr><td>${esc(d.range)}</td><td>${d.units}</td><td>${d.rate}</td><td>${money(d.amount)}</td></tr>`).join('')}<tr><td colspan="3">Service Charge</td><td>${money(b.service)}</td></tr><tr><td colspan="3">Other / Penalty</td><td>${money(b.extra)}</td></tr>${b.vat&&b.vat>0?`<tr><td colspan="3">VAT</td><td>${money(b.vat)}</td></tr>`:''}</table><h2>Total Bill: ${money(b.total)}</h2>
 ${b.rebatePercent>0?`<p>Rebate (${b.rebatePercent}%): − ${money(b.rebateAmount||0)}</p><h2 style="color:#15803d">Pay after rebate: ${money(b.payAfterRebate||b.total)}</h2>`:''}<script>window.onload=()=>window.print()<\/script>
-
-<!-- RGCalendar EC integration: shared reusable BS/AD calendar -->
-<style>
-.rgec-shared-calendar{width:100%;margin-top:5px}
-.rgec-shared-calendar .rgc-field-label{display:none}
-.rgec-legacy-date-ui{display:none!important}
-.rgec-hidden-date-source{display:none!important}
-</style>
-<script src="../RG-Calendar/rg-calendar.js"></script>
-<script>
-(function(){
-  function mountSharedCalendar(sourceId, hostId, initialValue, onPick){
-    var source=document.getElementById(sourceId), host=document.getElementById(hostId);
-    if(!source||!host||!window.RGCalendar)return;
-    source.classList.add('rgec-hidden-date-source');
-    var picker=new RGCalendar({
-      container:host,
-      value:initialValue||source.value||'',
-      mode:'BS',
-      language:'en',
-      onChange:function(value){
-        source.value=value.bs;
-        source.dispatchEvent(new Event('change',{bubbles:true}));
-        if(onPick)onPick(value);
-      }
-    });
-    host._rgCalendar=picker;
-  }
-  function start(){
-    var bill=document.getElementById('billBsDateInput');
-    var pay=document.getElementById('payBsDateInput');
-    var effective=document.getElementById('effectiveDate');
-    if(!bill||!pay||!effective)return;
-    var billWrap=bill.closest('.bs-picker-wrap');
-    var payWrap=pay.closest('.bs-picker-wrap');
-    if(billWrap){
-      var old=billWrap.querySelector('.bs-inline-date');if(old)old.classList.add('rgec-legacy-date-ui');
-      var oldCal=billWrap.querySelector('.bs-calendar');if(oldCal)oldCal.classList.add('rgec-legacy-date-ui');
-      var host=document.createElement('div');host.id='rgcBillDate';host.className='rgec-shared-calendar';old?old.parentNode.insertBefore(host,old):billWrap.appendChild(host);
-    }
-    if(payWrap){
-      var old=payWrap.querySelector('.bs-inline-date');if(old)old.classList.add('rgec-legacy-date-ui');
-      var oldCal=payWrap.querySelector('.bs-calendar');if(oldCal)oldCal.classList.add('rgec-legacy-date-ui');
-      var host=document.createElement('div');host.id='rgcPayDate';host.className='rgec-shared-calendar';old?old.parentNode.insertBefore(host,old):payWrap.appendChild(host);
-    }
-    var effHost=document.createElement('div');effHost.id='rgcEffectiveDate';effHost.className='rgec-shared-calendar';
-    effective.parentNode.insertBefore(effHost,effective);effective.classList.add('rgec-hidden-date-source');
-    function bsValue(y,m,d){return y&&m&&d?String(y)+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0'):''}
-    var billValue=bsValue(document.getElementById('bsYear').value,document.getElementById('bsMonth').value,document.getElementById('bsDay').value)||bill.value;
-    var payValue=bsValue(document.getElementById('payDateYear').value,document.getElementById('payDateMonth').value,document.getElementById('payDateDay').value)||pay.value;
-    mountSharedCalendar('billBsDateInput','rgcBillDate',billValue,function(v){setBillBsDate(v.year,v.month,v.day)});
-    mountSharedCalendar('payBsDateInput','rgcPayDate',payValue,function(v){setPaymentBsDate(v.year,v.month,v.day)});
-    mountSharedCalendar('effectiveDate','rgcEffectiveDate',effective.value,function(v){effective.value=v.bs});
-  }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
-})();
-</script>
-
 </body></html>`);w.document.close()}
 function renderBills(){$('billHistory').innerHTML=db.bills.length?'<table><thead><tr><th>Date</th><th>Customer</th><th>Meter</th><th>Capacity</th><th>Units</th><th>Total</th><th>Tariff Version</th><th>Action</th></tr></thead><tbody>'+db.bills.map((b,i)=>`<tr><td>${esc(b.billDateBS||new Date(b.date).toLocaleDateString())}</td><td>${esc(b.customer)}</td><td>${esc(b.meter)}</td><td>${esc(b.amp)}</td><td>${b.units}</td><td>${money(b.total)}</td><td>${esc(b.tariffName||'—')}</td><td><button class="btn" data-print="${i}">Print</button></td></tr>`).join('')+'</tbody></table>':'<div class="empty">Bill History खाली छ।</div>';$('billHistory').querySelectorAll('[data-print]').forEach(b=>b.onclick=()=>printBill(db.bills[+b.dataset.print]))}
 $('addSlab').onclick=()=>addRow();$('saveTariff').onclick=()=>{let slabs=readRows();if(!slabs.length)return alert('कम्तीमा एउटा Unit Slab राख्नुहोस्।');slabs.sort((a,b)=>a.from-b.from);for(let i=0;i<slabs.length;i++){let s=slabs[i];if(!Number.isFinite(s.from)||s.from<0||s.a.some(v=>!Number.isFinite(v)||v<0))return alert('सबै Slab का दर र Unit सही भर्नुहोस्।');if(s.to!==null&&s.to<s.from)return alert('To From भन्दा सानो हुन हुँदैन।');if(s.to===null&&i!==slabs.length-1)return alert('खुला (जस्तै 251+) स्ल्याब अन्तिम मात्र राख्न मिल्छ।');if(i&&slabs[i-1].to!=null&&s.from!==slabs[i-1].to+1)return alert('Unit Slab बीचमा खाली छुटेको छ।');if(i&&slabs[i-1].to!=null&&s.from<=slabs[i-1].to)return alert('Unit Slab overlap भएको छ।');}if(slabs[slabs.length-1].to!=null)return alert('अन्तिम Slab खुला (जस्तै 251+) राखिएको हुनुपर्छ।');db.tariffs.forEach(t=>t.active=false);db.tariffs.unshift({id:String(Date.now()),name:$('tariffName').value.trim()||'Domestic Single Phase Tariff',category:'Domestic',effective:$('effectiveDate').value,source:$('tariffSource').value,created:new Date().toISOString(),active:true,slabs,zeroFirst:getZeroChecks()});save();renderTariffs();updateNotice();alert('नयाँ Tariff Version सुरक्षित भयो। पुरानो Version सुरक्षित छ।')};
@@ -1441,6 +1383,15 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 
 </script>
+
+<!-- RGCalendar EC integration: shared reusable BS/AD calendar -->
+<style>
+.rgec-shared-calendar{width:100%;margin-top:5px}
+.rgec-shared-calendar .rgc-field-label{display:none}
+.rgec-legacy-date-ui{display:none!important}
+.rgec-hidden-date-source{display:none!important}
+</style>
+<script src="../RG-Calendar/rg-calendar.js"></script>
 
 <script>
 if ("serviceWorker" in navigator) {
