@@ -329,31 +329,13 @@ form button[id^="cancel"]:focus{
 </style>
 
 <style>
-/* Form focus mode: show only the active form; scroll within the form panel. */
-#main:has(#entryFormPanel:not(.hidden))>*,
-#main:has(#masterFormPanel:not(.hidden))>*,
-#main:has(#companyFormPanel:not(.hidden))>*{display:none!important}
-#main:has(#entryFormPanel:not(.hidden))>.box-section:has(#entryFormPanel),
-#main:has(#masterFormPanel:not(.hidden))>.box-section:has(#masterFormPanel){display:block!important}
-#main:has(#companyFormPanel:not(.hidden))>#companyFormPanel{display:block!important}
-#main:has(#entryFormPanel:not(.hidden)) #entryFormPanel,
-#main:has(#masterFormPanel:not(.hidden)) #masterFormPanel,
-#main:has(#companyFormPanel:not(.hidden)) #companyFormPanel{
- display:block!important;
- max-height:calc(100dvh - 115px);
- min-height:0;
- overflow-y:auto;
- overflow-x:hidden;
- overscroll-behavior:contain;
- -webkit-overflow-scrolling:touch;
- scrollbar-gutter:stable;
-}
-@media(max-width:900px){
- #main:has(#entryFormPanel:not(.hidden)) #entryFormPanel,
- #main:has(#masterFormPanel:not(.hidden)) #masterFormPanel,
- #main:has(#companyFormPanel:not(.hidden)) #companyFormPanel{
-  max-height:calc(100dvh - 150px);
- }
+/* Keep the surrounding page content visible. Let the page scroll naturally
+   so the complete open form can be reached without clipping or hiding boxes. */
+#entryFormPanel,#masterFormPanel,#companyFormPanel{
+  max-height:none!important;
+  min-height:0;
+  overflow:visible!important;
+  scroll-margin-top:90px;
 }
 </style>
 </head><body><!-- PINNED UPDATE COMMENT — V56 INCOMPLETE LIST MITI SORT
