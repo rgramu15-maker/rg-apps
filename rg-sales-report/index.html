@@ -423,14 +423,14 @@ let appConfirmResolver=null;
 function confirmApp(message){return new Promise(resolve=>{const box=document.getElementById('appMessageBackdrop');if(!box){resolve(false);return}clearTimeout(appMessageTimer);document.getElementById('appMessageText').textContent=String(message||'Are you sure?');document.getElementById('appMessageIcon').textContent='?';const actions=box.querySelector('.app-message');const old=actions.innerHTML;actions.innerHTML=`<div class="app-message-icon" id="appMessageIcon">?</div><h3 id="appMessageTitle">RG Sales Report</h3><p id="appMessageText">${String(message||'Are you sure?').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</p><div class="actions" style="justify-content:center"><button class="btn" type="button" id="appConfirmNo">Cancel</button><button class="btn primary" type="button" id="appConfirmYes">Yes</button></div>`;box.classList.add('show');const finish=value=>{box.classList.remove('show');actions.innerHTML=old;appConfirmResolver=null;resolve(value)};box.querySelector('#appConfirmNo').onclick=()=>finish(false);box.querySelector('#appConfirmYes').onclick=()=>finish(true);});}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAppMessage()});
 document.addEventListener('keydown',e=>{
- const row=e.target?.closest?.('tr.incomplete-entry-row[data-entry-id]');
- if(!row || page!=='entry')return;
+ if(page!=='entry'||editingId)return;
+ const row=document.querySelector('tr.incomplete-entry-row.keyboard-active[data-entry-id]');
+ if(!row||e.target.closest?.('input,select,textarea,button,a'))return;
  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
    e.preventDefault();e.stopPropagation();
    const rows=[...document.querySelectorAll('tr.incomplete-entry-row[data-entry-id]')];
    const index=rows.indexOf(row),next=rows[Math.max(0,Math.min(rows.length-1,index+(e.key==='ArrowDown'?1:-1)))];
    setIncompleteRowActive(next);
-   if(next)next.focus({preventScroll:true});
  }else if(e.key==='Enter'||e.key===' '){
    e.preventDefault();e.stopPropagation();editEntry(row.dataset.entryId);
  }
@@ -521,12 +521,7 @@ function setIncompleteRowActive(activeRow){
 document.addEventListener('click',e=>{
  const row=e.target.closest('tr.incomplete-entry-row[data-entry-id]');
  if(!row||e.target.closest('button,a,.menuwrap'))return;
- row.focus({preventScroll:true});
  setIncompleteRowActive(row);
-},true);
-document.addEventListener('focusin',e=>{
- const row=e.target.closest?.('tr.incomplete-entry-row[data-entry-id]');
- if(row)setIncompleteRowActive(row);
 },true);
 document.addEventListener('dblclick',e=>{
  const row=e.target.closest('tr.incomplete-entry-row[data-entry-id]');
@@ -597,7 +592,6 @@ if(page==='entry'&&!editingId){
    const current=document.activeElement?.closest?.('tr.incomplete-entry-row[data-entry-id]');
    const selected=document.querySelector('tr.incomplete-entry-row.keyboard-active[data-entry-id]');
    if((current&&current!==firstRow)||(selected&&selected!==firstRow))return;
-   firstRow.focus({preventScroll:true});
    setIncompleteRowActive(firstRow);
   };
   requestAnimationFrame(focusFirstIncompleteRow);
