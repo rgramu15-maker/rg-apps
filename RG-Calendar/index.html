@@ -1,2 +1,46 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#16834b"><title>RG Calendar</title><link rel="stylesheet" href="./rg-calendar.css"><style>body{margin:0;background:#f4f7fb;color:#0f172a;font:14px/1.5 system-ui,sans-serif}.page{max-width:720px;margin:32px auto;padding:20px}.card{padding:22px;background:#fff;border:1px solid #e2e8f0;border-radius:16px}.brand{color:#176b43;margin-top:0}.sample{max-width:340px;margin:20px 0}.output{margin-top:18px;padding:12px;background:#e8f5ed;border-radius:10px;white-space:pre-wrap}.note{color:#64748b;font-size:12px}</style></head><body><main class="page"><section class="card"><h1 class="brand">RG Calendar</h1><p>Reusable Nepali Bikram Sambat (BS) and Gregorian (AD) calendar.</p><div id="calendar" class="sample"></div><div id="output" class="output">Choose a date to see its BS and AD values.</div><p class="note">Tap the calendar title to switch between RG BS Calendar and RG AD Calendar.</p></section></main><script src="./rg-calendar.js"></script><script>new RGCalendar({container:'#calendar',mode:'BS',language:'en',onChange:function(v){document.getElementById('output').textContent='BS: '+v.bs+'\\nAD: '+v.adDisplay+' ('+v.ad+')';}});</script></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#16834b">
+<meta name="description" content="RG Calendar — Nepali Bikram Sambat and Gregorian date picker.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icons/icon.svg">
+<title>RG Calendar</title>
+<link rel="stylesheet" href="./rg-calendar.css">
+<style>
+body{margin:0;background:#f4f7fb;color:#0f172a;font:14px/1.5 system-ui,sans-serif}
+.page{max-width:720px;margin:32px auto;padding:20px}
+.card{padding:22px;background:#fff;border:1px solid #e2e8f0;border-radius:16px}
+.brand{color:#176b43;margin-top:0}
+.sample{max-width:340px;margin:20px 0}
+.output{margin-top:18px;padding:12px;background:#e8f5ed;border-radius:10px;white-space:pre-wrap}
+.note{color:#64748b;font-size:12px}
+.install{display:none;margin-top:14px;padding:10px 16px;border:0;border-radius:9px;background:#16834b;color:#fff;font:inherit;font-weight:650}
+@media(max-width:520px){.page{margin:12px auto;padding:12px}.card{padding:17px}}
+</style>
+</head>
+<body>
+<main class="page"><section class="card">
+<h1 class="brand">RG Calendar</h1>
+<p>Reusable Nepali Bikram Sambat (BS) and Gregorian (AD) calendar.</p>
+<div id="calendar" class="sample"></div>
+<div id="output" class="output">Choose a date to see its BS and AD values.</div>
+<p class="note">Tap the calendar title to switch between RG BS Calendar and RG AD Calendar.</p>
+<button id="install-app" class="install" type="button">Install RG Calendar</button>
+</section></main>
+<script src="./rg-calendar.js"></script>
+<script>
+new RGCalendar({container:'#calendar',mode:'BS',language:'en',onChange:function(v){
+document.getElementById('output').textContent='BS: '+v.bs+'\nAD: '+v.adDisplay+' ('+v.ad+')';
+}});
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(err){console.warn('RG Calendar offline setup:',err);});});}
+let installPrompt=null;
+const installButton=document.getElementById('install-app');
+window.addEventListener('beforeinstallprompt',function(event){event.preventDefault();installPrompt=event;installButton.style.display='inline-block';});
+installButton.addEventListener('click',async function(){if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;installButton.style.display='none';});
+window.addEventListener('appinstalled',function(){installButton.style.display='none';});
+</script>
+</body></html>
