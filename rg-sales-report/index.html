@@ -377,8 +377,15 @@ document.addEventListener('keydown',e=>{
  if(!form)return;
  const saveBtn=form.querySelector('button[type="submit"]');
  const cancelBtn=form.querySelector('#cancelEntry');
- if(e.key==='Enter' && e.target.matches('[name="deduction"]')){
-   e.preventDefault();e.stopPropagation();saveBtn?.focus();return;
+ if(e.key==='Enter' && e.target.matches('input,select,textarea')){
+   e.preventDefault();e.stopPropagation();
+   const fields=[...form.querySelectorAll('input:not([type="hidden"]):not([disabled]),select:not([disabled]),textarea:not([disabled])')].filter(el=>el.offsetParent!==null);
+   const index=fields.indexOf(e.target);
+   if(index>=0){
+     if(index<fields.length-1)fields[index+1].focus();
+     else saveBtn?.focus();
+   }
+   return;
  }
  if(e.key==='ArrowRight' && document.activeElement===saveBtn){
    e.preventDefault();cancelBtn?.focus();return;
