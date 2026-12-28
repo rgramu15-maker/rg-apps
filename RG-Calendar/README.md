@@ -40,3 +40,13 @@ BS years **1991–2200**, using the same month-day dataset carried in the RG Ele
 
 ## Notes
 The library is standalone and does not depend on RG Electricity Calculator's database, language globals, or app-specific DOM IDs. Each RG app can load it independently. Keep this library's conversion dataset synchronized if the source calendar dataset is updated later.
+
+## Install as an app (PWA)
+The demo is also configured as a Progressive Web App:
+- `manifest.webmanifest` provides the app name, standalone display, theme, and icons.
+- `sw.js` caches the app shell and calendar assets for repeat/offline loading.
+- `icons/icon.svg` is the install/app icon.
+- On supported browsers, use the browser's **Install app** / **Add to Home screen** option. The in-page Install button appears when the browser exposes the install prompt.
+
+## Use the reusable JavaScript in another app
+The PWA files are only for installing the standalone RG Calendar demo. Other RG apps can continue using the shared component directly with the CSS and JS URLs above; they do not need to install this PWA or register its service worker.
