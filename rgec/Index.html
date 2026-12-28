@@ -222,7 +222,7 @@ body{background:var(--bg)}
 .app .nav button.active{background:#e8f5ed;color:#12683c;border-color:#cce8d6}
 .app .settings-btn{color:#16834b}
 .app .fab{background:#16834b;box-shadow:0 6px 18px #16834b44}
-@media(max-width:700px){
+@media(max-width:900px){
   .app{display:block;width:100%;padding:8px 10px 100px}
   .app>.header{position:sticky;top:0;z-index:90;margin:0 0 10px;padding:9px 11px;min-height:62px}
   .app>.greeting{margin:0 0 10px}
@@ -233,7 +233,7 @@ body{background:var(--bg)}
   .app>.tab{width:100%;margin:0 0 10px}
   .fab{bottom:calc(76px + env(safe-area-inset-bottom))}
 }
-@media(min-width:701px){
+@media(min-width:901px){
   .app>.header{grid-row:1}
   .app>.greeting{grid-row:2}
   .app>.nav{grid-row:3 / span 40}
@@ -242,19 +242,19 @@ body{background:var(--bg)}
 
 
 /* Desktop correction: greeting belongs to the main content column, not above the sidebar */
-@media(min-width:701px){
+@media(min-width:901px){
   .app>.greeting{grid-column:2!important;grid-row:2!important;width:100%;margin:0 0 12px!important}
   .app>.nav{grid-column:1!important;grid-row:2 / span 40!important;top:102px}
   .app>#tabActionBar{grid-column:2!important;grid-row:3!important}
 }
-@media(max-width:700px){
+@media(max-width:900px){
   .app>.greeting{width:100%;margin:0 0 10px!important}
 }
 
 
 
 /* Sticky desktop chrome: header stays at top; sidebar stays below it while scrolling */
-@media(min-width:701px){
+@media(min-width:901px){
   .app>.header{
     position:sticky!important;
     top:0!important;
@@ -273,7 +273,7 @@ body{background:var(--bg)}
 }
 
 /* RGEC layout standard: connected desktop header/sidebar; ordered page content */
-@media(min-width:701px){
+@media(min-width:901px){
   .app{
     grid-template-columns:224px minmax(0,1fr)!important;
     grid-auto-rows:auto;
@@ -327,7 +327,7 @@ body{background:var(--bg)}
   }
   .app>.footer{grid-column:2!important;grid-row:auto!important}
 }
-@media(max-width:700px){
+@media(max-width:900px){
   .app{
     display:block!important;
     width:100%!important;
