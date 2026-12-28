@@ -364,7 +364,7 @@ function money(n){return nepaliNumber(n,{minimumFractionDigits:2,maximumFraction
 function qty(n){return nepaliNumber(n,{maximumFractionDigits:3})}
 function countNumber(n){return nepaliNumber(n,{maximumFractionDigits:0})}
 let appMessageTimer=null;
-function toast(s){const box=document.getElementById('appMessageBackdrop');if(!box)return;const msg=String(s??'');document.getElementById('appMessageText').textContent=msg;const icon=document.getElementById('appMessageIcon');icon.textContent=/complete|success|saved|restored|imported|exported|deleted/i.test(msg)?'✓':'!';box.classList.add('show');clearTimeout(appMessageTimer);appMessageTimer=setTimeout(closeAppMessage,4000);}
+function toast(s){const box=document.getElementById('appMessageBackdrop');if(!box)return;const msg=String(s??'');document.getElementById('appMessageText').textContent=msg;const icon=document.getElementById('appMessageIcon');icon.textContent=/complete|success|saved|restored|imported|exported|deleted/i.test(msg)?'✓':'!';box.classList.add('show');clearTimeout(appMessageTimer);appMessageTimer=setTimeout(closeAppMessage,1000);}
 function closeAppMessage(){clearTimeout(appMessageTimer);document.getElementById('appMessageBackdrop')?.classList.remove('show')}
 
 let appConfirmResolver=null;
