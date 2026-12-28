@@ -323,9 +323,9 @@ form button[id^="cancel"]:focus{
 </style>
 <style id="rg-incomplete-row-keyboard">
 .incomplete-entry-row{cursor:pointer}
-#main tr.incomplete-entry-row:focus,#main tr.incomplete-entry-row:focus-visible,#main tr.incomplete-entry-row:focus-within,#main tr.incomplete-entry-row.keyboard-active{outline:0!important;border:0!important;box-shadow:none!important}
-#main tr.incomplete-entry-row:focus td,#main tr.incomplete-entry-row:focus-visible td,#main tr.incomplete-entry-row:focus-within td,#main tr.incomplete-entry-row.keyboard-active td{outline:0!important;box-shadow:none!important}
-#main tr.incomplete-entry-row.keyboard-active{background:var(--green2)!important}
+#main tr.incomplete-entry-row:focus,#main tr.incomplete-entry-row:focus-visible,#main tr.incomplete-entry-row:focus-within,#main tr.incomplete-entry-row.keyboard-active{outline:none!important;border-color:transparent!important;box-shadow:none!important}
+#main tr.incomplete-entry-row:focus td,#main tr.incomplete-entry-row:focus-visible td,#main tr.incomplete-entry-row:focus-within td,#main tr.incomplete-entry-row.keyboard-active td{outline:none!important;border-top-color:transparent!important;border-bottom-color:transparent!important;box-shadow:none!important}
+#main tr.incomplete-entry-row.keyboard-active td{background:var(--green2)!important}
 .field label,.box-label,.page-title,h1,h2,h3,th,.muted,.hint,.greeting-box,.action-box>h3{caret-color:transparent;user-select:none;-webkit-user-select:none}
 </style>
 
@@ -415,7 +415,7 @@ document.addEventListener('keydown',e=>{
    e.preventDefault();e.stopPropagation();
    const rows=[...document.querySelectorAll('tr.incomplete-entry-row[data-entry-id]')];
    const index=rows.indexOf(row),next=rows[Math.max(0,Math.min(rows.length-1,index+(e.key==='ArrowDown'?1:-1)))];
-   rows.forEach(r=>{r.classList.remove('keyboard-active');if(r!==next&&document.activeElement===r)r.blur();});
+   rows.forEach(r=>r.classList.remove('keyboard-active'));
    if(next){next.classList.add('keyboard-active');next.focus({preventScroll:true});}
  }else if(e.key==='Enter'||e.key===' '){
    e.preventDefault();e.stopPropagation();editEntry(row.dataset.entryId);
@@ -477,7 +477,7 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('click',e=>{
  const row=e.target.closest('tr.incomplete-entry-row[data-entry-id]');
  if(!row||e.target.closest('button,a,.menuwrap'))return;
- document.querySelectorAll('tr.incomplete-entry-row[data-entry-id]').forEach(r=>{r.classList.remove('keyboard-active');if(r!==row&&document.activeElement===r)r.blur();});
+ document.querySelectorAll('tr.incomplete-entry-row[data-entry-id]').forEach(r=>r.classList.remove('keyboard-active'));
  row.classList.add('keyboard-active');
  row.focus({preventScroll:true});
 });
@@ -532,6 +532,14 @@ function render(){if(!activeCompanyId&&!['companies','login','settings','about']
 const fabConfig=page==='companies'?null:page==='entry'?{id:'showEntryForm',panel:'entryFormPanel',label:'New Entry'}:page==='masters'?{id:'showMasterForm',panel:'masterFormPanel',label:'Add Item'}:null;
 if(fabConfig){const panel=document.getElementById(fabConfig.panel);if(panel&&!panel.classList.contains('hidden')){}else{const fab=document.createElement('button');fab.type='button';fab.className='form-fab';fab.id=fabConfig.id;fab.setAttribute('aria-label',fabConfig.label);fab.textContent='+';fab.title=fabConfig.label;m.appendChild(fab);}}
 rgTranslateUi();
+if(page==='entry'&&!editingId){
+ const firstRow=m.querySelector('tr.incomplete-entry-row[data-entry-id]');
+ if(firstRow){
+  m.querySelectorAll('tr.incomplete-entry-row.keyboard-active').forEach(r=>r.classList.remove('keyboard-active'));
+  firstRow.classList.add('keyboard-active');
+  requestAnimationFrame(()=>{if(page==='entry'&&!editingId&&firstRow.isConnected)firstRow.focus({preventScroll:true});});
+ }
+}
 
 }
 function forgotPassword(e){e.preventDefault();let c=companies.find(x=>x.id===loginCompanyId),panel=document.querySelector('#main .login-card, #main .panel');if(!c?.securityQuestions?.length){toast('This company has no recovery questions. Please contact the app developer.');return}panel.innerHTML=`<h2>Recover Password</h2><div class="hint">Answer all three security questions correctly to reset your password.</div><form id="recoverForm"><div class="fields" style="margin-top:12px">${c.securityQuestions.map((q,i)=>`<div class="field"><label>${esc(q.question)}</label><input name="answer${i+1}" required autocomplete="off" placeholder="Your answer"></div>`).join('')}<div class="field"><label>NEW PASSWORD</label><input name="newPassword" type="password" required minlength="4" autocomplete="new-password"></div><div class="field"><label>CONFIRM NEW PASSWORD</label><input name="confirmNewPassword" type="password" required minlength="4" autocomplete="new-password"></div></div><div class="actions"><button class="btn primary" type="submit">Reset Password</button><button class="btn" type="button" id="backToLogin">Back to Login</button></div></form>`}
