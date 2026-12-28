@@ -3,7 +3,7 @@
   "name": "RG Electricity Calculator 1.0",
   "short_name": "RG Electricity",
   "description": "RG Electricity Calculator",
-  "start_url": "./Index.html",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
