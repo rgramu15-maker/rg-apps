@@ -689,7 +689,7 @@ $('billBsDateInput').addEventListener('input',()=>$('billBsDateInput').setCustom
 $('payBsDateInput').addEventListener('change',()=>{const v=parseBsDateInput($('payBsDateInput').value);if(v&&bsValid(v.year,v.month,v.day))setPaymentBsDate(v.year,v.month,v.day);else $('payBsDateInput').setCustomValidity('Enter a valid BS date in YYYY-MM-DD format.')});
 $('payBsDateInput').addEventListener('input',()=>$('payBsDateInput').setCustomValidity(''));
 function adToBsLocal(ay,am,ad){ay=+ay;am=+am;ad=+ad;if(!Number.isInteger(ay)||am<1||am>12||ad<1||ad>new Date(Date.UTC(ay,am,0)).getUTCDate())return null;let off=Math.round((utc(ay,am,ad)-utc(1943,4,14))/86400000),y=2000,m=1,d=1;if(off>=0){while(off>0){const dim=bsDaysInMonth(y,m);if(!dim)return null;const left=dim-d+1;if(off<left){d+=off;off=0}else{off-=left;d=1;if(++m>12){m=1;y++}}}}else{off=-off;while(off>0){if(d>1){d--;off--}else{if(--m<1){m=12;y--}if(!bsDaysInMonth(y,m))return null;d=bsDaysInMonth(y,m);off--}}}return bsValid(y,m,d)?{year:y,month:m,day:d}:null}
-function updateAdPreview(){const v=getBsBillDate();if($('billBsDateLabel'))syncBillBsLabel();$('adDatePreview').textContent=v?(LANG==='ne'?'वि.सं. मिति मान्य छ':'Valid B.S. date'):(LANG==='ne'?'अमान्य वि.सं. मिति':'Invalid B.S. date')}
+function updateAdPreview(){const v=getBsBillDate();if($('billBsDateInput'))syncBillBsLabel();$('adDatePreview').textContent=v?(LANG==='ne'?'वि.सं. मिति मान्य छ':'Valid B.S. date'):(LANG==='ne'?'अमान्य वि.सं. मिति':'Invalid B.S. date')}
 
 function clone(x){return JSON.parse(JSON.stringify(x))}function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function money(n){return 'रु. '+Number(n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}
 function save(){localStorage.setItem(KEY,JSON.stringify(db))}
@@ -1187,6 +1187,16 @@ tr.total-row td{font-weight:700;background:#e8f5ed}
   .app .tablewrap{width:100%!important;max-width:100%!important;overflow-x:auto!important}
   .app>.footer{margin:0 0 10px!important}
 }
+
+/* Final overrides for the unified BS date-picker control */
+.bs-inline-date{display:flex;align-items:center;justify-content:space-between;gap:0;padding:0;overflow:hidden;min-height:44px;border:1px solid #cbd5e1;border-radius:9px;background:#fff}
+.bs-inline-date:focus-within{border-color:#16834b;box-shadow:0 0 0 3px #16834b1c}
+.bs-date-input{flex:1;min-width:0;width:100%;height:44px;padding:0 11px;border:0!important;outline:0!important;background:transparent!important;color:#174b32;font:inherit}
+.bs-inline-date button{flex:0 0 42px;width:42px;height:44px;border:0;border-left:1px solid #dbe5de;border-radius:0;background:#e8f5ed;color:#176b43;font-size:19px;cursor:pointer}
+.bs-cal-head button{display:none!important}
+.bs-cal-head{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.bs-cal-head select{width:100%;max-width:none;min-height:38px;padding:7px 9px;border:1px solid #cbd5e1;border-radius:7px;background:#fff;color:#174b32;font:inherit}
+.bs-cal-days button.today{outline:2px solid #16834b;outline-offset:-2px}
 </style></head><body>
 <div class="header">
 ${logoSrc?`<img src="${logoSrc}" alt="RG Logo"/>`:''}
