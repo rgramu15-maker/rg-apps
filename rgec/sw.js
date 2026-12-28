@@ -1,7 +1,7 @@
-const CACHE_NAME = "rgec-shell-v3";
+const CACHE_NAME = "rgec-shell-v4";
 const APP_SHELL = [
   "./",
-  "./Index.html",
+  "./index.html",
   "./manifest.webmanifest",
   "./rg_electricity_calculator.png",
   "../RG-Calendar/rg-calendar.js",
@@ -38,11 +38,11 @@ self.addEventListener("fetch", event => {
         .then(response => {
           if (response && response.ok) {
             const copy = response.clone();
-            caches.open(CACHE_NAME).then(cache => cache.put("./Index.html", copy));
+            caches.open(CACHE_NAME).then(cache => cache.put("./index.html", copy));
           }
           return response;
         })
-        .catch(() => caches.match("./Index.html").then(cached => cached || caches.match("./")))
+        .catch(() => caches.match("./index.html").then(cached => cached || caches.match("./")))
     );
     return;
   }
