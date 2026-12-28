@@ -1,5 +1,5 @@
 'use strict';
-const CACHE_NAME='rg-calendar-shell-v9';
+const CACHE_NAME='rg-calendar-shell-v11';
 const APP_SHELL=[
  './',
  './index.html',
