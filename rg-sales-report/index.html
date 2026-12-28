@@ -557,7 +557,13 @@ if(page==='entry'&&!editingId){
  if(firstRow){
   m.querySelectorAll('tr.incomplete-entry-row.keyboard-active').forEach(r=>r.classList.remove('keyboard-active'));
   firstRow.classList.add('keyboard-active');
-  requestAnimationFrame(()=>{if(page==='entry'&&!editingId&&firstRow.isConnected)firstRow.focus({preventScroll:true});});
+  /* Re-apply default selection after the table and translated UI finish rendering. */
+  const focusFirstIncompleteRow=()=>{
+   if(page!=='entry'||editingId||!firstRow.isConnected)return;
+   m.querySelectorAll('tr.incomplete-entry-row[data-entry-id]').forEach(r=>r.classList.toggle('keyboard-active',r===firstRow));
+   firstRow.focus();
+  };
+  requestAnimationFrame(()=>{focusFirstIncompleteRow();setTimeout(focusFirstIncompleteRow,80);});
  }
 }
 
