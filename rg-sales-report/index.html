@@ -510,6 +510,7 @@ document.addEventListener('dblclick',e=>{
 });
 
 function setPage(p){page=p;editingId=null;masterEditingId=null;if(activeCompanyId)localStorage.setItem('rg_sales_current_page',p);if(p==='masters')mastersSubPage='accounts';render()}
+document.addEventListener('click',e=>{if(e.target.closest('.top .brand')){e.preventDefault();e.stopPropagation();}},true);
 document.getElementById('tabs').addEventListener('click',e=>{let b=e.target.closest('[data-page]');if(b)setPage(b.dataset.page)});document.getElementById('mobileNav').addEventListener('click',e=>{let b=e.target.closest('[data-page]');if(b)setPage(b.dataset.page)});
 document.addEventListener('click',e=>{if(!e.target.closest('.menuwrap'))document.querySelectorAll('.menu').forEach(m=>m.classList.remove('open'))});
 function bsDays(y,m){return BS_MONTH_DAYS[y]?.[m-1]||30}
