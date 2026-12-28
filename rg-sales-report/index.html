@@ -329,6 +329,9 @@ form button[id^="cancel"]:focus{
 </style>
 
 <style>
+.item-row{cursor:pointer}
+.item-row:focus,.item-row.keyboard-active{outline:2px solid #111!important;outline-offset:-2px;background:var(--green2)!important}
+.item-row:focus{box-shadow:inset 0 0 0 1px #111!important}
 /* Form layout: the document/page scrolls; the form itself never becomes a scroll container. */
 html,body{height:auto!important;min-height:100%!important;overflow-y:auto!important}
 .app,.workspace,#main{
@@ -419,6 +422,32 @@ document.addEventListener('keydown',e=>{
 },true);
 
 
+/* Master item form follows the same Enter-to-next-field flow as Entry. */
+document.addEventListener('keydown',e=>{
+ const form=e.target?.closest?.('#masterForm');
+ if(!form)return;
+ if((e.key==='Enter'||e.key==='Go')&&e.target.matches('input,select,textarea')){
+   e.preventDefault();e.stopImmediatePropagation();
+   const fields=[...form.querySelectorAll('input:not([type="hidden"]):not([disabled]),select:not([disabled]),textarea:not([disabled])')].filter(el=>el.offsetParent!==null);
+   const index=fields.indexOf(e.target),saveBtn=form.querySelector('button[type="submit"]'),cancelBtn=form.querySelector('#cancelMaster');
+   if(index>=0){if(index<fields.length-1)fields[index+1].focus({preventScroll:true});else saveBtn?.focus({preventScroll:true});}
+   return;
+ }
+ const saveBtn=form.querySelector('button[type="submit"]'),cancelBtn=form.querySelector('#cancelMaster');
+ if(e.key==='ArrowRight'&&document.activeElement===saveBtn){e.preventDefault();cancelBtn?.focus();return;}
+ if(e.key==='ArrowLeft'&&document.activeElement===cancelBtn){e.preventDefault();saveBtn?.focus();return;}
+},true);
+document.addEventListener('click',e=>{
+ const row=e.target.closest('tr.item-row[tabindex="0"]');
+ if(!row||e.target.closest('button,a,.menuwrap'))return;
+ document.querySelectorAll('tr.item-row.keyboard-active').forEach(r=>r.classList.remove('keyboard-active'));
+ row.classList.add('keyboard-active');
+});
+document.addEventListener('dblclick',e=>{
+ const row=e.target.closest('tr.item-row[data-item-id]');
+ if(!row||e.target.closest('button,a,.menuwrap'))return;
+ editItem(row.dataset.itemId);
+});
 /* V57: Entry-form keyboard flow and incomplete reminder row double-click edit. */
 document.addEventListener('keydown',e=>{
  const form=e.target?.closest?.('#entryForm');
@@ -570,7 +599,7 @@ const _render=render;render=function(){_render();if(page==='report')updateReport
 function toggleMenu(b){let m=b.nextElementSibling;document.querySelectorAll('.menu').forEach(x=>{if(x!==m)x.classList.remove('open')});m.classList.toggle('open')}
 function editEntry(i){editingId=i;page='entry';render();window.scrollTo({top:0,behavior:'smooth'});requestAnimationFrame(()=>{const field=document.querySelector('#entryForm [name="actualWeight"]');if(field){field.focus({preventScroll:true});try{const n=field.value.length;field.setSelectionRange(n,n)}catch(_){}}})}
 async function deleteEntry(i){if(!await confirmApp('Delete this sales entry?'))return;db.entries=db.entries.filter(x=>x.id!==i);save();if(page==='entry')render();else updateReport();toast('Entry deleted.')}
-function mastersPage(){let itemEd=masterEditingId?db.items.find(x=>x.id===masterEditingId):null;return `<div class="pagehead"><div><h1>Masters</h1><div class="muted">Manage item master records</div></div></div><section class="panel ${itemEd?'':'hidden'}" id="masterFormPanel"><h2>${itemEd?'Edit Item':'Add Item'}</h2><form id="masterForm"><div class="fields"><div class="field"><label>ITEM NAME</label><input name="name" value="${esc(itemEd?.name||'')}" placeholder="e.g. MAIZE"></div><div class="field"><label>UNIT</label><input name="unit" value="${esc(itemEd?.unit||'KG')}" placeholder="e.g. KG, MT, PCS"></div></div><div class="actions"><button class="btn primary" type="submit">${itemEd?'Update':'Save'} Item</button><button class="btn" type="button" id="cancelMaster">Cancel</button></div></form></section><section class="panel"><div class="pagehead"><h2>Item List</h2><input id="itemSearch" placeholder="Search items" style="max-width:260px"></div>${db.items.length?`<div class="tablewrap"><table style="min-width:500px"><thead><tr><th>S.N.</th><th>ITEM</th><th>UNIT</th><th>ACTION</th></tr></thead><tbody>${db.items.slice().sort((a,b)=>a.name.localeCompare(b.name)).map((x,i)=>`<tr class="item-row"><td>${i+1}</td><td>${esc(x.name)}</td><td>${esc(x.unit||'KG')}</td><td><div class="menuwrap"><button class="dots" onclick="toggleMenu(this)">⋮</button><div class="menu"><button onclick="editItem('${x.id}')">Edit</button><button class="danger" onclick="deleteItem('${x.id}')">Delete</button></div></div></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No items. Add your first item above.</div>'}</section>`}
+function mastersPage(){let itemEd=masterEditingId?db.items.find(x=>x.id===masterEditingId):null;return `<div class="pagehead"><div><h1>Masters</h1><div class="muted">Manage item master records</div></div></div><section class="panel ${itemEd?'':'hidden'}" id="masterFormPanel"><h2>${itemEd?'Edit Item':'Add Item'}</h2><form id="masterForm"><div class="fields"><div class="field"><label>ITEM NAME</label><input name="name" value="${esc(itemEd?.name||'')}" placeholder="e.g. MAIZE"></div><div class="field"><label>UNIT</label><input name="unit" value="${esc(itemEd?.unit||'KG')}" placeholder="e.g. KG, MT, PCS"></div></div><div class="actions"><button class="btn primary" type="submit">${itemEd?'Update':'Save'} Item</button><button class="btn" type="button" id="cancelMaster">Cancel</button></div></form></section><section class="panel"><div class="pagehead"><h2>Item List</h2><input id="itemSearch" placeholder="Search items" style="max-width:260px"></div>${db.items.length?`<div class="tablewrap"><table style="min-width:500px"><thead><tr><th>S.N.</th><th>ITEM</th><th>UNIT</th><th>ACTION</th></tr></thead><tbody>${db.items.slice().sort((a,b)=>a.name.localeCompare(b.name)).map((x,i)=>`<tr class="item-row" tabindex="0" role="button" aria-label="Select item ${esc(x.name)}; double-click to edit" title="Click to focus; double-click to edit" data-item-id="${esc(x.id)}"><td>${i+1}</td><td>${esc(x.name)}</td><td>${esc(x.unit||'KG')}</td><td><div class="menuwrap"><button class="dots" onclick="toggleMenu(this)">⋮</button><div class="menu"><button onclick="editItem('${x.id}')">Edit</button><button class="danger" onclick="deleteItem('${x.id}')">Delete</button></div></div></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No items. Add your first item above.</div>'}</section>`}
 
 function editAccount(i){accountEditingId=i;masterEditingId=null;render();window.scrollTo({top:0,behavior:'smooth'})}
 async function deleteAccount(i){let a=db.accounts.find(x=>x.id===i);if(!a)return;if(!await confirmApp('Delete this account?'))return;db.accounts=db.accounts.filter(x=>x.id!==i);save();render();toast('Account deleted.')}
