@@ -252,6 +252,26 @@ body{background:var(--bg)}
 }
 
 
+
+/* Sticky desktop chrome: header stays at top; sidebar stays below it while scrolling */
+@media(min-width:701px){
+  .app>.header{
+    position:sticky!important;
+    top:0!important;
+    z-index:200!important;
+  }
+  .app>.nav{
+    position:sticky!important;
+    top:74px!important;
+    height:calc(100vh - 74px)!important;
+    min-height:calc(100vh - 74px)!important;
+    max-height:calc(100vh - 74px)!important;
+    overflow-y:auto!important;
+    overscroll-behavior:contain;
+    align-self:start!important;
+  }
+}
+
 /* RGEC layout standard: connected desktop header/sidebar; ordered page content */
 @media(min-width:701px){
   .app{
