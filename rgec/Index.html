@@ -291,7 +291,8 @@ body{background:var(--bg)}
   }
   .app>.nav{
     grid-column:1!important;
-    grid-row:2 / span 50!important;
+    /* Keep the sidebar out of the page-content row sizing calculation. */
+    grid-row:2 / span 3!important;
     position:sticky!important;
     top:74px!important;
     align-self:stretch!important;
