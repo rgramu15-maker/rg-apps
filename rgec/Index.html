@@ -846,6 +846,38 @@ th{background:#eff6ff;color:#1e3a8a}
 td:last-child,th:last-child{text-align:right}
 tr.total-row td{font-weight:700;background:#eff6ff}
 @media print{body{padding:12px}}
+
+/* Final page-flow rule: only the navigation is a separate sidebar.
+   All remaining direct app sections flow vertically in the main content column. */
+@media(min-width:901px){
+  .app{grid-template-columns:224px minmax(0,1fr)!important;column-gap:0!important;row-gap:12px!important;align-items:start!important}
+  .app>.header{grid-column:1/-1!important;grid-row:1!important}
+  .app>.nav{
+    position:fixed!important;
+    left:18px!important;
+    top:88px!important;
+    width:224px!important;
+    height:calc(100vh - 102px)!important;
+    min-height:0!important;
+    max-height:calc(100vh - 102px)!important;
+    overflow-y:auto!important;
+    grid-column:auto!important;
+    grid-row:auto!important;
+    align-self:start!important;
+    z-index:80!important;
+  }
+  .app>:not(.header):not(.nav){
+    grid-column:2!important;
+    grid-row:auto!important;
+    width:100%!important;
+    min-width:0!important;
+    align-self:start!important;
+  }
+  .app>.greeting{margin:0!important}
+  .app>#tabActionBar{margin:0!important}
+  .app>.tab{margin:0!important}
+  .app>.footer{margin-top:0!important}
+}
 </style></head><body>
 <div class="header">
 ${logoSrc?`<img src="${logoSrc}" alt="RG Logo"/>`:''}
