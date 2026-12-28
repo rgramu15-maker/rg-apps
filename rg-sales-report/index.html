@@ -323,10 +323,22 @@ form button[id^="cancel"]:focus{
 </style>
 <style id="rg-incomplete-row-keyboard">
 .incomplete-entry-row{cursor:pointer}
-#main tr.incomplete-entry-row:focus,#main tr.incomplete-entry-row:focus-visible,#main tr.incomplete-entry-row:focus-within,#main tr.incomplete-entry-row.keyboard-active{outline:none!important;border-color:transparent!important;box-shadow:none!important}
-#main tr.incomplete-entry-row:focus td,#main tr.incomplete-entry-row:focus-visible td,#main tr.incomplete-entry-row:focus-within td,#main tr.incomplete-entry-row.keyboard-active td{outline:none!important;border-top-color:transparent!important;border-bottom-color:transparent!important;box-shadow:none!important}
-#main tr.incomplete-entry-row.keyboard-active td{background:var(--green2)!important}
-#main .panel .tablewrap table tbody tr.incomplete-entry-row.keyboard-active>td{background-color:#e4f4e9!important;background:#e4f4e9!important}
+/* Incomplete-row selection: one active row only; no focus border. */
+#main tr.incomplete-entry-row:focus,
+#main tr.incomplete-entry-row:focus-visible,
+#main tr.incomplete-entry-row:focus-within,
+#main tr.incomplete-entry-row.keyboard-active{
+ outline:0!important;border:0!important;box-shadow:none!important;
+}
+#main tr.incomplete-entry-row:focus>td,
+#main tr.incomplete-entry-row:focus-visible>td,
+#main tr.incomplete-entry-row:focus-within>td,
+#main tr.incomplete-entry-row.keyboard-active>td{
+ outline:0!important;border-color:transparent!important;box-shadow:none!important;
+}
+#main tr.incomplete-entry-row.keyboard-active>td{
+ background:#e4f4e9!important;
+}
 .field label,.box-label,.page-title,h1,h2,h3,th,.muted,.hint,.greeting-box,.action-box>h3{caret-color:transparent;user-select:none;-webkit-user-select:none}
 </style>
 
@@ -476,12 +488,19 @@ document.addEventListener('keydown',e=>{
  }
 },true);
 document.addEventListener('click',e=>{
+ const allRows=document.querySelectorAll('tr.incomplete-entry-row[data-entry-id]');
  const row=e.target.closest('tr.incomplete-entry-row[data-entry-id]');
  if(!row||e.target.closest('button,a,.menuwrap'))return;
- document.querySelectorAll('tr.incomplete-entry-row[data-entry-id]').forEach(r=>r.classList.remove('keyboard-active'));
+ allRows.forEach(r=>r.classList.remove('keyboard-active'));
  row.classList.add('keyboard-active');
  row.focus({preventScroll:true});
-});
+},true);
+/* Keep programmatic and keyboard focus synchronized with exactly one selected row. */
+document.addEventListener('focusin',e=>{
+ const row=e.target.closest?.('tr.incomplete-entry-row[data-entry-id]');
+ if(!row)return;
+ document.querySelectorAll('tr.incomplete-entry-row[data-entry-id]').forEach(r=>r.classList.toggle('keyboard-active',r===row));
+},true);
 document.addEventListener('dblclick',e=>{
  const row=e.target.closest('tr.incomplete-entry-row[data-entry-id]');
  if(!row || e.target.closest('button,a,.menuwrap'))return;
