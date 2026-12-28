@@ -367,37 +367,20 @@ ${b.rebatePercent>0?`<p>Rebate (${b.rebatePercent}%): − ${money(b.rebateAmount
       openTab(navButton.dataset.tab);
       return;
     }
-    const button = event.target.closest && event.target.closest('#settingsBtn, #languageExpand, #chooseNepali, #chooseEnglish, #openConsumers, #openTariff, #openRebatePenalty, #openBackup, #openRestore, #aboutOpen, #aboutClose, #logoutBtn');
+    const button = event.target.closest && event.target.closest('#settingsBtn, #openConsumers, #openTariff, #openBackup, #openRestore');
     if (!button) return;
     event.preventDefault();
     event.stopImmediatePropagation();
     const id = button.id;
     const menu = byId('settingsMenu');
     if (id === 'settingsBtn') { if(menu) menu.classList.toggle('open'); return; }
-    if (id === 'languageExpand') { const panel=byId('languageOptions'); if(panel) panel.classList.toggle('open'); return; }
-    if (id === 'chooseNepali' || id === 'chooseEnglish') {
-      const lang = id === 'chooseNepali' ? 'ne' : 'en';
-      try { localStorage.setItem('rg_electricity_lang', lang); } catch(e) {}
-      if (typeof window.LANG !== 'undefined') window.LANG = lang;
-      if (typeof window.applyLanguage === 'function') window.applyLanguage();
-      const ne=byId('tickNe'), en=byId('tickEn');
-      if(ne) ne.textContent=lang==='ne'?'✓':'';
-      if(en) en.textContent=lang==='en'?'✓':'';
-      return;
-    }
     if(menu) menu.classList.remove('open');
     if (id === 'openConsumers') openTab('customers');
     else if (id === 'openTariff') openTab('tariff');
-    else if (id === 'openRebatePenalty') openTab('rebatePenaltyPanel');
     else if (id === 'openBackup') openTab('backup');
     else if (id === 'openRestore') {
       openTab('backup');
       const file=byId('restoreFile'); if(file) file.click();
-    } else if (id === 'aboutOpen') { const panel=byId('aboutPanel'); if(panel) panel.classList.add('open'); }
-    else if (id === 'aboutClose') { const panel=byId('aboutPanel'); if(panel) panel.classList.remove('open'); }
-    else if (id === 'logoutBtn') {
-      alert('यस संस्करणमा Login प्रणाली जडान गरिएको छैन। तपाईंको सुरक्षित डाटा यथावत् छ।');
-    }
   }, true);
 })();
 </script>
