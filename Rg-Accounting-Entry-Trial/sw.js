@@ -1,4 +1,4 @@
-const CACHE_NAME = "rg-accounting-entry-trial-shell-v1";
+const CACHE_NAME = "rg-accounting-entry-trial-shell-v2";
 const APP_SHELL = [
   "./",
   "./index.html",
