@@ -1,9 +1,11 @@
-const CACHE_NAME = "rgec-shell-v2";
+const CACHE_NAME = "rgec-shell-v3";
 const APP_SHELL = [
   "./",
   "./Index.html",
   "./manifest.webmanifest",
-  "./rg_electricity_calculator.png"
+  "./rg_electricity_calculator.png",
+  "../RG-Calendar/rg-calendar.js",
+  "../RG-Calendar/rg-calendar.css"
 ];
 
 self.addEventListener("install", event => {
