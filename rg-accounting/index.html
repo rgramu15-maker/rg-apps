@@ -1223,11 +1223,11 @@ async function logoutCompany(){
   // Always attempt a fresh backup before leaving the company workspace.
   if(backupDirectoryHandle){const ok=await writeAutoBackup(true);if(ok){finishLogout();return}}
   if('showDirectoryPicker' in window){
-    try{const parent=await window.showDirectoryPicker({mode:'readwrite'});backupDirectoryHandle=parent;await storeBackupDirectory(parent);const permission=await parent.requestPermission({mode:'readwrite'});if(permission==='granted'&&await writeAutoBackup(true)){finishLogout();return}await rgAlert(lang==='np'?'ब्याकअप सेभ भएन। ब्याकअप सफल नभएसम्म Logout गरिने छैन।':'Backup was not saved. You will remain logged in until backup succeeds.','warning');return}
+    try{const parent=await window.showDirectoryPicker({mode:'readwrite',startIn:'downloads'});backupDirectoryHandle=parent;await storeBackupDirectory(parent);const permission=await parent.requestPermission({mode:'readwrite'});if(permission==='granted'&&await writeAutoBackup(true)){finishLogout();return}await rgAlert(lang==='np'?'ब्याकअप सेभ भएन। ब्याकअप सफल नभएसम्म Logout गरिने छैन।':'Backup was not saved. You will remain logged in until backup succeeds.','warning');return}
     catch(err){if(err&&err.name==='AbortError'){toast(lang==='np'?'ब्याकअप छान्नुभएन। Logout रद्द गरियो।':'Backup folder selection cancelled. Logout cancelled.');return}}
   }
   // Browsers without folder-write support can only offer a normal download; keep the session open until the user confirms.
-  const blob=new Blob([backupDataText()],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=currentCompanyFileBase()+'_Backup.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+  const blob=new Blob([backupDataText()],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Latest_Backup.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
   const confirmed=await rgConfirm(lang==='np'?'ब्याकअप डाउनलोड सुरु गरिएको छ। डाउनलोड पूरा भएपछि मात्र OK थिचेर Logout गर्नुहोस्। Cancel थिचेमा एप खुलै रहन्छ।':'Backup download has been started. Press OK only after the download finishes to log out. Press Cancel to stay in the app.');
   if(confirmed)finishLogout();
 }
