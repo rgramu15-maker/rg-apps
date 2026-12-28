@@ -734,22 +734,23 @@ async function getAutoBackupDirectory(){
 }
 async function chooseAutoBackupFolder(){
  try{
-  if(!window.showDirectoryPicker||!window.isSecureContext)throw new Error('Folder auto-backup requires Chrome or Edge with local folder access support.');
-  const handle=await window.showDirectoryPicker({id:'rg-sales-backup',mode:'readwrite'});
+  if(!window.showDirectoryPicker||!window.isSecureContext)throw new Error('Direct folder access is not supported here. Backups will download automatically; this browser may not overwrite older downloads.');
+  const handle=await window.showDirectoryPicker({id:'rg-sales-backup',mode:'readwrite',startIn:'downloads'});
   const permission=await handle.requestPermission({mode:'readwrite'});
   if(permission!=='granted')throw new Error('Folder write permission was not granted.');
   const dbh=await openBackupHandleDB();
   await new Promise((resolve,reject)=>{const tx=dbh.transaction('handles','readwrite');tx.objectStore('handles').put(handle,'directory');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});
   dbh.close();
   await autoBackupSave(true);
-  toast('Automatic backup folder selected. Current data backup saved.');
+  toast('Backup folder connected: Downloads/Rg apps/RG Sales Report/Backup. Auto and Manual Backup overwrite Latest_Backup.json.');
  }catch(e){if(e?.name!=='AbortError')toast(e.message||'Could not select backup folder.');}
 }
 let autoBackupBusy=false,autoBackupPending=false;
+function downloadLatestSalesBackup(){try{const blob=new Blob([JSON.stringify(buildJsonBackup(),null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Latest_Backup.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);return true}catch(e){console.warn('Sales Report backup download failed:',e);return false}}
 async function autoBackupSave(showErrors=false){
  if(autoBackupBusy){autoBackupPending=true;return}autoBackupBusy=true;
- try{do{autoBackupPending=false;const downloads=await getAutoBackupDirectory();const rg=await downloads.getDirectoryHandle('RG',{create:true});const appFolder=await rg.getDirectoryHandle('RG Sales Report',{create:true});const file=await appFolder.getFileHandle('RG Sales Report.json',{create:true});const writable=await file.createWritable();await writable.write(new Blob([JSON.stringify(buildJsonBackup(),null,2)],{type:'application/json'}));await writable.close()}while(autoBackupPending)}
- catch(e){if(showErrors)toast(e.message||'Automatic backup failed.');else console.warn('Automatic backup could not be saved:',e)}finally{autoBackupBusy=false}
+ try{do{autoBackupPending=false;const downloads=await getAutoBackupDirectory();const rg=await downloads.getDirectoryHandle('Rg apps',{create:true});const appFolder=await rg.getDirectoryHandle('RG Sales Report',{create:true});const backupFolder=await appFolder.getDirectoryHandle('Backup',{create:true});await appFolder.getDirectoryHandle('Exported Data',{create:true});const file=await backupFolder.getFileHandle('Latest_Backup.json',{create:true});const writable=await file.createWritable();await writable.write(new Blob([JSON.stringify(buildJsonBackup(),null,2)],{type:'application/json'}));await writable.close()}while(autoBackupPending)}
+ catch(e){if(showErrors)toast(e.message||'Automatic backup failed.');else console.warn('Automatic backup could not be saved; downloading Latest_Backup.json instead:',e);downloadLatestSalesBackup()}finally{autoBackupBusy=false}
 }
 function importExcelWorkbook(e){
  const file=e.target.files?.[0];if(!file)return;
@@ -819,7 +820,7 @@ function buildJsonBackup(){
  if(current)current.data=JSON.parse(JSON.stringify(db));
  return {format:'RG_SALES_REPORT_BACKUP',version:2,appName:'RG Sales Report',backupAt:new Date().toISOString(),activeCompanyId:activeCompanyId||'',appPreferences:{language:localStorage.getItem('rg_sales_language')||'en'},companies:JSON.parse(JSON.stringify(companies))};
 }
-function backupData(){try{const blob=new Blob([JSON.stringify(buildJsonBackup(),null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='RG Sales Report.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);toast('JSON backup downloaded.')}catch(err){toast(err.message||'JSON backup failed.')}}
+async function backupData(){try{const downloads=await getAutoBackupDirectory();const rg=await downloads.getDirectoryHandle('Rg apps',{create:true});const appFolder=await rg.getDirectoryHandle('RG Sales Report',{create:true});const backupFolder=await appFolder.getDirectoryHandle('Backup',{create:true});await appFolder.getDirectoryHandle('Exported Data',{create:true});const file=await backupFolder.getFileHandle('Latest_Backup.json',{create:true});const writable=await file.createWritable();await writable.write(new Blob([JSON.stringify(buildJsonBackup(),null,2)],{type:'application/json'}));await writable.close();toast('Latest backup saved in Downloads/Rg apps/RG Sales Report/Backup.')}catch(err){downloadLatestSalesBackup();toast('Backup downloaded. Connect the Downloads folder in Settings to overwrite Latest_Backup.json automatically.')}}
 async function restoreData(e){
  const file=e.target.files?.[0];if(!file)return;
  if(!/\.json$/i.test(file.name)){toast('Only .json files are supported for restore.');e.target.value='';return}
