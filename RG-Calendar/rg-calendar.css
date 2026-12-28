@@ -161,6 +161,10 @@
   box-shadow: 0 8px 18px #10291c20;
 }
 
+.rgc-options button[hidden] {
+  display: none !important;
+}
+
 .rgc-options button {
   display: block;
   width: 100%;
