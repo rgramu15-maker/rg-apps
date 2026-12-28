@@ -12,7 +12,7 @@
 .rgc-selectors input{display:block;box-sizing:border-box;width:100%;min-width:0;height:39px;padding:8px 9px;border:1px solid #d4dfd7;border-radius:8px;background:#fff;color:#174b32;font:600 13px/1.3 inherit}
 .rgc-options{position:absolute;z-index:5;top:100%;left:0;right:0;max-height:190px;overflow:auto;padding:5px;background:#fff;border:1px solid #d4dfd7;border-radius:9px;box-shadow:0 9px 22px #10291c20}
 .rgc-options button{display:block;width:100%;min-height:34px;padding:7px 9px;border:0;border-radius:6px;background:#fff;color:#243b2e;text-align:left;font:500 13px/1.3 inherit;cursor:pointer}
-.rgc-options button:hover,.rgc-options button:focus{background:#eaf5ed;color:#145c39;outline:0}
+.rgc-options button:hover,.rgc-options button:focus,.rgc-options button.active{background:#dcefe1;color:#145c39;outline:0;font-weight:800}
 .rgc-week,.rgc-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}
 .rgc-week span{padding:6px 0;color:#687a70;font-size:11px;font-weight:750}
 .rgc-days button,.rgc-days span{box-sizing:border-box;display:flex;align-items:center;justify-content:center;min-width:0;min-height:37px;border:0;border-radius:9px;background:#f3f6f4;color:#263b30;font:500 13px/1 inherit}
