@@ -327,6 +327,31 @@ form button[id^="cancel"]:focus{
 .incomplete-entry-row:focus{box-shadow:inset 0 0 0 1px #111!important}
 .field label,.box-label,.page-title,h1,h2,h3,th,.muted,.hint,.greeting-box,.action-box>h3{caret-color:transparent;user-select:none;-webkit-user-select:none}
 </style>
+
+<style>
+/* Form focus mode: keep the open form in view and scroll inside it. */
+#main:has(#entryFormPanel:not(.hidden))>:not(.pagehead):not(:has(#entryFormPanel)),
+#main:has(#masterFormPanel:not(.hidden))>:not(.pagehead):not(:has(#masterFormPanel)),
+#main:has(#companyFormPanel:not(.hidden))>:not(.pagehead):not(:has(#companyFormPanel)){display:none!important}
+#main:has(#entryFormPanel:not(.hidden)) #entryFormPanel,
+#main:has(#masterFormPanel:not(.hidden)) #masterFormPanel,
+#main:has(#companyFormPanel:not(.hidden)) #companyFormPanel{
+  max-height:calc(100dvh - 180px);
+  min-height:0;
+  overflow-y:auto;
+  overflow-x:hidden;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-gutter:stable;
+}
+@media(max-width:900px){
+  #main:has(#entryFormPanel:not(.hidden)) #entryFormPanel,
+  #main:has(#masterFormPanel:not(.hidden)) #masterFormPanel,
+  #main:has(#companyFormPanel:not(.hidden)) #companyFormPanel{
+    max-height:calc(100dvh - 155px);
+  }
+}
+</style>
 </head><body><!-- PINNED UPDATE COMMENT — V56 INCOMPLETE LIST MITI SORT
 Click the Incomplete Entry Reminders MITI heading to toggle ascending/descending order.
 PINNED UPDATE COMMENT — V55 STICKY HEADER + NAVIGATION: Header and navigation remain fixed in view while page content scrolls.\nPINNED UPDATE COMMENT — V51 REPORT SCROLL FIX: Report preview table supports vertical page scrolling and horizontal table scrolling on touch devices.
