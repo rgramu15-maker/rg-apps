@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rg-sales-report-v1.0.2-pwa';
+const CACHE_NAME = 'rg-sales-report-v1.0.3-pwa';
 const APP_SHELL = [
   './',
   './index.html',
