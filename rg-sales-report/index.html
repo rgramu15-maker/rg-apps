@@ -312,6 +312,15 @@ header.top{position:sticky!important;top:0!important;z-index:200!important}
 </style>
 <style id="v57-incomplete-row-edit">.incomplete-entry-row{cursor:pointer}.incomplete-entry-row:hover{background:var(--green2)}.incomplete-entry-row:focus-within{outline:2px solid var(--green);outline-offset:-2px}</style>
 <style id="v56-incomplete-miti-sort">.incomplete-miti-sort{all:unset;display:inline-flex;align-items:center;gap:5px;justify-content:center;cursor:pointer;font:inherit;font-weight:inherit;color:inherit;width:100%;min-height:28px}.incomplete-miti-sort span{font-size:10px;opacity:.8}</style>
+<style id="rg-button-focus-indicator">
+/* Clear keyboard and programmatic button focus across desktop and mobile. */
+button:focus,button:focus-visible,[role="button"]:focus,[role="button"]:focus-visible{
+  outline:2px solid #111!important;
+  outline-offset:2px!important;
+  box-shadow:0 0 0 3px rgba(17,17,17,.18)!important;
+}
+button:disabled:focus{outline-color:#777!important}
+</style>
 </head><body><!-- PINNED UPDATE COMMENT — V56 INCOMPLETE LIST MITI SORT
 Click the Incomplete Entry Reminders MITI heading to toggle ascending/descending order.
 PINNED UPDATE COMMENT — V55 STICKY HEADER + NAVIGATION: Header and navigation remain fixed in view while page content scrolls.\nPINNED UPDATE COMMENT — V51 REPORT SCROLL FIX: Report preview table supports vertical page scrolling and horizontal table scrolling on touch devices.
