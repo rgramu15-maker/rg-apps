@@ -452,12 +452,36 @@ document.addEventListener('keydown',e=>{
  if(e.key==='ArrowRight'&&document.activeElement===saveBtn){e.preventDefault();cancelBtn?.focus();return;}
  if(e.key==='ArrowLeft'&&document.activeElement===cancelBtn){e.preventDefault();saveBtn?.focus();return;}
 },true);
+/* Masters Item List: one active row, keyboard navigation, Enter/double-click to edit. */
+function setMasterItemRowActive(activeRow){
+ document.querySelectorAll('tr.item-row[data-item-id]').forEach(r=>{
+  r.classList.toggle('keyboard-active',!!activeRow&&r===activeRow);
+ });
+}
 document.addEventListener('click',e=>{
  const row=e.target.closest('tr.item-row[tabindex="0"]');
  if(!row||e.target.closest('button,a,.menuwrap'))return;
- document.querySelectorAll('tr.item-row.keyboard-active').forEach(r=>r.classList.remove('keyboard-active'));
- row.classList.add('keyboard-active');
-});
+ setMasterItemRowActive(row);
+ row.focus({preventScroll:true});
+},true);
+document.addEventListener('focusin',e=>{
+ const row=e.target.closest?.('tr.item-row[data-item-id]');
+ if(row)setMasterItemRowActive(row);
+},true);
+document.addEventListener('keydown',e=>{
+ const row=e.target.closest?.('tr.item-row[data-item-id]');
+ if(!row||e.target.closest('button,a,.menuwrap'))return;
+ if(['ArrowDown','ArrowUp'].includes(e.key)){
+  e.preventDefault();
+  const rows=[...document.querySelectorAll('tr.item-row[data-item-id]')].filter(r=>!r.hidden);
+  const index=rows.indexOf(row);
+  const next=rows[Math.max(0,Math.min(rows.length-1,index+(e.key==='ArrowDown'?1:-1)))];
+  if(next){setMasterItemRowActive(next);next.focus({preventScroll:true});}
+ }else if(e.key==='Enter'||e.key===' '){
+  e.preventDefault();
+  editItem(row.dataset.itemId);
+ }
+},true);
 document.addEventListener('dblclick',e=>{
  const row=e.target.closest('tr.item-row[data-item-id]');
  if(!row||e.target.closest('button,a,.menuwrap'))return;
@@ -556,6 +580,14 @@ function render(){if(!activeCompanyId&&!['companies','login','settings','about']
 const fabConfig=page==='companies'?null:page==='entry'?{id:'showEntryForm',panel:'entryFormPanel',label:'New Entry'}:page==='masters'?{id:'showMasterForm',panel:'masterFormPanel',label:'Add Item'}:null;
 if(fabConfig){const panel=document.getElementById(fabConfig.panel);if(panel&&!panel.classList.contains('hidden')){}else{const fab=document.createElement('button');fab.type='button';fab.className='form-fab';fab.id=fabConfig.id;fab.setAttribute('aria-label',fabConfig.label);fab.textContent='+';fab.title=fabConfig.label;m.appendChild(fab);}}
 rgTranslateUi();
+if(page==='masters'&&!masterEditingId){
+ const focusFirstMasterItem=()=>{
+  if(page!=='masters'||masterEditingId)return;
+  const firstRow=[...m.querySelectorAll('tr.item-row[data-item-id]')].find(r=>!r.hidden);
+  if(firstRow){setMasterItemRowActive(firstRow);firstRow.focus({preventScroll:true});}
+ };
+ requestAnimationFrame(()=>{focusFirstMasterItem();setTimeout(focusFirstMasterItem,80);});
+}
 if(page==='entry'&&!editingId){
  const firstRow=m.querySelector('tr.incomplete-entry-row[data-entry-id]');
  if(firstRow){
