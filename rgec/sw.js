@@ -1,12 +1,9 @@
-const CACHE_NAME = "rgec-shell-v1";
+const CACHE_NAME = "rgec-shell-v2";
 const APP_SHELL = [
   "./",
   "./Index.html",
   "./manifest.webmanifest",
-  "../rg-accounting/icon-192.png",
-  "../rg-accounting/icon-512.png",
-  "../rg-accounting/apple-touch-icon.png",
-  "../rg-accounting/favicon.png"
+  "./rg_electricity_calculator.png"
 ];
 
 self.addEventListener("install", event => {
