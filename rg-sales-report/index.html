@@ -431,6 +431,7 @@ document.addEventListener('keydown',e=>{
    const rows=[...document.querySelectorAll('tr.incomplete-entry-row[data-entry-id]')];
    const index=rows.indexOf(row),next=rows[Math.max(0,Math.min(rows.length-1,index+(e.key==='ArrowDown'?1:-1)))];
    setIncompleteRowActive(next);
+   if(next)next.focus({preventScroll:true});
  }else if(e.key==='Enter'||e.key===' '){
    e.preventDefault();e.stopPropagation();editEntry(row.dataset.entryId);
  }
@@ -521,7 +522,12 @@ function setIncompleteRowActive(activeRow){
 document.addEventListener('click',e=>{
  const row=e.target.closest('tr.incomplete-entry-row[data-entry-id]');
  if(!row||e.target.closest('button,a,.menuwrap'))return;
+ row.focus({preventScroll:true});
  setIncompleteRowActive(row);
+},true);
+document.addEventListener('focusin',e=>{
+ const row=e.target.closest?.('tr.incomplete-entry-row[data-entry-id]');
+ if(row)setIncompleteRowActive(row);
 },true);
 document.addEventListener('dblclick',e=>{
  const row=e.target.closest('tr.incomplete-entry-row[data-entry-id]');
@@ -592,6 +598,7 @@ if(page==='entry'&&!editingId){
    const current=document.activeElement?.closest?.('tr.incomplete-entry-row[data-entry-id]');
    const selected=document.querySelector('tr.incomplete-entry-row.keyboard-active[data-entry-id]');
    if((current&&current!==firstRow)||(selected&&selected!==firstRow))return;
+   firstRow.focus({preventScroll:true});
    setIncompleteRowActive(firstRow);
   };
   requestAnimationFrame(focusFirstIncompleteRow);
