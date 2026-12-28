@@ -323,20 +323,20 @@ form button[id^="cancel"]:focus{
 </style>
 <style id="rg-incomplete-row-keyboard">
 .incomplete-entry-row{cursor:pointer}
-/* Incomplete-row selection: one active row only; no focus border. */
-#main tr.incomplete-entry-row:focus,
-#main tr.incomplete-entry-row:focus-visible,
-#main tr.incomplete-entry-row:focus-within,
-#main tr.incomplete-entry-row.keyboard-active{
- outline:0!important;border:0!important;box-shadow:none!important;
+/* Row selection is a background state only: never draw a focus frame or cell border. */
+#main table tr.incomplete-entry-row:focus,
+#main table tr.incomplete-entry-row:focus-visible,
+#main table tr.incomplete-entry-row:focus-within,
+#main table tr.incomplete-entry-row.keyboard-active{
+ outline:none!important;border:0!important;box-shadow:none!important;
 }
-#main tr.incomplete-entry-row:focus>td,
-#main tr.incomplete-entry-row:focus-visible>td,
-#main tr.incomplete-entry-row:focus-within>td,
-#main tr.incomplete-entry-row.keyboard-active>td{
- outline:0!important;border-color:transparent!important;box-shadow:none!important;
+#main table tr.incomplete-entry-row:focus>td,
+#main table tr.incomplete-entry-row:focus-visible>td,
+#main table tr.incomplete-entry-row:focus-within>td,
+#main table tr.incomplete-entry-row.keyboard-active>td{
+ outline:none!important;border:0!important;box-shadow:none!important;
 }
-#main tr.incomplete-entry-row.keyboard-active>td{
+#main table tr.incomplete-entry-row.keyboard-active>td{
  background:#e4f4e9!important;
 }
 .field label,.box-label,.page-title,h1,h2,h3,th,.muted,.hint,.greeting-box,.action-box>h3{caret-color:transparent;user-select:none;-webkit-user-select:none}
@@ -428,8 +428,8 @@ document.addEventListener('keydown',e=>{
    e.preventDefault();e.stopPropagation();
    const rows=[...document.querySelectorAll('tr.incomplete-entry-row[data-entry-id]')];
    const index=rows.indexOf(row),next=rows[Math.max(0,Math.min(rows.length-1,index+(e.key==='ArrowDown'?1:-1)))];
-   rows.forEach(r=>r.classList.remove('keyboard-active'));
-   if(next){next.classList.add('keyboard-active');next.focus({preventScroll:true});}
+   setIncompleteRowActive(next);
+   if(next)next.focus({preventScroll:true});
  }else if(e.key==='Enter'||e.key===' '){
    e.preventDefault();e.stopPropagation();editEntry(row.dataset.entryId);
  }
@@ -487,19 +487,21 @@ document.addEventListener('keydown',e=>{
    e.preventDefault();saveBtn?.focus();return;
  }
 },true);
+/* Single source of truth for incomplete-row highlighting. */
+function setIncompleteRowActive(activeRow){
+ document.querySelectorAll('tr.incomplete-entry-row[data-entry-id]').forEach(r=>{
+  r.classList.toggle('keyboard-active',!!activeRow&&r===activeRow);
+ });
+}
 document.addEventListener('click',e=>{
- const allRows=document.querySelectorAll('tr.incomplete-entry-row[data-entry-id]');
  const row=e.target.closest('tr.incomplete-entry-row[data-entry-id]');
  if(!row||e.target.closest('button,a,.menuwrap'))return;
- allRows.forEach(r=>r.classList.remove('keyboard-active'));
- row.classList.add('keyboard-active');
+ setIncompleteRowActive(row);
  row.focus({preventScroll:true});
 },true);
-/* Keep programmatic and keyboard focus synchronized with exactly one selected row. */
 document.addEventListener('focusin',e=>{
  const row=e.target.closest?.('tr.incomplete-entry-row[data-entry-id]');
- if(!row)return;
- document.querySelectorAll('tr.incomplete-entry-row[data-entry-id]').forEach(r=>r.classList.toggle('keyboard-active',r===row));
+ if(row)setIncompleteRowActive(row);
 },true);
 document.addEventListener('dblclick',e=>{
  const row=e.target.closest('tr.incomplete-entry-row[data-entry-id]');
@@ -555,13 +557,11 @@ rgTranslateUi();
 if(page==='entry'&&!editingId){
  const firstRow=m.querySelector('tr.incomplete-entry-row[data-entry-id]');
  if(firstRow){
-  m.querySelectorAll('tr.incomplete-entry-row.keyboard-active').forEach(r=>r.classList.remove('keyboard-active'));
-  firstRow.classList.add('keyboard-active');
-  /* Re-apply default selection after the table and translated UI finish rendering. */
+  /* Default to the first row; shared helper clears every previous selection. */
   const focusFirstIncompleteRow=()=>{
    if(page!=='entry'||editingId||!firstRow.isConnected)return;
-   m.querySelectorAll('tr.incomplete-entry-row[data-entry-id]').forEach(r=>r.classList.toggle('keyboard-active',r===firstRow));
-   firstRow.focus();
+   setIncompleteRowActive(firstRow);
+   firstRow.focus({preventScroll:true});
   };
   requestAnimationFrame(()=>{focusFirstIncompleteRow();setTimeout(focusFirstIncompleteRow,80);});
  }
