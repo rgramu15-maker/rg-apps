@@ -734,25 +734,40 @@ async function getAutoBackupDirectory(){
  return handle;
 }
 async function chooseAutoBackupFolder(){
+ let dbh=null;
  try{
-  if(!window.showDirectoryPicker||!window.isSecureContext)throw new Error('Secure folder access is not supported here. No backup was downloaded to the general Downloads folder.');
-  const handle=await window.showDirectoryPicker({id:'rg-sales-backup',mode:'readwrite',startIn:'downloads'});
-  const permission=await handle.requestPermission({mode:'readwrite'});
-  if(permission!=='granted')throw new Error('Folder write permission was not granted.');
-  const dbh=await openBackupHandleDB();
-  await new Promise((resolve,reject)=>{const tx=dbh.transaction('handles','readwrite');tx.objectStore('handles').put(handle,'directory');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});
-  dbh.close();
-  await autoBackupSave(true);
-  toast('Backup folder connected: Downloads/Rg apps/RG Sales Report/Backup. Auto and Manual Backup overwrite Latest_Backup.json.');
- }catch(e){if(e?.name!=='AbortError')toast(e.message||'Could not select backup folder.');}
+  if(!window.showDirectoryPicker||!window.isSecureContext)throw new Error('यो browser मा folder access उपलब्ध छैन। Backup का लागि supported browser मा app खोल्नुहोस्।');
+  const root=await window.showDirectoryPicker({id:'rg-sales-backup',mode:'readwrite',startIn:'downloads'});
+  let permission=await root.queryPermission({mode:'readwrite'});
+  if(permission!=='granted'&&root.requestPermission)permission=await root.requestPermission({mode:'readwrite'});
+  if(permission!=='granted')throw new Error('Folder write permission दिइएन।');
+  const rg=await root.getDirectoryHandle('Rg apps',{create:true});
+  const app=await rg.getDirectoryHandle('RG Sales Report',{create:true});
+  const backup=await app.getDirectoryHandle('Backup',{create:true});
+  await app.getDirectoryHandle('Exported Data',{create:true});
+  // Verify that the selected app-specific Backup folder is writable before saving its handle.
+  const probe=await backup.getFileHandle('.rg-backup-access-check',{create:true});
+  await backup.removeEntry('.rg-backup-access-check');
+  dbh=await openBackupHandleDB();
+  await new Promise((resolve,reject)=>{const tx=dbh.transaction('handles','readwrite');tx.objectStore('handles').put(root,'directory');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});
+  dbh.close();dbh=null;
+  const saved=await autoBackupSave(true);
+  if(!saved)throw new Error('Backup file लेख्न सकिएन। Folder permission जाँच्नुहोस्।');
+  toast('Backup folder तयार भयो: Downloads/Rg apps/RG Sales Report/Backup. Latest र Previous backup सुरक्षित भए।');
+ }catch(e){
+  if(dbh)try{dbh.close()}catch(_){}
+  if(e?.name!=='AbortError')toast(e.message||'Backup folder बनाउन वा access गर्न सकिएन।');
+ }
 }
 let autoBackupBusy=false,autoBackupPending=false;
 async function writeSalesRotatingBackup(downloads,payload){const rg=await downloads.getDirectoryHandle('Rg apps',{create:true});const appFolder=await rg.getDirectoryHandle('RG Sales Report',{create:true});const backupFolder=await appFolder.getDirectoryHandle('Backup',{create:true});await appFolder.getDirectoryHandle('Exported Data',{create:true});const latestName='RG_Sales_Report_Latest_Backup.json',previousName='RG_Sales_Report_Previous_Backup.json';let prior=null;try{const old=await backupFolder.getFileHandle(latestName);const file=await old.getFile();if(file.size)prior=await file.arrayBuffer();}catch(e){if(e&&e.name!=='NotFoundError')throw e;}if(!prior){try{const legacy=await backupFolder.getFileHandle('Latest_Backup.json');const file=await legacy.getFile();if(file.size)prior=await file.arrayBuffer();}catch(e){if(e&&e.name!=='NotFoundError')throw e;}}if(prior){const previous=await backupFolder.getFileHandle(previousName,{create:true}),pw=await previous.createWritable();await pw.write(prior);await pw.close();}const file=await backupFolder.getFileHandle(latestName,{create:true}),writable=await file.createWritable();await writable.write(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));await writable.close();for await(const [name,h] of backupFolder.entries()){if(h.kind==='file'&&name!==latestName&&name!==previousName)await backupFolder.removeEntry(name)}}
 function downloadLatestSalesBackup(){try{const blob=new Blob([JSON.stringify(buildJsonBackup(),null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='RG_Sales_Report_Latest_Backup.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);return true}catch(e){console.warn('Sales Report backup download failed:',e);return false}}
 async function autoBackupSave(showErrors=false){
- if(autoBackupBusy){autoBackupPending=true;return}autoBackupBusy=true;
- try{do{autoBackupPending=false;const downloads=await getAutoBackupDirectory();await writeSalesRotatingBackup(downloads,buildJsonBackup())}while(autoBackupPending)}
- catch(e){if(showErrors)toast(e.message||'Automatic backup failed.');else console.warn('Automatic backup could not be saved in the app Backup folder:',e)}finally{autoBackupBusy=false}
+ if(autoBackupBusy){autoBackupPending=true;return true}autoBackupBusy=true;let saved=false;
+ try{do{autoBackupPending=false;const downloads=await getAutoBackupDirectory();await writeSalesRotatingBackup(downloads,buildJsonBackup());saved=true}while(autoBackupPending)}
+ catch(e){if(showErrors)toast(e.message||'Automatic backup failed.');else console.warn('Automatic backup skipped; connect Downloads/Rg apps/RG Sales Report/Backup from Settings:',e)}
+ finally{autoBackupBusy=false}
+ return saved;
 }
 function importExcelWorkbook(e){
  const file=e.target.files?.[0];if(!file)return;
