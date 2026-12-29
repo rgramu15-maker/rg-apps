@@ -46,6 +46,9 @@ html,body{max-width:100%;overflow-x:hidden}
 .greeting-message{font-size:18px;font-weight:800;color:var(--green)}
 .greeting-company{font-size:13px;color:var(--muted)}
 .mobile-tabs{display:none!important}
+/* Explicitly restore navigation visibility after legacy responsive hide rules */
+@media(min-width:901px){.nav{display:flex!important;flex-direction:column!important;visibility:visible!important;opacity:1!important}.mobile-tabs{display:none!important}}
+@media(max-width:900px){.nav{display:none!important}.mobile-tabs{display:flex!important;visibility:visible!important;opacity:1!important}}
 @media(max-width:900px){
  .top{height:76px!important;min-height:76px!important;padding:10px 14px!important}
  .brand h1{font-size:16px!important}
