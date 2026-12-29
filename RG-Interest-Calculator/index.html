@@ -72,7 +72,7 @@ html,body{max-width:100%;overflow-x:hidden}
 /* RG Interest Calculator page architecture */
 .primary-tabs{position:sticky;top:82px;margin-top:82px;z-index:850;display:flex;gap:4px;padding:8px 18px;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 2px 7px #14233a08}
 .primary-tab{flex:1;min-height:44px;border:0;border-radius:9px;background:transparent;color:#43564a;font-weight:700}
-.primary-tab.active{background:#e8f5ed;color:#075b35}
+.primary-tab.active{background:#e8f5ed;color:#075b35}#nav button[data-mode='report'],#mobileTabs button[data-mode='report']{display:none!important}
 .header-settings{margin-left:auto;border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;color:#075b35;font-size:23px;width:42px;height:42px;padding:0;cursor:pointer}
 .header-settings:hover,.header-settings:focus,.header-settings:active{border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important}
 .settings-menu{position:fixed;right:14px;top:88px;z-index:1500;width:230px;padding:7px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px #10291c22}
@@ -115,7 +115,7 @@ html,body{max-width:100%;overflow-x:hidden}
 <script src="./rg-calendar.js"></script>
 <script>
 function showToast(message){const el=document.getElementById('appToast');el.textContent=message;el.classList.add('show');clearTimeout(window.__rgToastTimer);window.__rgToastTimer=setTimeout(()=>el.classList.remove('show'),2800)}
-document.getElementById('aboutOpen').addEventListener('click',()=>document.getElementById('aboutDialog').showModal());
+
 document.getElementById('settingsOpen').addEventListener('click',e=>{e.stopPropagation();document.getElementById('settingsMenu').classList.toggle('hidden')});
 
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>document.getElementById(b.dataset.close).close()));
