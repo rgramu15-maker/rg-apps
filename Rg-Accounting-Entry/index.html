@@ -2238,7 +2238,7 @@ function updateAeStartFieldLabel(){
  label.textContent=monthly?'Start Month ('+cal+')':'Start Date ('+cal+')';
  label.htmlFor=monthly?'aeStartMonthSearch':(isAd?'aeDateAd':'aeDate');
  if(!monthly&&isAd){
-  const bounds=currentFyBounds(),min=bounds?aeBsToAd(bounds.min):null,max=bounds?aeBsToAd(bounds.max):null;
+  const bounds=currentFyBounds(),min=bounds?aeBsToAd(bounds.min):null,fyMax=bounds?aeBsToAd(bounds.max):null,today=new Date(),todayDate=new Date(today.getFullYear(),today.getMonth(),today.getDate()),max=fyMax&&fyMax<todayDate?fyMax:todayDate;
   ad.min=min&&!Number.isNaN(min.getTime())?min.getFullYear()+'-'+String(min.getMonth()+1).padStart(2,'0')+'-'+String(min.getDate()).padStart(2,'0'):'';
   ad.max=max&&!Number.isNaN(max.getTime())?max.getFullYear()+'-'+String(max.getMonth()+1).padStart(2,'0')+'-'+String(max.getDate()).padStart(2,'0'):'';
  }else{ad.removeAttribute('min');ad.removeAttribute('max');}
