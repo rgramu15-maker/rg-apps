@@ -2112,7 +2112,7 @@ initAutoEntryStartDate();renderAutoEntryPreview();populateAutoEntryAccounts();sa
 // Auto-post enabled recurring templates when the app is opened. Occurrences are tagged to prevent duplicates.
 function aeBsToAd(iso){try{const [y,m,d]=iso.split('-').map(Number);const v=NepaliCalendar.bsToAd(y,m,d);const dt=v instanceof Date?new Date(v):new Date(String(v).length===10?String(v)+'T00:00:00':v);if(!Number.isNaN(dt.getTime())){dt.setHours(0,0,0,0);return dt}}catch(e){}return null}
 function aeAdToBs(dt){try{const b=NepaliCalendar.adToBs(dt);return bsIso(b)}catch(e){return null}}
-function aeClampBs(y,m,d){for(let day=Math.min(d,32);day>=1;day--){const iso=`${y}-${String(m).padStart(2,'0')}-${String(day).padStart(2,'0')}`;const ad=aeBsToAd(iso);if(!ad)confunction aeRepeatMonthInterval(t){if(t.repeat==='Monthly')return 1;if(t.repeat==='Yearly')return 12;const match=String(t.repeat||'').match(/^Every (\\d+) Months$/);return match?Math.max(1,Number(match[1])):0;}
+function aeClampBs(y,m,d){for(let day=Math.min(d,32);day>=1;day--){const iso=`${y}-${String(m).padStart(2,'0')}-${String(day).padStart(2,'0')}`;const ad=aeBsToAd(iso);if(!ad)confunction aeRepeatMonthInterval(t){if(t.repeat==='Monthly')return 1;if(t.repeat==='Yearly')return 12;const match=String(t.repeat||'').match(/^Every (\d+) Months$/);return match?Math.max(1,Number(match[1])):0;}
 function aeMonthlyOccurrence(t,y,m){
  if(t.calendarMode==='AD'){
   const day=t.defaultEntryOn==='Last'?new Date(y,m,0).getDate():Number(t.defaultEntryDay||t.date.slice(8,10)||1);
@@ -2135,9 +2135,6 @@ function aeOccurrences(t,nowBs,now){const start=t.date,out=[];if(!start||start>n
    for(let index=startIndex,guard=0;index<=lastIndex&&guard++<600;index+=interval){const y=Math.floor(index/12),m=index%12+1;addIfDue(aeMonthlyOccurrence(t,y,m));}
   }
  }
- return out;}
-arly'){// Nepali fiscal year runs from Shrawan (04) through Ashadh (03).
-   let fiscalEndYear=sm<=3?sy:sy+1;const lastEndYear=nm<=3?ny:ny+1;let guard=0;while(fiscalEndYear<=lastEndYear&&guard++<200){addIfDue(aeLastBsDay(fiscalEndYear,3));fiscalEndYear++;}}
  return out;}
 function processAutoEntries(){if(typeof NepaliCalendar==='undefined'||!autoEntryTemplates.length)return;const today=todayBsIso();if(!today)return;const now=new Date();let changed=false;const negativeWarnings=[];autoEntryTemplates.filter(t=>t.enabled!==false).forEach(t=>{aeOccurrences(t,today,now).forEach(occ=>{if(entries.some(e=>e.autoTemplateId===t.id&&e.autoOccurrenceDate===occ))return;// Snapshot the template values at posting time. Later template edits (including amount) never rewrite posted entries.
 const occurrenceAmount=Number(t.amount);const negativeAccounts=rgProjectedNegativeCashBankAccounts(t.dr,t.cr,occurrenceAmount);
