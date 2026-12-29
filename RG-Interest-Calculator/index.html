@@ -212,6 +212,36 @@ const restoreInput=document.createElement('input');restoreInput.type='file';rest
 
 const loanDatePicker=new RGCalendar({container:'#loanIssueCalendar',mode:'BS',language:localStorage.getItem('rgic-calendar-language')||'en',onChange:function(v){$('loanIssueDate').value=v.ad;if(!$('principalFirstMonth').value)$('principalFirstMonth').value=v.ad.slice(0,7);if(!$('interestFirstMonth').value)$('interestFirstMonth').value=v.ad.slice(0,7);calculate();}});$('loanIssueDate').value=loanDatePicker.getValue().ad;refreshReportFilter();setMode(localStorage.getItem('rgic-default-mode')||'simple');if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 
-// RG Sales Report-style live greeting and Nepal-local device date/time display.
-(function(){const $=id=>document.getElementById(id);const fmt=(opts)=>new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kathmandu',...opts});function tick(){const now=new Date();try{const hour=Number(new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Kathmandu',hour:'2-digit',hourCycle:'h23'}).format(now));$('rgGreetingText').textContent=hour<12?'👋 शुभ प्रभात · Good Morning':hour<17?'👋 शुभ दिउँसो · Good Afternoon':hour<20?'👋 शुभ साँझ · Good Evening':'👋 शुभ रात्री · Good Night';$('rgGreetingDate').textContent=fmt({day:'2-digit',month:'long',year:'numeric'}).format(now);$('rgGreetingWeekday').textContent=fmt({weekday:'long'}).format(now);$('rgGreetingTime').textContent=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Kathmandu',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true}).format(now);const p=fmt({year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now),v={};p.forEach(x=>v[x.type]=x.value);let bs=null;try{bs=window.RGCalendar?.convert?.adToBs(Number(v.year),Number(v.month),Number(v.day))||null}catch(e){}$('rgGreetingMiti').textContent=bs?bs.year+'-'+String(bs.month).padStart(2,'0')+'-'+String(bs.day).padStart(2,'0'):'—';}catch(e){console.error('RG greeting update failed',e)}}tick();setInterval(tick,1000)})();
+// RG live greeting: use one Kathmandu-time parts formatter; avoid hourCycle-only browser support.
+(function(){
+ const byId=id=>document.getElementById(id);
+ const pad=n=>String(n).padStart(2,'0');
+ function tick(){
+  try{
+   const now=new Date();
+   const parts=new Intl.DateTimeFormat('en-GB',{
+    timeZone:'Asia/Kathmandu',year:'numeric',month:'long',day:'2-digit',
+    weekday:'long',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false
+   }).formatToParts(now);
+   const v={}; parts.forEach(p=>{v[p.type]=p.value});
+   let hour=Number(v.hour); if(hour===24)hour=0;
+   const greeting=hour<12?'👋 शुभ प्रभात · Good Morning':hour<17?'👋 शुभ दिउँसो · Good Afternoon':hour<20?'👋 शुभ साँझ · Good Evening':'👋 शुभ रात्री · Good Night';
+   const values={
+    rgGreetingText:greeting,
+    rgGreetingDate:pad(v.day)+' '+v.month+' '+v.year,
+    rgGreetingWeekday:v.weekday,
+    rgGreetingTime:((hour%12)||12)+':'+v.minute+':'+v.second+' '+(hour>=12?'PM':'AM')
+   };
+   Object.entries(values).forEach(([id,value])=>{const el=byId(id);if(el)el.textContent=value});
+   let miti='—';
+   const convert=window.RGCalendar&&window.RGCalendar.convert&&window.RGCalendar.convert.adToBs;
+   if(typeof convert==='function'){
+    const bs=convert(Number(v.year),new Date(Date.parse(v.month+' 1, 2000')).getMonth()+1,Number(v.day));
+    if(bs)miti=bs.year+'-'+pad(bs.month)+'-'+pad(bs.day);
+   }
+   const mitiEl=byId('rgGreetingMiti');if(mitiEl)mitiEl.textContent=miti;
+  }catch(error){console.error('RG greeting update failed:',error)}
+ }
+ tick();setInterval(tick,1000);
+})();
 </script></body></html>
