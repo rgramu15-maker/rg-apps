@@ -641,10 +641,10 @@ header.app-header .app-logo img{display:block;background:transparent!important;b
 }
 </style>
 <style>
-/* Income & Expense: left-align the Income-side Total amount in preview and print. */
-#reportDetailPage table.income-exp-print-table tr.ledger-total td:nth-child(2){text-align:left!important;}
+/* Income & Expense: left-align the Income-side "Total" label in preview and print. */
+#reportDetailPage table.income-exp-print-table tr.ledger-total td:first-child{text-align:left!important;}
 @media print{
- body.print-current-page #reportDetailPage table.income-exp-print-table tr.ledger-total td:nth-child(2){text-align:left!important;}
+ body.print-current-page #reportDetailPage table.income-exp-print-table tr.ledger-total td:first-child{text-align:left!important;}
 }
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/sudam-shrestha/nepali-calender@main/src/nepali-calendar.css">
