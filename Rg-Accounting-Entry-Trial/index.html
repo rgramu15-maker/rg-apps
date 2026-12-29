@@ -1165,9 +1165,9 @@ function rgNormalizeMasterCollections(){
  });
  accounts=normalizedAccounts;accountDetails=normalizedDetails;companies=normalizedCompanies;
 }
-function saveAccounts(){rgNormalizeMasterCollections();localStorage.setItem(ACCOUNTS_KEY,JSON.stringify(accounts));localStorage.setItem('pr_register_account_details_v1',JSON.stringify(accountDetails));saveCompanySnapshot();}
-function saveCompanies(){rgNormalizeMasterCollections();localStorage.setItem('pr_register_companies_v1',JSON.stringify(companies));saveCompanySnapshot();}
-function saveAccountDetails(){rgNormalizeMasterCollections();localStorage.setItem('pr_register_account_details_v1',JSON.stringify(accountDetails));saveCompanySnapshot();}
+function saveAccounts(){rgNormalizeMasterCollections();localStorage.setItem(ACCOUNTS_KEY,JSON.stringify(accounts));localStorage.setItem('pr_register_account_details_v1',JSON.stringify(accountDetails));saveCompanySnapshot();rgScheduleAutoBackup();}
+function saveCompanies(){rgNormalizeMasterCollections();localStorage.setItem('pr_register_companies_v1',JSON.stringify(companies));saveCompanySnapshot();rgScheduleAutoBackup();}
+function saveAccountDetails(){rgNormalizeMasterCollections();localStorage.setItem('pr_register_account_details_v1',JSON.stringify(accountDetails));saveCompanySnapshot();rgScheduleAutoBackup();}
 if(rgObCleanupChanged)saveCompanySnapshot();
 function renderPrintCompanyHeader(target){
   if(!target)return;
@@ -1532,7 +1532,7 @@ async function downloadBackup(reason='manual-backup'){
  try{const saved=await rgSaveAutoBackupNow(false);const written=await rgWriteDeviceBackup(saved);if(!written)await rgChooseDeviceBackupFolder();else await appMessage('Manual backup saved in the app Backup folder.');}
  catch(err){await appMessage('Backup could not be saved. '+(err?.message||''));}
 }
-function saveStore(){localStorage.setItem(KEY,JSON.stringify(entries));saveCompanySnapshot();}
+function saveStore(){localStorage.setItem(KEY,JSON.stringify(entries));saveCompanySnapshot();rgScheduleAutoBackup();}
 function entrySides(e){if(e.drAccount||e.crAccount)return {dr:e.drAccount||'',cr:e.crAccount||''};const legacyAccount=e.account||'';if(e.type==='Payment')return {dr:legacyAccount,cr:CASH_ACCOUNT};if(e.type==='Receipt')return {dr:CASH_ACCOUNT,cr:legacyAccount};return {dr:'',cr:''};}
 function openingBalance(account){const d=accountDetails[account]||{};const type=String(d.type||'Personal').toLowerCase();if(type==='income'||type==='expense')return {dr:0,cr:0};const amount=Number(d.ob||0);if(!Number.isFinite(amount))return {dr:0,cr:0};const side=(d.obType||'Dr');return /^(cr|credit)\.?$/i.test(String(side).trim())?{dr:0,cr:amount}:{dr:amount,cr:0};}
 function ledgerOpeningAt(account,from){const type=String(accountDetails[account]?.type||'Personal').toLowerCase(),base=openingBalance(account);let net=base.cr-base.dr;const b=currentFyBounds();if(type==='income'||type==='expense')net=0;if(from){const floor=(type==='income'||type==='expense')&&b?b.min:'';entries.filter(e=>e.date<from&&(!floor||e.date>=floor)).forEach(e=>{const a=entrySides(e);if(a.dr===account)net-=Number(e.amount||0);if(a.cr===account)net+=Number(e.amount||0);});}return net>=0?{dr:0,cr:net}:{dr:-net,cr:0};}
