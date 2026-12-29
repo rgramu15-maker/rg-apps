@@ -2178,7 +2178,7 @@ function aeSetCalendarMode(mode,bsValue=''){
  const bs=$('aeDate'),ad=$('aeDateAd');
  let storedBs=String(bsValue||'').trim();
  if(!storedBs){
-  if($('aeCalendar').value==='AD'&&ad.value){const parsed=new Date(ad.value+'T12:00:00');storedBs=aeAdToBs(parsed)||'';}
+  if(!ad.hidden&&ad.value){const parsed=new Date(ad.value+'T12:00:00');storedBs=aeAdToBs(parsed)||'';}
   else storedBs=bs.value||'';
  }
  $('aeCalendar').value=target;
