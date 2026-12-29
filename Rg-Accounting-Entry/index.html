@@ -2112,7 +2112,9 @@ initAutoEntryStartDate();renderAutoEntryPreview();populateAutoEntryAccounts();sa
 // Auto-post enabled recurring templates when the app is opened. Occurrences are tagged to prevent duplicates.
 function aeBsToAd(iso){try{const [y,m,d]=iso.split('-').map(Number);const v=NepaliCalendar.bsToAd(y,m,d);const dt=v instanceof Date?new Date(v):new Date(String(v).length===10?String(v)+'T00:00:00':v);if(!Number.isNaN(dt.getTime())){dt.setHours(0,0,0,0);return dt}}catch(e){}return null}
 function aeAdToBs(dt){try{const b=NepaliCalendar.adToBs(dt);return bsIso(b)}catch(e){return null}}
-function aeClampBs(y,m,d){for(let day=Math.min(d,32);day>=1;day--){const iso=`${y}-${String(m).padStart(2,'0')}-${String(day).padStart(2,'0')}`;const ad=aeBsToAd(iso);if(!ad)confunction aeRepeatMonthInterval(t){if(t.repeat==='Monthly')return 1;if(t.repeat==='Yearly')return 12;const match=String(t.repeat||'').match(/^Every (\d+) Months$/);return match?Math.max(1,Number(match[1])):0;}
+function aeClampBs(y,m,d){for(let day=Math.min(d,32);day>=1;day--){const iso=`${y}-${String(m).padStart(2,'0')}-${String(day).padStart(2,'0')}`;const ad=aeBsToAd(iso);if(ad)return iso;}return null;}
+function aeLastBsDay(y,m){for(let day=32;day>=1;day--){const iso=`${y}-${String(m).padStart(2,'0')}-${String(day).padStart(2,'0')}`;if(aeBsToAd(iso))return iso;}return null;}
+function aeRepeatMonthInterval(t){if(t.repeat==='Monthly')return 1;if(t.repeat==='Yearly')return 12;const match=String(t.repeat||'').match(/^Every (\d+) Months$/);return match?Math.max(1,Number(match[1])):0;}
 function aeMonthlyOccurrence(t,y,m){
  if(t.calendarMode==='AD'){
   const day=t.defaultEntryOn==='First'?1:t.defaultEntryOn==='Last'?new Date(y,m,0).getDate():Number(t.defaultEntryDay||t.date.slice(8,10)||1);
@@ -2122,20 +2124,42 @@ function aeMonthlyOccurrence(t,y,m){
 }
 // Start Date anchors the first recurrence month; every interval is calculated from that month.
 // All generated records are saved using BS dates, including schedules configured with AD calendar.
-function aeOccurrences(t,nowBs,now){const start=t.date,out=[];if(!start||start>nowBs)return out;const dueToday=now.getHours()===23&&now.getMinutes()>=59;const addIfDue=occ=>{if(occ&&occ===nowBs&&dueToday)out.push(occ)};let [sy,sm]=start.split('-').map(Number);let [ny,nm]=nowBs.split('-').map(Number);
- if(t.repeat==='Daily'){let cur=start,guard=0;while(cur<=nowBs&&guard++<30000){addIfDue(cur);const ad=aeBsToAd(cur);if(!ad)break;ad.setDate(ad.getDate()+1);cur=aeAdToBs(ad);if(!cur)break;}}
- else{
-  const interval=aeRepeatMonthInterval(t);
-  if(!interval)return out;
+function aeOccurrences(t,nowBs,now){
+ const start=t.date,out=[];
+ if(!start||start>nowBs)return out;
+ // Backfill past scheduled dates, but never post today's occurrence before 23:59.
+ // Keep each record dated to its scheduled occurrence; processAutoEntries checks the
+ // template ID + occurrence date before inserting, so retries cannot create duplicates.
+ const dueToday=now.getHours()===23&&now.getMinutes()>=59;
+ const addIfDue=occ=>{if(occ&&occ>=start&&occ<=nowBs&&(occ<nowBs||dueToday))out.push(occ)};
+ let [sy,sm]=start.split('-').map(Number);
+ let [ny,nm]=nowBs.split('-').map(Number);
+ if(t.repeat==='Daily'){
+  let cur=start,guard=0;
+  while(cur<=nowBs&&guard++<30000){
+   addIfDue(cur);
+   const ad=aeBsToAd(cur);if(!ad)break;
+   ad.setDate(ad.getDate()+1);cur=aeAdToBs(ad);if(!cur)break;
+  }
+ }else{
+  const interval=aeRepeatMonthInterval(t);if(!interval)return out;
   if(t.calendarMode==='AD'){
    const startAd=aeBsToAd(start),nowAd=aeBsToAd(nowBs);
-   if(startAd&&nowAd){const startIndex=startAd.getFullYear()*12+startAd.getMonth(),lastIndex=nowAd.getFullYear()*12+nowAd.getMonth();for(let index=startIndex,guard=0;index<=lastIndex&&guard++<600;index+=interval){const y=Math.floor(index/12),m=index%12+1;addIfDue(aeMonthlyOccurrence(t,y,m));}}
+   if(startAd&&nowAd){
+    const startIndex=startAd.getFullYear()*12+startAd.getMonth(),lastIndex=nowAd.getFullYear()*12+nowAd.getMonth();
+    for(let index=startIndex,guard=0;index<=lastIndex&&guard++<600;index+=interval){
+     const y=Math.floor(index/12),m=index%12+1;addIfDue(aeMonthlyOccurrence(t,y,m));
+    }
+   }
   }else{
    const startIndex=sy*12+(sm-1),lastIndex=ny*12+(nm-1);
-   for(let index=startIndex,guard=0;index<=lastIndex&&guard++<600;index+=interval){const y=Math.floor(index/12),m=index%12+1;addIfDue(aeMonthlyOccurrence(t,y,m));}
+   for(let index=startIndex,guard=0;index<=lastIndex&&guard++<600;index+=interval){
+    const y=Math.floor(index/12),m=index%12+1;addIfDue(aeMonthlyOccurrence(t,y,m));
+   }
   }
  }
- return out;}
+ return out;
+}
 function processAutoEntries(){if(typeof NepaliCalendar==='undefined'||!autoEntryTemplates.length)return;const today=todayBsIso();if(!today)return;const now=new Date();let changed=false;const negativeWarnings=[];autoEntryTemplates.filter(t=>t.enabled!==false).forEach(t=>{aeOccurrences(t,today,now).forEach(occ=>{if(entries.some(e=>e.autoTemplateId===t.id&&e.autoOccurrenceDate===occ))return;// Snapshot the template values at posting time. Later template edits (including amount) never rewrite posted entries.
 const occurrenceAmount=Number(t.amount);const negativeAccounts=rgProjectedNegativeCashBankAccounts(t.dr,t.cr,occurrenceAmount);
 if(negativeAccounts.length){const warningKey=String(rgActiveCompanyId||'')+'|'+t.id+'|'+occ;if(!rgAutoEntryNegativeWarned.has(warningKey)){rgAutoEntryNegativeWarned.add(warningKey);negativeWarnings.push('Auto Entry '+(t.narration||t.type)+' ('+occ+') would make '+negativeAccounts.join(', ')+' negative.');}if(rgGetNegativeBalancePolicy()==='block')return;}
