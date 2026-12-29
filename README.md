@@ -18,7 +18,7 @@ These rules are the standard for **all existing and future RG Apps** in this rep
 - Do **not** automatically create or download a backup merely because the app is opened/reloaded, a page or tab is visited, records are viewed, or filters/search/sorting are changed.
 - Run the automatic backup only after the relevant operation has completed successfully and its changes have been saved. Failed, cancelled, or unchanged operations must not trigger an automatic backup.
 - Manual Backup remains available only when the user explicitly requests it.
-- **Manual Backup destination:** Clicking Manual Backup must prompt the user to select/authorize the destination folder (or reuse the already-authorized app-specific backup folder). The folder picker must start at the device's `Downloads` folder (`startIn: 'downloads'` where supported). The user may select or create folders **inside Downloads only**; the app must then create/use `Downloads/Rg apps/<App Name>/Backup/` and save the backup inside that app's own folder. Do not ask the user to choose a folder outside Downloads, and never download a backup directly into the general Downloads root. If the browser cannot establish/verify that the selected folder is within Downloads, do not write there; explain the limitation and request a supported selection.
+- **Manual Backup destination:** Clicking Manual Backup must prompt the user to select/authorize the destination folder (or reuse the already-authorized app-specific backup folder). The folder picker must start at the device's `Downloads` folder (`startIn: 'downloads'` where supported), and the user selects the `Downloads` folder as the base folder. From that selected folder, the app itself creates/uses `Selected folder/Rg apps/<App Name>/Backup/` and saves the backup there. The user should not need to manually create or select the `Rg apps`, app-name, or `Backup` subfolders. Do not ask the user to choose a folder outside Downloads, and never download a backup directly into the general Downloads root. If the browser cannot establish/verify that the selected folder is within Downloads, do not write there; explain the limitation and request a supported selection.
 - **Shared destination:** Manual Backup and Automatic Backup must use the same app-specific `Backup` folder and the same latest/previous rotation. Keep each app's backup files isolated from every other app.
 - If the browser cannot use the folder picker or folder permission is unavailable, do not silently fall back to a direct Downloads-root download; explain the limitation and ask the user to choose a supported destination.
 - Do not create separate backup naming/retention systems for Auto and Manual Backup.
@@ -40,10 +40,10 @@ These rules are the standard for **all existing and future RG Apps** in this rep
 
 ## 4. Required folder structure
 
-For an app that stores user data and supports backup/export, use this structure under the user's Downloads folder:
+For an app that stores user data and supports backup/export, use this structure inside the folder selected by the user (normally `Downloads`):
 
 ```text
-Downloads/
+Selected folder/
 └── Rg apps/
     └── <App Name>/
         ├── Backup/
@@ -58,7 +58,7 @@ Downloads/
 - Apply these rules consistently to all applicable existing apps and every new RG App.
 - Preserve the app's existing data, calculations, validation, authentication, UI, and other functionality while implementing backup/export changes.
 - Do not remove or rename existing app-specific export categories or change their file formats without an explicit requirement.
-- Prefer the File System Access API when supported and after the user grants folder permission. Open the directory picker at `Downloads` using `startIn: 'downloads'` where supported; keep all app-created backup/export folders below `Downloads`, never above or beside it.
+- Prefer the File System Access API when supported and after the user grants folder permission. Open the directory picker at `Downloads` using `startIn: 'downloads'` where supported. Treat the user's selected `Downloads` folder as the base and create all app folders underneath it: `Selected folder/Rg apps/<App Name>/...`. Do not ask the user to select the app-specific subfolders manually.
 - If the browser does not support persistent folder access or the user does not grant permission, explain that ordinary browser downloads may not be able to overwrite existing files reliably. Do not claim that exact two-file retention is guaranteed in this fallback mode.
 - Test backup rotation, restore compatibility, and per-category export retention wherever a real browser/device test is available. A code syntax check alone is not a runtime test.
 
