@@ -2174,9 +2174,18 @@ function initAutoEntryStartDate(){
  }
 }
 function aeSetCalendarMode(mode,bsValue=''){
- $('aeCalendar').value=mode==='AD'?'AD':'BS';
- const bs=$('aeDate');bs.hidden=false;
- $('aeDateAd').hidden=true;$('aeDateAd').required=false;
+ const target=mode==='AD'?'AD':'BS';
+ const bs=$('aeDate'),ad=$('aeDateAd');
+ let storedBs=String(bsValue||'').trim();
+ if(!storedBs){
+  if($('aeCalendar').value==='AD'&&ad.value){const parsed=new Date(ad.value+'T12:00:00');storedBs=aeAdToBs(parsed)||'';}
+  else storedBs=bs.value||'';
+ }
+ $('aeCalendar').value=target;
+ if(target==='AD'){
+  const parsed=storedBs?aeBsToAd(storedBs):null;
+  ad.value=parsed&&!Number.isNaN(parsed.getTime())?parsed.getFullYear()+'-'+String(parsed.getMonth()+1).padStart(2,'0')+'-'+String(parsed.getDate()).padStart(2,'0'):'';
+ }else if(storedBs){bs.value=storedBs;}
  updateAeStartFieldLabel();
 }
 function updateAeStartMonthOptions(){
@@ -2218,16 +2227,33 @@ function updateAeStartMonthOptions(){
 function updateAeStartFieldLabel(){
  const ready=!!$('aeCalendar').value&&!!$('aeRepeat').value;
  const monthly=$('aeRepeat').value!=='Daily';
- const cal=$('aeCalendar').value==='AD'?'AD':'BS';
- const field=$('aeDate'),wrap=field.parentElement,month=$('aeStartMonth'),monthSearch=$('aeStartMonthSearch');
- wrap.hidden=!ready;field.hidden=monthly;field.required=ready&&!monthly;
+ const isAd=$('aeCalendar').value==='AD';
+ const cal=isAd?'AD':'BS';
+ const field=$('aeDate'),ad=$('aeDateAd'),wrap=field.parentElement,month=$('aeStartMonth'),monthSearch=$('aeStartMonthSearch'),label=wrap.querySelector('label[for="aeDate"]');
+ wrap.hidden=!ready;
+ field.hidden=monthly|| (ready&&isAd);field.required=ready&&!monthly&&!isAd;
+ ad.hidden=!ready||monthly||!isAd;ad.required=ready&&!monthly&&isAd;
  month.hidden=true;month.required=false;
  monthSearch.hidden=!ready||!monthly;monthSearch.required=ready&&monthly;
- wrap.querySelector('label[for="aeDate"]').textContent=monthly?'Start Month ('+cal+')':'Start Date ('+cal+')';
- wrap.querySelector('label[for="aeDate"]').htmlFor=monthly?'aeStartMonthSearch':'aeDate';
+ label.textContent=monthly?'Start Month ('+cal+')':'Start Date ('+cal+')';
+ label.htmlFor=monthly?'aeStartMonthSearch':(isAd?'aeDateAd':'aeDate');
+ if(!monthly&&isAd){
+  const bounds=currentFyBounds(),min=bounds?aeBsToAd(bounds.min):null,max=bounds?aeBsToAd(bounds.max):null;
+  ad.min=min&&!Number.isNaN(min.getTime())?min.getFullYear()+'-'+String(min.getMonth()+1).padStart(2,'0')+'-'+String(min.getDate()).padStart(2,'0'):'';
+  ad.max=max&&!Number.isNaN(max.getTime())?max.getFullYear()+'-'+String(max.getMonth()+1).padStart(2,'0')+'-'+String(max.getDate()).padStart(2,'0'):'';
+ }else{ad.removeAttribute('min');ad.removeAttribute('max');}
  if(monthly)updateAeStartMonthOptions();
 }
-function aeSelectedBsDate(){return $('aeRepeat').value&&$('aeRepeat').value!=='Daily'?$('aeStartMonth').value:$('aeDate').value;}
+function aeSelectedBsDate(){
+ if($('aeRepeat').value&&$('aeRepeat').value!=='Daily')return $('aeStartMonth').value;
+ if($('aeCalendar').value==='AD'){
+  const value=$('aeDateAd').value;
+  if(!value)return '';
+  const parsed=new Date(value+'T12:00:00');
+  return Number.isNaN(parsed.getTime())?'':(aeAdToBs(parsed)||'');
+ }
+ return $('aeDate').value;
+}
 function updateAeDefaultDayOptions(){const max=$('aeCalendar').value==='AD'?28:29,select=$('aeDefaultEntryDay'),previous=select.value;select.innerHTML=Array.from({length:max},(_,i)=>{const v=String(i+1).padStart(2,'0');return '<option value="'+v+'">'+v+'</option>';}).join('');select.value=previous&&Number(previous)<=max?String(Number(previous)).padStart(2,'0'):'01';}
 function updateAeMonthlyOption(){const recurring=!!$('aeRepeat').value&&$('aeRepeat').value!=='Daily',setDay=$('aeDefaultEntryOn').value==='SetDay';$('aeDefaultEntryOnWrap').hidden=!recurring;$('aeDefaultEntryOn').required=recurring;$('aeDefaultEntryDayWrap').hidden=!(recurring&&setDay);$('aeDefaultEntryDay').required=recurring&&setDay;updateAeDefaultDayOptions();updateAeStartFieldLabel();}
 function resetAutoEntryForm(){autoEntryEditId=null;$('autoEntryForm').reset();$('autoEntryFormTitle').textContent='Auto Entry Form';populateAutoEntryAccounts();$('aeCalendar').value='BS';$('aeDate').value=autoEntryFiscalYearStartDate();$('aeStartMonth').innerHTML='';$('aeStartMonth').value='';$('aeStartMonth').hidden=true;$('aeStartMonthSearch').value='';$('aeStartMonthSearch').hidden=true;$('aeStartMonthSearch').required=false;$('aeStartMonthList').innerHTML='';$('aeDateAd').value='';$('aeDate').hidden=false;$('aeDate').required=false;$('aeDateAd').hidden=true;$('aeDateAd').required=false;$('aeDate').parentElement.hidden=true;$('aeDate').parentElement.querySelector('label[for="aeDate"]').textContent='Start Date (BS)';$('aeDate').setCustomValidity('');$('aeRepeat').value='';$('aeDefaultEntryOn').value='SetDay';$('aeDefaultEntryDay').value='01';updateAeMonthlyOption();$('aeType').value='';$('aeDr').value='';$('aeCr').value='';$('aeAmount').value='';$('aeNarration').value='';}
@@ -2235,17 +2261,17 @@ function openAutoEntryForm(){ $('autoEntryForm').hidden=false;$('autoEntryForm')
 function closeAutoEntryForm(){ $('autoEntryForm').hidden=true;resetAutoEntryForm(); }
 $('autoEntryFab').addEventListener('click',()=>{resetAutoEntryForm();openAutoEntryForm();});
 $('aeCancel').addEventListener('click',closeAutoEntryForm);
-$('aeCalendar').addEventListener('change',()=>aeSetCalendarMode($('aeCalendar').value,$('aeDate').value));
+$('aeCalendar').addEventListener('change',()=>{aeSetCalendarMode($('aeCalendar').value);updateAeDefaultDayOptions();});
 $('aeRepeat').addEventListener('change',()=>{updateAeMonthlyOption();updateAeStartFieldLabel();});
 $('aeDefaultEntryOn').addEventListener('change',updateAeMonthlyOption);
 $('aeStartMonthSearch').addEventListener('input',()=>{const search=$('aeStartMonthSearch'),select=$('aeStartMonth'),match=[...select.options].find(o=>o.textContent.toLowerCase()===search.value.trim().toLowerCase());select.value=match?match.value:'';search.setCustomValidity(match?'':'Select a month from the valid financial-year list.');});
 $('aeStartMonthSearch').addEventListener('change',()=>{const search=$('aeStartMonthSearch'),select=$('aeStartMonth'),match=[...select.options].find(o=>o.textContent.toLowerCase()===search.value.trim().toLowerCase());select.value=match?match.value:'';search.setCustomValidity(match?'':'Select a month from the valid financial-year list.');});
 
-$('aeCalendar').addEventListener('change',()=>{aeSetCalendarMode($('aeCalendar').value,$('aeDate').value);updateAeDefaultDayOptions();});
+
 $('aeType').addEventListener('change',()=>updateAutoEntryAccountOptions());
 $('aeDr').addEventListener('change',()=>updateAutoEntryAccountOptions('dr'));
 $('aeCr').addEventListener('change',()=>updateAutoEntryAccountOptions('cr'));
-$('autoEntryForm').addEventListener('submit',e=>{e.preventDefault();if(!$('aeRepeat').value||!$('aeType').value||!$('aeDr').value||!$('aeCr').value)return alert('Please complete all fields.');const item={id:autoEntryEditId|| (crypto.randomUUID?crypto.randomUUID():String(Date.now())),date:aeSelectedBsDate(),calendarMode:$('aeCalendar').value,repeat:$('aeRepeat').value,defaultEntryOn:$('aeDefaultEntryOn').value||'SetDay',defaultEntryDay:Number($('aeDefaultEntryDay').value||1),type:$('aeType').value,dr:$('aeDr').value,cr:$('aeCr').value,amount:Number($('aeAmount').value),narration:$('aeNarration').value.trim(),enabled:true};const allowed=autoEntryAccountLists(item.type);if(!allowed.dr.includes(item.dr)||!allowed.cr.includes(item.cr)){alert('Selected accounts do not match the Entry Type rules. Please select valid Dr. and Cr. accounts.');updateAutoEntryAccountOptions();return;}if(item.dr===item.cr)return alert('Dr. and Cr. accounts must be different.');if(!isValidBsDate(item.date))return alert('Enter a valid BS date within the company fiscal year and not after today.');if(autoEntryEditId){const i=autoEntryTemplates.findIndex(x=>x.id===autoEntryEditId);if(i>=0)item.enabled=autoEntryTemplates[i].enabled;autoEntryTemplates=autoEntryTemplates.map(x=>x.id===autoEntryEditId?item:x)}else autoEntryTemplates.push(item);saveAutoEntryTemplates();closeAutoEntryForm();});
+$('autoEntryForm').addEventListener('submit',e=>{e.preventDefault();if(!$('aeRepeat').value||!$('aeType').value||!$('aeDr').value||!$('aeCr').value)return alert('Please complete all fields.');const item={id:autoEntryEditId|| (crypto.randomUUID?crypto.randomUUID():String(Date.now())),date:aeSelectedBsDate(),calendarMode:$('aeCalendar').value,repeat:$('aeRepeat').value,defaultEntryOn:$('aeDefaultEntryOn').value||'SetDay',defaultEntryDay:Number($('aeDefaultEntryDay').value||1),type:$('aeType').value,dr:$('aeDr').value,cr:$('aeCr').value,amount:Number($('aeAmount').value),narration:$('aeNarration').value.trim(),enabled:true};const allowed=autoEntryAccountLists(item.type);if(!allowed.dr.includes(item.dr)||!allowed.cr.includes(item.cr)){alert('Selected accounts do not match the Entry Type rules. Please select valid Dr. and Cr. accounts.');updateAutoEntryAccountOptions();return;}if(item.dr===item.cr)return alert('Dr. and Cr. accounts must be different.');if(!item.date||!isValidBsDate(item.date))return alert('Enter a valid '+(item.calendarMode==='AD'?'AD':'BS')+' date within the company fiscal year and not after today.');if(autoEntryEditId){const i=autoEntryTemplates.findIndex(x=>x.id===autoEntryEditId);if(i>=0)item.enabled=autoEntryTemplates[i].enabled;autoEntryTemplates=autoEntryTemplates.map(x=>x.id===autoEntryEditId?item:x)}else autoEntryTemplates.push(item);saveAutoEntryTemplates();closeAutoEntryForm();});
 $('autoEntryPreview').addEventListener('click',async e=>{const copy=e.target.closest('[data-ae-copy]');if(copy){const x=autoEntryTemplates.find(x=>x.id===copy.dataset.aeCopy);if(!x)return;autoEntryEditId=null;$('autoEntryFormTitle').textContent='Copy Auto Entry';populateAutoEntryAccounts();$('aeDateAd').value='';$('aeDate').value=x.date||'';aeSetCalendarMode(x.calendarMode||'BS',x.date||'');$('aeDefaultEntryOn').value=(x.defaultEntryOn==='First'?'First':x.defaultEntryOn==='Last'?'Last':'SetDay');$('aeDefaultEntryDay').value=String(x.defaultEntryDay||Number((x.date||'').slice(8,10)||1)).padStart(2,'0');setAutoEntrySelectValue('aeRepeat',x.repeat||'Monthly');updateAeMonthlyOption();updateAeStartFieldLabel();setAutoEntrySelectValue('aeType',x.type||'Journal');populateAutoEntryAccounts();setAutoEntrySelectValue('aeDr',x.dr||'');updateAutoEntryAccountOptions('dr');setAutoEntrySelectValue('aeCr',x.cr||'');updateAutoEntryAccountOptions('cr');$('aeAmount').value=x.amount??'';$('aeNarration').value=x.narration||'';refreshOptionFields();openAutoEntryForm();return}const edit=e.target.closest('[data-ae-edit]');if(edit){const x=autoEntryTemplates.find(x=>x.id===edit.dataset.aeEdit);if(!x)return;autoEntryEditId=x.id;$('autoEntryFormTitle').textContent='Edit Auto Entry';populateAutoEntryAccounts();$('aeDateAd').value='';$('aeDate').value=x.date||'';aeSetCalendarMode(x.calendarMode||'BS',x.date||'');$('aeDefaultEntryOn').value=(x.defaultEntryOn==='Last'?'Last':'SetDay');$('aeDefaultEntryDay').value=String(x.defaultEntryDay||Number((x.date||'').slice(8,10)||1)).padStart(2,'0');setAutoEntrySelectValue('aeRepeat',x.repeat||'Monthly');updateAeMonthlyOption();setAutoEntrySelectValue('aeType',x.type||'Journal');populateAutoEntryAccounts();setAutoEntrySelectValue('aeDr',x.dr||'');updateAutoEntryAccountOptions('dr');setAutoEntrySelectValue('aeCr',x.cr||'');updateAutoEntryAccountOptions('cr');$('aeAmount').value=x.amount??'';$('aeNarration').value=x.narration||'';openAutoEntryForm();return}const del=e.target.closest('[data-ae-delete]');if(del){if(await appConfirm('Delete this auto entry template?')){autoEntryTemplates=autoEntryTemplates.filter(x=>x.id!==del.dataset.aeDelete);saveAutoEntryTemplates();}}});
 $('autoEntryPreview').addEventListener('change',e=>{const cb=e.target.closest('[data-ae-enabled]');if(cb){const x=autoEntryTemplates.find(x=>x.id===cb.dataset.aeEnabled);if(x){x.enabled=cb.checked;saveAutoEntryTemplates();}}});
 initAutoEntryStartDate();renderAutoEntryPreview();populateAutoEntryAccounts();saveCompanySnapshot();
