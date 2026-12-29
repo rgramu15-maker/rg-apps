@@ -18,6 +18,9 @@ These rules are the standard for **all existing and future RG Apps** in this rep
 - Do **not** automatically create or download a backup merely because the app is opened/reloaded, a page or tab is visited, records are viewed, or filters/search/sorting are changed.
 - Run the automatic backup only after the relevant operation has completed successfully and its changes have been saved. Failed, cancelled, or unchanged operations must not trigger an automatic backup.
 - Manual Backup remains available only when the user explicitly requests it.
+- **Manual Backup destination:** Clicking Manual Backup must prompt the user to select/authorize the destination folder (or reuse the already-authorized app-specific backup folder). Create/use `Downloads/Rg apps/<App Name>/Backup/` and save the backup inside that app's own folder; never download it directly into the general Downloads root.
+- **Shared destination:** Manual Backup and Automatic Backup must use the same app-specific `Backup` folder and the same latest/previous rotation. Keep each app's backup files isolated from every other app.
+- If the browser cannot use the folder picker or folder permission is unavailable, do not silently fall back to a direct Downloads-root download; explain the limitation and ask the user to choose a supported destination.
 - Do not create separate backup naming/retention systems for Auto and Manual Backup.
 
 ## 2. Exported Data rules
