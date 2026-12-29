@@ -2182,7 +2182,7 @@ function aeSetCalendarMode(mode,bsValue=''){
 function updateAeStartMonthOptions(){
  const select=$('aeStartMonth'),mode=$('aeCalendar').value==='AD'?'AD':'BS',bounds=currentFyBounds();
  if(!select)return;
- const previous=select.value;let options=[];
+ const previous=select.value||$('aeDate').value;let options=[];
  const bsNames=['Baishakh','Jestha','Ashadh','Shrawan','Bhadra','Ashwin','Kartik','Mangsir','Poush','Magh','Falgun','Chaitra'];
  const adNames=['January','February','March','April','May','June','July','August','September','October','November','December'];
  if(bounds&&mode==='BS'){
@@ -2190,7 +2190,7 @@ function updateAeStartMonthOptions(){
   for(let index=minY*12+minM-1;index<=maxY*12+maxM-1;index++){
    const y=Math.floor(index/12),m=index%12+1,d=(y===minY&&m===minM)?minD:1;
    const value=`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-   if(isValidBsDate(value))options.push({value,label:bsNames[m-1]+' '+y});
+   if(isValidBsDate(value))options.push({value,key:y+'-'+String(m).padStart(2,'0'),label:bsNames[m-1]+' '+y});
   }
  }else if(bounds){
   const minAd=aeBsToAd(bounds.min),maxAd=aeBsToAd(bounds.max);
@@ -2200,15 +2200,17 @@ function updateAeStartMonthOptions(){
     const first=new Date(y,m,1),candidate=first<minAd?new Date(minAd):first;
     if(candidate<=maxAd){
      const value=aeAdToBs(candidate);
-     if(value&&isValidBsDate(value))options.push({value,label:adNames[m]+' '+y});
+     if(value&&isValidBsDate(value))options.push({value,key:y+'-'+String(m+1).padStart(2,'0'),label:adNames[m]+' '+y});
     }
     m++;if(m===12){m=0;y++;}
    }
   }
  }
  select.innerHTML=options.map(o=>'<option value="'+o.value+'">'+o.label+'</option>').join('');
- if(options.some(o=>o.value===previous))select.value=previous;
- else if(options.length)select.value=options[0].value;
+ const previousDate=mode==='AD'?aeBsToAd(previous):null;
+ const previousKey=mode==='AD'&&previousDate?previousDate.getFullYear()+'-'+String(previousDate.getMonth()+1).padStart(2,'0'):String(previous||'').slice(0,7);
+ const match=options.find(o=>o.value===previous||o.key===previousKey);
+ if(match)select.value=match.value;else if(options.length)select.value=options[0].value;
 }
 function updateAeStartFieldLabel(){
  const ready=!!$('aeCalendar').value&&!!$('aeRepeat').value;
