@@ -850,7 +850,7 @@ Only the downloadable filename increments.
   <h3 id="autoEntryFormTitle">Auto Entry Form</h3><div class="formgrid">
    <div><label for="aeCalendar">Calendar</label><select id="aeCalendar"><option value="BS" selected>BS (Bikram Sambat)</option><option value="AD">AD (Gregorian)</option></select></div>
    <div><label for="aeDate">Start Date (BS)</label><input id="aeDate" placeholder="YYYY-MM-DD" pattern="[0-9]{4}-[0-9]{2}-[0-9]{2}" required><input id="aeDateAd" type="date" hidden></div>
-   <div><label for="aeRepeat">Repeat</label><select id="aeRepeat" required><option value="" selected disabled>Select Repeat</option><option value="Daily">Daily</option><option value="Monthly">Monthly</option><option value="Yearly">Yearly</option></select></div>
+   <div><label for="aeRepeat">Repeat</label><select id="aeRepeat" required><option value="" selected disabled>Select Repeat</option><option value="Daily">Daily</option><option value="Monthly">Every 1 Month</option><option value="Every 2 Months">Every 2 Months</option><option value="Every 3 Months">Every 3 Months</option><option value="Every 4 Months">Every 4 Months</option><option value="Every 6 Months">Every 6 Months</option><option value="Yearly">Every 12 Months (Yearly)</option></select></div>
    <div id="aeDefaultEntryOnWrap" hidden><label for="aeDefaultEntryOn">Default Entry On</label><select id="aeDefaultEntryOn"><option value="SetDay" selected>Set Day</option><option value="Last">Last day of month</option></select></div>
    <div id="aeDefaultEntryDayWrap" hidden><label for="aeDefaultEntryDay">Day</label><select id="aeDefaultEntryDay"></select></div>
    <div><label for="aeType">Entry Type</label><select id="aeType" required><option value="" selected disabled>Select Entry Type</option><option>Receipt</option><option>Payment</option><option>Contra</option><option>Journal</option></select></div>
@@ -2092,7 +2092,7 @@ function aeSetCalendarMode(mode,bsValue=''){
 }
 function aeSelectedBsDate(){return $('aeDate').value;}
 function updateAeDefaultDayOptions(){const max=$('aeCalendar').value==='AD'?28:29,select=$('aeDefaultEntryDay'),previous=select.value;select.innerHTML=Array.from({length:max},(_,i)=>{const v=String(i+1).padStart(2,'0');return '<option value="'+v+'">'+v+'</option>';}).join('');select.value=previous&&Number(previous)<=max?String(Number(previous)).padStart(2,'0'):'01';}
-function updateAeMonthlyOption(){const monthly=$('aeRepeat').value==='Monthly',setDay=$('aeDefaultEntryOn').value==='SetDay';$('aeDefaultEntryOnWrap').hidden=!monthly;$('aeDefaultEntryOn').required=monthly;$('aeDefaultEntryDayWrap').hidden=!(monthly&&setDay);$('aeDefaultEntryDay').required=monthly&&setDay;updateAeDefaultDayOptions();}
+function updateAeMonthlyOption(){const recurring=!!$('aeRepeat').value&&$('aeRepeat').value!=='Daily',setDay=$('aeDefaultEntryOn').value==='SetDay';$('aeDefaultEntryOnWrap').hidden=!recurring;$('aeDefaultEntryOn').required=recurring;$('aeDefaultEntryDayWrap').hidden=!(recurring&&setDay);$('aeDefaultEntryDay').required=recurring&&setDay;updateAeDefaultDayOptions();}
 function resetAutoEntryForm(){autoEntryEditId=null;$('autoEntryForm').reset();$('autoEntryFormTitle').textContent='Auto Entry Form';populateAutoEntryAccounts();$('aeCalendar').value='BS';$('aeDate').value=autoEntryFiscalYearStartDate();$('aeDateAd').value='';$('aeDate').hidden=false;$('aeDate').required=true;$('aeDateAd').hidden=true;$('aeDateAd').required=false;$('aeDate').parentElement.querySelector('label[for="aeDate"]').textContent='Start Date (BS)';$('aeDate').setCustomValidity('');$('aeRepeat').value='';$('aeDefaultEntryOn').value='SetDay';$('aeDefaultEntryDay').value='01';updateAeMonthlyOption();$('aeType').value='';$('aeDr').value='';$('aeCr').value='';$('aeAmount').value='';$('aeNarration').value='';}
 function openAutoEntryForm(){ $('autoEntryForm').hidden=false;$('autoEntryForm').scrollIntoView({behavior:'smooth',block:'start'}); }
 function closeAutoEntryForm(){ $('autoEntryForm').hidden=true;resetAutoEntryForm(); }
@@ -2112,25 +2112,31 @@ initAutoEntryStartDate();renderAutoEntryPreview();populateAutoEntryAccounts();sa
 // Auto-post enabled recurring templates when the app is opened. Occurrences are tagged to prevent duplicates.
 function aeBsToAd(iso){try{const [y,m,d]=iso.split('-').map(Number);const v=NepaliCalendar.bsToAd(y,m,d);const dt=v instanceof Date?new Date(v):new Date(String(v).length===10?String(v)+'T00:00:00':v);if(!Number.isNaN(dt.getTime())){dt.setHours(0,0,0,0);return dt}}catch(e){}return null}
 function aeAdToBs(dt){try{const b=NepaliCalendar.adToBs(dt);return bsIso(b)}catch(e){return null}}
-function aeClampBs(y,m,d){for(let day=Math.min(d,32);day>=1;day--){const iso=`${y}-${String(m).padStart(2,'0')}-${String(day).padStart(2,'0')}`;const ad=aeBsToAd(iso);if(!ad)continue;const back=aeAdToBs(ad);if(back===iso)return iso}return null}
-function aeLastBsDay(y,m){const days=BS_MONTH_DAYS[Number(y)];return days&&Number(m)>=1&&Number(m)<=12?`${y}-${String(m).padStart(2,'0')}-${String(days[Number(m)-1]).padStart(2,'0')}`:aeClampBs(y,m,32)}
+function aeClampBs(y,m,d){for(let day=Math.min(d,32);day>=1;day--){const iso=`${y}-${String(m).padStart(2,'0')}-${String(day).padStart(2,'0')}`;const ad=aeBsToAd(iso);if(!ad)confunction aeRepeatMonthInterval(t){if(t.repeat==='Monthly')return 1;if(t.repeat==='Yearly')return 12;const match=String(t.repeat||'').match(/^Every (\\d+) Months$/);return match?Math.max(1,Number(match[1])):0;}
 function aeMonthlyOccurrence(t,y,m){
  if(t.calendarMode==='AD'){
-  const day=t.defaultEntryOn==='Last'?new Date(y,m,0).getDate():Number(t.defaultEntryDay||1);
-  return aeAdToBs(new Date(y,m-1,day,0,0,0));
+  const day=t.defaultEntryOn==='Last'?new Date(y,m,0).getDate():Number(t.defaultEntryDay||t.date.slice(8,10)||1);
+  return aeAdToBs(new Date(y,m-1,Math.min(day,new Date(y,m,0).getDate()),0,0,0));
  }
- return t.defaultEntryOn==='Last'?aeLastBsDay(y,m):aeClampBs(y,m,Number(t.defaultEntryDay||t.date.slice(8,10)));
+ return t.defaultEntryOn==='Last'?aeLastBsDay(y,m):aeClampBs(y,m,Number(t.defaultEntryDay||t.date.slice(8,10)||1));
 }
-// Start Date is the first eligible date. Recurring postings are due at 11:59 PM local time.
+// Start Date anchors the first recurrence month; every interval is calculated from that month.
+// All generated records are saved using BS dates, including schedules configured with AD calendar.
 function aeOccurrences(t,nowBs,now){const start=t.date,out=[];if(!start||start>nowBs)return out;const dueToday=now.getHours()===23&&now.getMinutes()>=59;const addIfDue=occ=>{if(occ&&occ>=start&&occ<=nowBs&&(occ<nowBs||dueToday))out.push(occ)};let [sy,sm]=start.split('-').map(Number);let [ny,nm]=nowBs.split('-').map(Number);
  if(t.repeat==='Daily'){let cur=start,guard=0;while(cur<=nowBs&&guard++<30000){addIfDue(cur);const ad=aeBsToAd(cur);if(!ad)break;ad.setDate(ad.getDate()+1);cur=aeAdToBs(ad);if(!cur)break;}}
- else if(t.repeat==='Monthly'){
- if(t.calendarMode==='AD'){
-  const startAd=aeBsToAd(start),nowAd=aeBsToAd(nowBs);
-  if(startAd&&nowAd){let y=startAd.getFullYear(),m=startAd.getMonth()+1,guard=0;while((y<nowAd.getFullYear()||(y===nowAd.getFullYear()&&m<=nowAd.getMonth()+1))&&guard++<600){addIfDue(aeMonthlyOccurrence(t,y,m));m++;if(m>12){m=1;y++;}}}
- }else{let y=sy,m=sm,guard=0;while((y<ny||(y===ny&&m<=nm))&&guard++<600){addIfDue(aeMonthlyOccurrence(t,y,m));m++;if(m>12){m=1;y++;}}}
-}
- else if(t.repeat==='Yearly'){// Nepali fiscal year runs from Shrawan (04) through Ashadh (03).
+ else{
+  const interval=aeRepeatMonthInterval(t);
+  if(!interval)return out;
+  if(t.calendarMode==='AD'){
+   const startAd=aeBsToAd(start),nowAd=aeBsToAd(nowBs);
+   if(startAd&&nowAd){const startIndex=startAd.getFullYear()*12+startAd.getMonth(),lastIndex=nowAd.getFullYear()*12+nowAd.getMonth();for(let index=startIndex,guard=0;index<=lastIndex&&guard++<600;index+=interval){const y=Math.floor(index/12),m=index%12+1;addIfDue(aeMonthlyOccurrence(t,y,m));}}
+  }else{
+   const startIndex=sy*12+(sm-1),lastIndex=ny*12+(nm-1);
+   for(let index=startIndex,guard=0;index<=lastIndex&&guard++<600;index+=interval){const y=Math.floor(index/12),m=index%12+1;addIfDue(aeMonthlyOccurrence(t,y,m));}
+  }
+ }
+ return out;}
+arly'){// Nepali fiscal year runs from Shrawan (04) through Ashadh (03).
    let fiscalEndYear=sm<=3?sy:sy+1;const lastEndYear=nm<=3?ny:ny+1;let guard=0;while(fiscalEndYear<=lastEndYear&&guard++<200){addIfDue(aeLastBsDay(fiscalEndYear,3));fiscalEndYear++;}}
  return out;}
 function processAutoEntries(){if(typeof NepaliCalendar==='undefined'||!autoEntryTemplates.length)return;const today=todayBsIso();if(!today)return;const now=new Date();let changed=false;const negativeWarnings=[];autoEntryTemplates.filter(t=>t.enabled!==false).forEach(t=>{aeOccurrences(t,today,now).forEach(occ=>{if(entries.some(e=>e.autoTemplateId===t.id&&e.autoOccurrenceDate===occ))return;// Snapshot the template values at posting time. Later template edits (including amount) never rewrite posted entries.
