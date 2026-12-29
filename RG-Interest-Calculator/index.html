@@ -28,9 +28,47 @@ body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"
 @media(max-width:760px){.wrap{margin:16px auto;padding:0 12px}.layout{display:block}.top{padding:10px 12px;min-height:66px}.logo{width:44px;height:44px;flex-basis:44px}.brand h1{font-size:16px}.brand p{font-size:11px}.header-tools{gap:5px}.header-tool{padding:7px 8px;min-height:38px;font-size:11px}.panel{padding:16px}.nav{display:none}.mobile-tabs{top:66px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 2px 8px #163d240c}.mobile-tabs button{font-size:12px}.fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}}
 @media(max-width:430px){.fields{grid-template-columns:1fr}.header-tool{font-size:10px;padding:6px 7px}.brand p{display:none}.intro h2{font-size:21px}}
 @media print{.header-tools,.standard-dialog,.toast{display:none!important}.top{position:static;box-shadow:none}.wrap{max-width:none;margin:8px auto}.panel{border:0;padding:10px}}
+
+/* RG Sales Report shell standard — fixed header, desktop left navigation, mobile bottom navigation */
+:root{--rg-header-height:82px}
+html,body{max-width:100%;overflow-x:hidden}
+.top{position:fixed!important;top:0!important;left:0!important;right:0!important;width:100%!important;height:82px!important;min-height:82px!important;z-index:1000!important;padding:10px 20px!important}
+.logo{width:56px!important;height:54px!important;flex:0 0 56px!important;object-fit:contain!important}
+.wrap{max-width:none!important;width:100%!important;margin:82px 0 0!important;padding:18px 20px 32px 240px!important}
+.layout{display:block!important}
+.nav{position:fixed!important;top:82px!important;left:0!important;bottom:0!important;width:220px!important;height:auto!important;max-height:none!important;overflow-y:auto!important;z-index:900!important;border:0!important;border-right:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;padding:18px 12px!important}
+.nav button{min-height:44px!important;border-radius:9px!important;margin:3px 0!important}
+.nav button.active{background:transparent!important;color:#138a55!important;font-weight:800!important}
+.content{margin-left:0!important;min-width:0!important}
+.intro{margin:0 0 14px!important}
+.panel{border-radius:14px!important;padding:16px!important;margin-bottom:15px!important}
+.greeting-box{display:flex;flex-direction:column;gap:3px;margin:0 0 16px;padding:14px 17px;border:1px solid var(--line);border-radius:13px;background:#fff}
+.greeting-message{font-size:18px;font-weight:800;color:var(--green)}
+.greeting-company{font-size:13px;color:var(--muted)}
+.mobile-tabs{display:none!important}
+@media(max-width:900px){
+ .top{height:76px!important;min-height:76px!important;padding:10px 14px!important}
+ .brand h1{font-size:16px!important}
+ .brand p{display:none}
+ .wrap{margin:76px 0 0!important;padding:13px 13px calc(92px + env(safe-area-inset-bottom))!important}
+ .layout{display:block!important}
+ .nav{display:none!important}
+ .content{margin:0!important}
+ .mobile-tabs{display:flex!important;position:fixed!important;left:0!important;right:0!important;top:auto!important;bottom:0!important;z-index:950!important;gap:2px!important;justify-content:space-around!important;overflow-x:auto!important;overflow-y:hidden!important;padding:6px 3px calc(6px + env(safe-area-inset-bottom))!important;background:var(--surface,#fff)!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;box-shadow:0 -2px 10px #14233a10!important}
+ .mobile-tabs button{display:flex!important;flex:1 0 auto!important;min-width:48px!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;padding:4px 5px!important;border:0!important;border-radius:7px!important;background:transparent!important;color:#222!important;font-size:10px!important;white-space:nowrap!important}
+ .mobile-tabs button.active{background:transparent!important;color:#138a55!important;font-weight:800!important}
+ .mobile-tabs button .ico{width:auto!important;font-size:18px!important;line-height:20px}
+ .panel{padding:16px!important}
+}
+@media print{
+ .top{position:static!important;height:auto!important}
+ .wrap{margin:0!important;padding:8px!important}
+ .nav,.mobile-tabs{display:none!important}
+}
 </style></head><body>
 <header class="top"><img class="logo" src="icon-192.png" alt="RG Interest Calculator icon"><div class="brand"><h1>RG Interest Calculator</h1><p>Smart • Simple • Accurate</p></div><div class="header-tools"><button class="header-tool" id="aboutOpen" type="button">ⓘ About Us</button><button class="header-tool" id="settingsOpen" type="button">⚙ Settings</button></div></header>
 <main class="wrap"><div class="intro"><div><h2>Interest & Loan Calculator</h2><p>Calculate interest, maturity amount and monthly instalments.</p></div><div class="actions"><button class="btn" id="resetTop">↺ Reset</button><button class="btn" id="printTop">⎙ Print</button></div></div>
+<div class="greeting-box"><div class="greeting-message" id="rgGreetingText">Good Day</div><div class="greeting-company">Welcome to RG Interest Calculator</div><div class="greeting-company" id="rgGreetingDateTime"></div></div>
 <div class="layout"><aside class="nav" id="nav"></aside><section class="content"><div class="mobile-tabs" id="mobileTabs"></div><div class="panel"><h3 id="modeTitle">Simple Interest</h3><p class="hint" id="modeHint">Calculate interest on the original principal amount.</p><div class="fields" id="calculatorFields">
 <div class="field"><label for="principal">Principal Amount (रु.)</label><input id="principal" type="number" min="0" step="0.01" value="100000"></div>
 <div class="field hidden" id="profileNameWrap"><label for="profileName">Loan Profile Name</label><input id="profileName" type="text" maxlength="80" placeholder="Enter profile name"></div><div class="field hidden" id="loanIssueWrap"><label>Loan Issued Miti / Loan Issue Date</label><div id="loanIssueCalendar"></div><input id="loanIssueDate" type="hidden"></div><div class="field"><label for="rate">Interest Rate (% per year)</label><input id="rate" type="number" min="0" step="0.01" value="12"></div>
@@ -124,4 +162,7 @@ function refreshReportFilter(){const sel=$('reportProfileFilter'),keep=sel.value
 $('saveLoanProfile').addEventListener('click',()=>{const x=profileValues();if(!x.name){showToast('Please enter a Loan Profile Name.');$('profileName').focus();return}if(!x.issue){showToast('Please select Loan Issue Date.');return}const a=getLoanProfiles(),i=a.findIndex(p=>p.name.toLowerCase()===x.name.toLowerCase());if(i>=0)a[i]=x;else a.push(x);localStorage.setItem(PROFILE_KEY,JSON.stringify(a));refreshReportFilter();$('reportProfileFilter').value=encodeURIComponent(x.name);applyLoanProfile(x);showToast('Loan profile saved successfully.')});
 $('reportProfileFilter').addEventListener('change',()=>{const name=decodeURIComponent($('reportProfileFilter').value||'');const x=getLoanProfiles().find(p=>p.name===name);if(x)applyLoanProfile(x);else if(!name){$('loanTable').querySelector('tbody').innerHTML='';['sumPrincipal','sumPaid','sumInterest','sumTotal','sumBalance','sumCount'].forEach(id=>$(id).textContent='—')}});
 \nconst loanDatePicker=new RGCalendar({container:'#loanIssueCalendar',mode:'BS',language:localStorage.getItem('rgic-calendar-language')||'en',onChange:function(v){$('loanIssueDate').value=v.ad;if(!$('principalFirstMonth').value)$('principalFirstMonth').value=v.ad.slice(0,7);if(!$('interestFirstMonth').value)$('interestFirstMonth').value=v.ad.slice(0,7);calculate();}});$('loanIssueDate').value=loanDatePicker.getValue().ad;refreshReportFilter();setMode(localStorage.getItem('rgic-default-mode')||'simple');if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+
+// RG Sales Report-style live greeting and Nepal-local device date/time display.
+(function(){const el=document.getElementById('rgGreetingText'),dt=document.getElementById('rgGreetingDateTime');function tick(){const d=new Date(),h=d.getHours();el.textContent=h<12?'शुभ प्रभात · Good Morning':h<17?'शुभ दिन · Good Afternoon':h<20?'शुभ साँझ · Good Evening':'शुभ रात्री · Good Night';dt.textContent=d.toLocaleDateString('en-GB',{weekday:'long',day:'2-digit',month:'long',year:'numeric'})+' · '+d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit'});}tick();setInterval(tick,1000)})();
 </script></body></html>
