@@ -4,7 +4,7 @@ These rules are the standard for **all existing and future RG Apps** in this rep
 
 ## 1. Backup rules
 
-- Every app must have its own dedicated `Backup` folder.
+- Every app that stores user/business data must have its own dedicated `Backup` folder.
 - Keep a maximum of **two backup files** in that folder:
   - `<AppName>_Latest_Backup.json`
   - `<AppName>_Previous_Backup.json`
@@ -17,16 +17,22 @@ These rules are the standard for **all existing and future RG Apps** in this rep
 
 ## 2. Exported Data rules
 
-- Every app must have its own `Exported Data` folder, separate from its `Backup` folder.
+- Every app that provides data export must have its own `Exported Data` folder, separate from its `Backup` folder.
 - Keep a maximum of **two files per export category/type**. This is not a two-file limit across the entire Exported Data folder.
 - When a third file is exported in the same category, remove/replace the oldest file in that category so only the newest two remain.
 - Export categories must be managed independently. Creating an export in one category must not delete files belonging to another category.
 - Keep each app's existing export categories and folder structure.
 - Export filenames and formats must continue to be determined by that app's existing export function. Do not force backup-style filenames on exported files.
 
-## 3. Required folder structure
+## 3. RG Calendar applicability
 
-Each app should use this structure under the user's Downloads folder:
+- `RG-Calendar` is included in the shared RG Apps standards and must follow the common UI, coding, and maintenance standards that apply to it.
+- If RG Calendar stores user data or adds backup/export features in the future, apply the Backup and Exported Data rules above.
+- If it remains a static calendar/date utility with no user data to back up and no data export feature, do **not** add unnecessary Backup or Exported Data functionality just to satisfy the folder structure.
+
+## 4. Required folder structure
+
+For an app that stores user data and supports backup/export, use this structure under the user's Downloads folder:
 
 ```text
 Downloads/
@@ -39,20 +45,21 @@ Downloads/
             └── <existing app-specific export categories/files>
 ```
 
-## 4. Implementation and compatibility
+## 5. Implementation and compatibility
 
-- Apply these rules consistently to existing apps and every new RG App.
+- Apply these rules consistently to all applicable existing apps and every new RG App.
 - Preserve the app's existing data, calculations, validation, authentication, UI, and other functionality while implementing backup/export changes.
 - Do not remove or rename existing app-specific export categories or change their file formats without an explicit requirement.
 - Prefer the File System Access API when supported and after the user grants folder permission.
 - If the browser does not support persistent folder access or the user does not grant permission, explain that ordinary browser downloads may not be able to overwrite existing files reliably. Do not claim that exact two-file retention is guaranteed in this fallback mode.
 - Test backup rotation, restore compatibility, and per-category export retention wherever a real browser/device test is available. A code syntax check alone is not a runtime test.
 
-## 5. Acceptance checklist
+## 6. Acceptance checklist
 
-- [ ] Each app writes backups only to its own `Backup` folder.
+- [ ] Each applicable app writes backups only to its own `Backup` folder.
 - [ ] Only `Latest` and `Previous` backup files remain after a successful backup.
 - [ ] Auto Backup and Manual Backup share the same backup files and rotation logic.
 - [ ] Each export category retains its newest two files.
 - [ ] Exporting in one category does not remove another category's files.
+- [ ] RG Calendar follows applicable shared standards without adding unnecessary data features.
 - [ ] Existing app functionality and data formats remain intact.
