@@ -863,7 +863,7 @@ Only the downloadable filename increments.
   <h3 id="autoEntryFormTitle">Auto Entry Form</h3><div class="formgrid">
    <div><label for="aeCalendar">Calendar</label><select id="aeCalendar"><option value="BS" selected>BS (Bikram Sambat)</option><option value="AD">AD (Gregorian)</option></select></div>
    <div><label for="aeRepeat">Interval</label><select id="aeRepeat" required><option value="" selected disabled>Select Repeat</option><option value="Daily">Daily</option><option value="Monthly">Every 1 Month</option><option value="Every 2 Months">Every 2 Months</option><option value="Every 3 Months">Every 3 Months</option><option value="Every 4 Months">Every 4 Months</option><option value="Every 6 Months">Every 6 Months</option><option value="Yearly">Every 12 Months (Yearly)</option></select></div>
-   <div><label for="aeDate">Start Date (BS)</label><input id="aeDate" placeholder="YYYY-MM-DD" pattern="[0-9]{4}-[0-9]{2}-[0-9]{2}" required><input id="aeDateAd" type="date" hidden></div>
+   <div><label for="aeDate">Start Date (BS)</label><input id="aeDate" placeholder="YYYY-MM-DD" pattern="[0-9]{4}-[0-9]{2}-[0-9]{2}" required><select id="aeStartMonth" hidden aria-label="Start Month"></select><input id="aeDateAd" type="date" hidden></div>
    <div id="aeDefaultEntryOnWrap" hidden><label for="aeDefaultEntryOn">Default Entry On</label><select id="aeDefaultEntryOn"><option value="First">First Day</option><option value="SetDay" selected>Set Day</option><option value="Last">Last Day</option></select></div>
    <div id="aeDefaultEntryDayWrap" hidden><label for="aeDefaultEntryDay">Day</label><select id="aeDefaultEntryDay"></select></div>
    <div><label for="aeType">Entry Type</label><select id="aeType" required><option value="" selected disabled>Select Entry Type</option><option>Receipt</option><option>Payment</option><option>Contra</option><option>Journal</option></select></div>
@@ -2179,18 +2179,51 @@ function aeSetCalendarMode(mode,bsValue=''){
  $('aeDateAd').hidden=true;$('aeDateAd').required=false;
  updateAeStartFieldLabel();
 }
+function updateAeStartMonthOptions(){
+ const select=$('aeStartMonth'),mode=$('aeCalendar').value==='AD'?'AD':'BS',bounds=currentFyBounds();
+ if(!select)return;
+ const previous=select.value;let options=[];
+ const bsNames=['Baishakh','Jestha','Ashadh','Shrawan','Bhadra','Ashwin','Kartik','Mangsir','Poush','Magh','Falgun','Chaitra'];
+ const adNames=['January','February','March','April','May','June','July','August','September','October','November','December'];
+ if(bounds&&mode==='BS'){
+  const [minY,minM,minD]=bounds.min.split('-').map(Number),[maxY,maxM]=bounds.max.split('-').map(Number);
+  for(let index=minY*12+minM-1;index<=maxY*12+maxM-1;index++){
+   const y=Math.floor(index/12),m=index%12+1,d=(y===minY&&m===minM)?minD:1;
+   const value=`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+   if(isValidBsDate(value))options.push({value,label:bsNames[m-1]+' '+y});
+  }
+ }else if(bounds){
+  const minAd=aeBsToAd(bounds.min),maxAd=aeBsToAd(bounds.max);
+  if(minAd&&maxAd){
+   let y=minAd.getFullYear(),m=minAd.getMonth();
+   while(y<maxAd.getFullYear()||(y===maxAd.getFullYear()&&m<=maxAd.getMonth())){
+    const first=new Date(y,m,1),candidate=first<minAd?new Date(minAd):first;
+    if(candidate<=maxAd){
+     const value=aeAdToBs(candidate);
+     if(value&&isValidBsDate(value))options.push({value,label:adNames[m]+' '+y});
+    }
+    m++;if(m===12){m=0;y++;}
+   }
+  }
+ }
+ select.innerHTML=options.map(o=>'<option value="'+o.value+'">'+o.label+'</option>').join('');
+ if(options.some(o=>o.value===previous))select.value=previous;
+ else if(options.length)select.value=options[0].value;
+}
 function updateAeStartFieldLabel(){
  const ready=!!$('aeCalendar').value&&!!$('aeRepeat').value;
  const monthly=$('aeRepeat').value!=='Daily';
  const cal=$('aeCalendar').value==='AD'?'AD':'BS';
- const field=$('aeDate'),wrap=field.parentElement;
- wrap.hidden=!ready;field.required=ready;
+ const field=$('aeDate'),wrap=field.parentElement,month=$('aeStartMonth');
+ wrap.hidden=!ready;field.hidden=monthly;field.required=ready&&!monthly;
+ month.hidden=!ready||!monthly;month.required=ready&&monthly;
  wrap.querySelector('label[for="aeDate"]').textContent=monthly?'Start Month ('+cal+')':'Start Date ('+cal+')';
+ if(monthly)updateAeStartMonthOptions();
 }
-function aeSelectedBsDate(){return $('aeDate').value;}
+function aeSelectedBsDate(){return $('aeRepeat').value&&$('aeRepeat').value!=='Daily'?$('aeStartMonth').value:$('aeDate').value;}
 function updateAeDefaultDayOptions(){const max=$('aeCalendar').value==='AD'?28:29,select=$('aeDefaultEntryDay'),previous=select.value;select.innerHTML=Array.from({length:max},(_,i)=>{const v=String(i+1).padStart(2,'0');return '<option value="'+v+'">'+v+'</option>';}).join('');select.value=previous&&Number(previous)<=max?String(Number(previous)).padStart(2,'0'):'01';}
 function updateAeMonthlyOption(){const recurring=!!$('aeRepeat').value&&$('aeRepeat').value!=='Daily',setDay=$('aeDefaultEntryOn').value==='SetDay';$('aeDefaultEntryOnWrap').hidden=!recurring;$('aeDefaultEntryOn').required=recurring;$('aeDefaultEntryDayWrap').hidden=!(recurring&&setDay);$('aeDefaultEntryDay').required=recurring&&setDay;updateAeDefaultDayOptions();updateAeStartFieldLabel();}
-function resetAutoEntryForm(){autoEntryEditId=null;$('autoEntryForm').reset();$('autoEntryFormTitle').textContent='Auto Entry Form';populateAutoEntryAccounts();$('aeCalendar').value='BS';$('aeDate').value=autoEntryFiscalYearStartDate();$('aeDateAd').value='';$('aeDate').hidden=false;$('aeDate').required=false;$('aeDateAd').hidden=true;$('aeDateAd').required=false;$('aeDate').parentElement.hidden=true;$('aeDate').parentElement.querySelector('label[for="aeDate"]').textContent='Start Date (BS)';$('aeDate').setCustomValidity('');$('aeRepeat').value='';$('aeDefaultEntryOn').value='SetDay';$('aeDefaultEntryDay').value='01';updateAeMonthlyOption();$('aeType').value='';$('aeDr').value='';$('aeCr').value='';$('aeAmount').value='';$('aeNarration').value='';}
+function resetAutoEntryForm(){autoEntryEditId=null;$('autoEntryForm').reset();$('autoEntryFormTitle').textContent='Auto Entry Form';populateAutoEntryAccounts();$('aeCalendar').value='BS';$('aeDate').value=autoEntryFiscalYearStartDate();$('aeStartMonth').innerHTML='';$('aeStartMonth').value='';$('aeStartMonth').hidden=true;$('aeDateAd').value='';$('aeDate').hidden=false;$('aeDate').required=false;$('aeDateAd').hidden=true;$('aeDateAd').required=false;$('aeDate').parentElement.hidden=true;$('aeDate').parentElement.querySelector('label[for="aeDate"]').textContent='Start Date (BS)';$('aeDate').setCustomValidity('');$('aeRepeat').value='';$('aeDefaultEntryOn').value='SetDay';$('aeDefaultEntryDay').value='01';updateAeMonthlyOption();$('aeType').value='';$('aeDr').value='';$('aeCr').value='';$('aeAmount').value='';$('aeNarration').value='';}
 function openAutoEntryForm(){ $('autoEntryForm').hidden=false;$('autoEntryForm').scrollIntoView({behavior:'smooth',block:'start'}); }
 function closeAutoEntryForm(){ $('autoEntryForm').hidden=true;resetAutoEntryForm(); }
 $('autoEntryFab').addEventListener('click',()=>{resetAutoEntryForm();openAutoEntryForm();});
