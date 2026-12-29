@@ -13,6 +13,11 @@ These rules are the standard for **all existing and future RG Apps** in this rep
   2. Write the new backup as `Latest`.
   3. Remove any other backup files from that app's dedicated `Backup` folder.
 - Automatic Backup and Manual Backup must use the **same two files and the same rotation process**.
+
+- **Automatic backup trigger condition:** An automatic backup/download must run only after a successful data-changing operation: **Add, Edit, Import, Delete, or a saved Settings change**.
+- Do **not** automatically create or download a backup merely because the app is opened/reloaded, a page or tab is visited, records are viewed, or filters/search/sorting are changed.
+- Run the automatic backup only after the relevant operation has completed successfully and its changes have been saved. Failed, cancelled, or unchanged operations must not trigger an automatic backup.
+- Manual Backup remains available only when the user explicitly requests it.
 - Do not create separate backup naming/retention systems for Auto and Manual Backup.
 
 ## 2. Exported Data rules
