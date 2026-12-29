@@ -755,6 +755,7 @@ Only the downloadable filename increments.
    <button class="outline" type="button" data-page-action="export">📤 Excel Export (.xlsx)</button>
    <button class="outline" type="button" data-page-action="print">🖨️ Print / PDF</button>
    <button class="outline" type="button" data-page-action="share">📨 Share as Text</button>
+   <button class="outline" type="button" data-page-action="scan-duplicates">🔎 Scan Duplicates</button>
   </div>
  </section>
  <section class="panel entry-panel" id="entryPanel" hidden>
@@ -1812,6 +1813,50 @@ function printActivePage(){
  window.print();
 }
 window.addEventListener('afterprint',()=>{document.body.classList.remove('print-current-page');restorePrintDocumentName();});
+document.addEventListener('click',ev=>{
+ const btn=ev.target.closest('[data-page-action="scan-duplicates"]');
+ if(!btn)return;
+ scanAndRemoveDuplicateEntries();
+});
+async function scanAndRemoveDuplicateEntries(){
+ const keyOf=e=>{
+  const sides=entrySides(e);
+  return JSON.stringify([
+   String(e.date||'').trim(),
+   String(e.type||'').trim().toLocaleLowerCase(),
+   rgMasterKey(sides.dr),
+   rgMasterKey(sides.cr),
+   (Number(e.amount)||0).toFixed(2),
+   String(e.narration||'').trim().toLocaleLowerCase()
+  ]);
+ };
+ const seen=new Map(),duplicateIndexes=[];
+ entries.forEach((e,index)=>{
+  const id=String(e.id||'').trim(),key=keyOf(e);
+  const idKey=id?'ID:'+id:'';
+  const match=(idKey&&seen.get(idKey))||seen.get('TX:'+key);
+  if(match!==undefined){duplicateIndexes.push(index);return;}
+  seen.set('TX:'+key,index);if(idKey)seen.set(idKey,index);
+ });
+ if(!duplicateIndexes.length){await appMessage('Scan completed. No duplicate entries found.');return;}
+ const preview=duplicateIndexes.slice(0,12).map((index,i)=>{
+  const e=entries[index],sides=entrySides(e);
+  return (i+1)+'. '+String(e.date||'')+' | '+String(e.type||'')+' | '+sides.dr+' → '+sides.cr+' | '+money(Number(e.amount)||0)+' | '+String(e.narration||'').slice(0,70);
+ }).join('\n');
+ const more=duplicateIndexes.length>12?'\n… and '+(duplicateIndexes.length-12)+' more duplicate entries.':'';
+ const confirmed=await appConfirm('Scan found '+duplicateIndexes.length+' duplicate entries.\n\nThe first occurrence of each transaction will be kept; later copies will be removed.\n\n'+preview+more+'\n\nRemove these duplicates?');
+ if(!confirmed)return;
+ try{
+  if(typeof rgSaveAutoBackupNow==='function')await rgSaveAutoBackupNow(false);
+  duplicateIndexes.sort((a,b)=>b-a).forEach(index=>entries.splice(index,1));
+  saveStore();render();
+  await appMessage(duplicateIndexes.length+' duplicate entries removed. A safety backup was saved before removal.');
+ }catch(err){
+  console.warn('Duplicate cleanup failed:',err);
+  await appMessage('Could not complete duplicate removal. Your entries were not intentionally changed; please check the data and try again.');
+ }
+}
+
 document.addEventListener('click',ev=>{
  const btn=ev.target.closest('[data-page-action]');
  if(!btn)return;
