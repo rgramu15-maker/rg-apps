@@ -2264,7 +2264,7 @@ function aeOccurrences(t,nowBs,now){
  // template ID + occurrence date before inserting, so retries cannot create duplicates.
  const dueToday=now.getHours()===23&&now.getMinutes()>=59;
  const addDailyIfDue=occ=>{if(occ&&occ>=start&&occ<=nowBs&&(occ<nowBs||dueToday))out.push(occ)};
- const addMonthlyIfDue=occ=>{if(occ&&occ<=nowBs&&(occ<nowBs||dueToday))out.push(occ)};
+ const addMonthlyIfDue=occ=>{if(occ&&isValidBsDate(occ)&&occ<=nowBs&&(occ<nowBs||dueToday))out.push(occ)};
  let [sy,sm]=start.split('-').map(Number);
  let [ny,nm]=nowBs.split('-').map(Number);
  if(t.repeat==='Daily'){
