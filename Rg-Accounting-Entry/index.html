@@ -1991,10 +1991,29 @@ $('excelImportFile').addEventListener('change',async ev=>{
    imported.push(rec);
   }
   if(!imported.length)throw new Error('empty');
-  if(!await appConfirm(`Import ${imported.length} records from this Excel (.xlsx) file? Records will be added to existing data.`))return;
+  // Prevent duplicate transactions by ID or by matching transaction details.
+  const duplicateKey=e=>JSON.stringify([
+   String(e.date||'').trim(),
+   String(e.type||'').trim().toLowerCase(),
+   rgMasterKey(e.account||''),
+   rgMasterKey(e.drAccount||''),
+   rgMasterKey(e.crAccount||''),
+   (Number(e.amount)||0).toFixed(2),
+   String(e.narration||'').trim().toLocaleLowerCase()
+  ]);
+  const existingIds=new Set(entries.map(e=>String(e.id||'')).filter(Boolean));
+  const existingKeys=new Set(entries.map(duplicateKey));
+  const uniqueImported=[];let duplicateCount=0;
+  imported.forEach(e=>{
+   const id=String(e.id||'');const key=duplicateKey(e);
+   if((id&&existingIds.has(id))||existingKeys.has(key)){duplicateCount++;return;}
+   uniqueImported.push(e);if(id)existingIds.add(id);existingKeys.add(key);
+  });
+  if(!uniqueImported.length){alert(`Import रोकियो: सबै ${duplicateCount} records पहिले नै छन्। कुनै नयाँ record थपिएन।`);return;}
+  if(!await appConfirm(`Import ${uniqueImported.length} new records from this Excel (.xlsx) file? ${duplicateCount} duplicate records will be skipped.`))return;
   const old=entries.slice(),oldAccounts=accounts.slice(),oldDetails={...accountDetails};const ids=new Set(entries.map(e=>String(e.id)));
-  imported.forEach(e=>{if(!e.id||ids.has(e.id))e.id=crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random();ids.add(e.id);});
-  entries=entries.concat(imported);try{const known=new Set(accounts.map(rgMasterKey));imported.forEach(e=>{[e.account,e.drAccount,e.crAccount].filter(Boolean).forEach(a=>{const key=rgMasterKey(a);if(key!==rgMasterKey(CASH_ACCOUNT)&&!known.has(key)){accounts.push(rgMasterCanonicalName(a));known.add(key);}})});rgNormalizeMasterCollections();saveAccounts();saveStore();render();alert(`${imported.length} records imported successfully.`);}catch(err){entries=old;accounts=oldAccounts;accountDetails=oldDetails;throw err;}
+  uniqueImported.forEach(e=>{if(!e.id||ids.has(e.id))e.id=crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random();ids.add(e.id);});
+  entries=entries.concat(uniqueImported);try{const known=new Set(accounts.map(rgMasterKey));uniqueImported.forEach(e=>{[e.account,e.drAccount,e.crAccount].filter(Boolean).forEach(a=>{const key=rgMasterKey(a);if(key!==rgMasterKey(CASH_ACCOUNT)&&!known.has(key)){accounts.push(rgMasterCanonicalName(a));known.add(key);}})});rgNormalizeMasterCollections();saveAccounts();saveStore();render();alert(`${uniqueImported.length} records imported successfully. ${duplicateCount} duplicates skipped.`);}catch(err){entries=old;accounts=oldAccounts;accountDetails=oldDetails;throw err;}
  }catch(err){console.warn(err);alert('Could not import this file. Please use an RG Accounting Entry Excel Export (.xlsx) with valid BS dates, entry types and amounts. No invalid rows were imported.');}
  finally{ev.target.value='';}
 });
