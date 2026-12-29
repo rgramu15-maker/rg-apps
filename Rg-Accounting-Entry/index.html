@@ -645,6 +645,11 @@ header.app-header .app-logo img{display:block;background:transparent!important;b
 #reportDetailPage table.income-exp-print-table tr.ledger-total td:first-child{text-align:left!important;}
 @media print{
  body.print-current-page #reportDetailPage table.income-exp-print-table tr.ledger-total td:first-child{text-align:left!important;}
+/* Payable & Receivable: left-align the Total label in preview and print. */
+#rpReportOutput tr.ledger-total td:first-child{text-align:left!important;}
+@media print{
+ body.print-current-page #rpReportOutput tr.ledger-total td:first-child{text-align:left!important;}
+}
 }
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/sudam-shrestha/nepali-calender@main/src/nepali-calendar.css">
