@@ -3084,7 +3084,7 @@ PORTAL.addEventListener('click',async e=>{
  const portalHeaderSettings=e.target.closest('#portalHeaderSettings');if(portalHeaderSettings){const menu=PORTAL.querySelector('#portalSettingsMenu');menu?.classList.toggle('open');portalHeaderSettings.setAttribute('aria-expanded',String(!!menu?.classList.contains('open')));portalHeaderSettings.blur();return}
  const settingsToggle=e.target.closest('#portalSettingsToggle');if(settingsToggle){const menu=PORTAL.querySelector('#portalSettingsMenu');menu?.classList.toggle('open');return}
  const languageToggle=e.target.closest('#portalLanguageToggle');if(languageToggle){e.stopPropagation();PORTAL.querySelector('#portalSettingsMenu')?.classList.toggle('languages-open');return}
- const lang=e.target.closest('[data-portal-lang]');if(lang){localStorage.setItem('pr_register_language_v1',lang.dataset.portalLang);try{renderLanguageOptions();}catch(e){}try{applyLocalizedAppBranding();}catch(e){}render();try{if(window.applyUiTranslation)window.applyUiTranslation();}catch(e){}return}
+ const lang=e.target.closest('[data-portal-lang]');if(lang){localStorage.setItem('pr_register_language_v1',lang.dataset.portalLang);rgScheduleAutoBackup();try{renderLanguageOptions();}catch(e){}try{applyLocalizedAppBranding();}catch(e){}render();try{if(window.applyUiTranslation)window.applyUiTranslation();}catch(e){}return}
  if(e.target.closest('#portalBackup')){portalBackup();return}
  if(e.target.closest('#portalRestore')){rgPromptRestoreSource(PORTAL.querySelector('#portalRestoreFile'));return}
  if(e.target.closest('#portalAbout')){mode='about';render();return}
@@ -3098,6 +3098,7 @@ PORTAL.addEventListener('click',async e=>{
   const remaining=companies().filter(c=>c.id!==targetId);
   write(LIST_KEY,remaining);
   localStorage.removeItem(DATA_PREFIX+targetId);
+  rgScheduleAutoBackup();
   try{if(sessionStorage.getItem(ACTIVE_KEY)===targetId){clearActive();OLD_KEYS.forEach(k=>localStorage.removeItem(k));}}catch(e){}
   mode='list';errorText='';render();alert('Company and its saved data have been deleted.');return;
  }
@@ -3175,6 +3176,7 @@ PORTAL.addEventListener('click',async e=>{
   const cs=companies();
   cs.push(copy);write(LIST_KEY,cs);
   writeSnapshot(copy.id,{entries:[],accounts:keptAccounts,accountDetails:newDetails,autoEntryTemplates:[]});
+  rgScheduleAutoBackup();
   mode='list';errorText='';render();
   alert(`Company duplicated for FY ${newFy}.\nAll accounts (including Income/Expense) carry closing balances as opening balances. No entries were copied.\nSame password and security questions retained; edit company name/details as needed.`);
   return;
@@ -3202,7 +3204,7 @@ PORTAL.addEventListener('submit',async e=>{
    const canonicalName=rgMasterCanonicalName(name);const cs=companies();if(cs.some(c=>rgMasterKey(c.name)===rgMasterKey(canonicalName)))return setError('A company with this name already exists.');
    const ph=await hashSecret(pass),answerHashes=await Promise.all(answers.map(a=>hashSecret(a.toLocaleLowerCase())));
    const c={id:makeId(),name:canonicalName,fy:String(fd.get('coFY')||'').trim(),mobile:String(fd.get('coMobile')||'').trim(),email:String(fd.get('coEmail')||'').trim(),panVat:String(fd.get('coPanVat')||'').trim(),regdNo:String(fd.get('coRegdNo')||'').trim(),address:String(fd.get('coAddress')||'').trim(),passwordHash:ph,securityQuestions:questions,securityAnswerHashes:answerHashes};
-   cs.push(c);write(LIST_KEY,cs);writeSnapshot(c.id,{entries:[],accounts:[],accountDetails:{},autoEntryTemplates:[]});mode='list';errorText='';render();return;
+   cs.push(c);write(LIST_KEY,cs);writeSnapshot(c.id,{entries:[],accounts:[],accountDetails:{},autoEntryTemplates:[]});rgScheduleAutoBackup();mode='list';errorText='';render();return;
   }
   if(f.id==='loginCompanyForm'){
    const c=companies().find(x=>x.id===loginId);if(!c)return setError('Company not found.');
@@ -3212,7 +3214,7 @@ PORTAL.addEventListener('submit',async e=>{
     const questions=[1,2,3].map(i=>String(fd.get('firstQ'+i)||'')),answers=[1,2,3].map(i=>String(fd.get('firstA'+i)||'').trim());
     if(questions.some(q=>!q)||new Set(questions).size!==3||answers.some(a=>a.length<2))return setError('Choose three different security questions and enter all three answers.');
     c.passwordHash=await hashSecret(pass);c.securityQuestions=questions;c.securityAnswerHashes=await Promise.all(answers.map(a=>hashSecret(a.toLocaleLowerCase())));delete c.password;
-    write(LIST_KEY,companies());
+    write(LIST_KEY,companies());rgScheduleAutoBackup();
    }
    loadCompanyData(c.id);location.reload();return;
   }
@@ -3220,7 +3222,7 @@ PORTAL.addEventListener('submit',async e=>{
    const c=companies().find(x=>x.id===loginId);if(!c)return setError('Company not found.');
    if(Array.isArray(c.securityAnswerHashes)){for(let i=0;i<3;i++){if(!await verifySecret(String(fd.get('answer'+(i+1))||'').trim().toLocaleLowerCase(),c.securityAnswerHashes[i]))return setError('Security answer '+(i+1)+' is incorrect.');}}else if(!await verifySecret(String(fd.get('answer1')||'').trim().toLocaleLowerCase(),c.securityAnswerHash))return setError('Security answer is incorrect.');
    const p=String(fd.get('newPassword')||''),cp=String(fd.get('confirmPassword')||'');if(p.length<4||p.length>32)return setError('Password must be 4–32 characters.');if(p!==cp)return setError('Passwords do not match.');
-   c.passwordHash=await hashSecret(p);delete c.password;write(LIST_KEY,companies());mode='login';errorText='';render();return;
+   c.passwordHash=await hashSecret(p);delete c.password;write(LIST_KEY,companies());rgScheduleAutoBackup();mode='login';errorText='';render();return;
   }
   if(f.id==='editCompanyForm'){
    const cs=companies();
@@ -3233,7 +3235,7 @@ PORTAL.addEventListener('submit',async e=>{
    const changingSQ=newQs.some(Boolean)||newAs.some(Boolean);
    if(changingSQ){if(newQs.some(q=>!q)||newAs.some(a=>a.length<2||a.length>100)||new Set(newQs).size!==3)return setError('Select three different security questions and enter all three answers (2–100 characters each).');c.securityQuestions=newQs;c.securityAnswerHashes=await Promise.all(newAs.map(a=>hashSecret(a.toLocaleLowerCase())));delete c.securityQuestion;delete c.securityAnswerHash;}
    c.name=String(fd.get('editName')||'').trim();c.fy=editFy;c.mobile=String(fd.get('editMobile')||'').trim();c.email=String(fd.get('editEmail')||'').trim();c.panVat=String(fd.get('editPanVat')||'').trim();c.regdNo=String(fd.get('editRegdNo')||'').trim();c.address=String(fd.get('editAddress')||'').trim();
-   write(LIST_KEY,cs);mode='list';errorText='';render();return;
+   write(LIST_KEY,cs);rgScheduleAutoBackup();mode='list';errorText='';render();return;
   }
  }catch(err){setError('Could not complete this action. Check browser storage and try again.');}
 });
