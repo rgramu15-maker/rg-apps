@@ -1046,7 +1046,7 @@ function rgApplyBackupStorage(storage){if(!rgValidateBackupStorage(storage))thro
 function rgReadAutoBackup(which){return rgOpenAutoBackupDb().then(db=>new Promise((resolve,reject)=>{const tx=db.transaction(RG_AUTO_BACKUP_STORE,'readonly');const req=tx.objectStore(RG_AUTO_BACKUP_STORE).get(which);req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error||new Error('Could not read automatic backup.'));}));}
 async function rgRestoreLatestAutoBackup(){let snapshot=null;try{snapshot=await rgReadAutoBackup('latest');if(!snapshot||!rgValidateBackupStorage(snapshot.storage))snapshot=await rgReadAutoBackup('previous');}catch(err){await appMessage('Automatic backup is not available in this browser. You can restore a downloaded backup file instead.');return;}if(!snapshot||!rgValidateBackupStorage(snapshot.storage)){await appMessage('No valid automatic backup was found on this device.');return;}if(!await appConfirm('Restore the automatic backup saved on '+new Date(snapshot.createdAt).toLocaleString()+'? Current data will be replaced. A safety copy will be kept first.'))return;try{await rgSaveAutoBackupNow();}catch(err){if(!await appConfirm('The safety copy could not be completed. Continue restoring the selected automatic backup anyway?'))return;}try{rgApplyBackupStorage(snapshot.storage);await appMessage('Automatic backup restored successfully.');location.reload();}catch(err){console.error('Automatic backup restore failed:',err);await appMessage('Automatic backup restore failed. Current data was retained where browser storage permits.');}}
 async function rgPromptRestoreSource(fileInput){const useAutomatic=await appConfirm('Restore the latest automatic backup saved on this device? Choose Cancel to select a downloaded backup file instead.');if(useAutomatic)await rgRestoreLatestAutoBackup();else fileInput?.click();}
-rgInstallStorageBackupWatch();
+
 
 (()=>{
 const APP_NAME_EN='RG Accounting Entry', APP_VERSION_EN='1.0';
@@ -1532,7 +1532,7 @@ async function downloadBackup(reason='manual-backup'){
  const autoEntryTemplates=(()=>{try{return JSON.parse(localStorage.getItem('rg_auto_entry_templates_v1')||'[]')}catch(e){return []}})();
  const payload={app:APP_NAME_EN,backupVersion:2,appVersion:APP_VERSION_EN,createdAt:new Date().toISOString(),reason,entries,accounts,companies,accountDetails,autoEntryTemplates,storage:rgCollectAppStorage()};
  let written=false;try{written=await rgWriteDeviceBackup(payload);}catch(err){console.warn('Manual device backup could not be written:',err);}
- if(!written)rgDownloadLatestBackup(payload);
+ if(!written)console.warn('Backup not saved: select and authorize the app Backup folder first.');
 }
 function saveStore(){localStorage.setItem(KEY,JSON.stringify(entries));saveCompanySnapshot();}
 function entrySides(e){if(e.drAccount||e.crAccount)return {dr:e.drAccount||'',cr:e.crAccount||''};const legacyAccount=e.account||'';if(e.type==='Payment')return {dr:legacyAccount,cr:CASH_ACCOUNT};if(e.type==='Receipt')return {dr:CASH_ACCOUNT,cr:legacyAccount};return {dr:'',cr:''};}
@@ -2797,7 +2797,7 @@ renderMasterLists();
 refreshPrintCompanyHeaders();
 renderLedger();
 refreshOptionFields();
-setTimeout(()=>rgScheduleAutoBackup(),900);
+
 render();
 showPage('mainPage');
 if(getAppLang()==='ne')applyUiTranslation();
