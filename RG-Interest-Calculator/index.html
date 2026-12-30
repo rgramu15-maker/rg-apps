@@ -125,6 +125,103 @@ html,body{max-width:100%;overflow-x:hidden}
  body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
 }
 
+
+/* Navigation visual standard: neutral by default, green only when selected */
+.primary-tabs,.primary-tab,.primary-tab.active,
+#primaryTabs>.primary-tab,#primaryTabs>.primary-tab.active{
+  box-shadow:none!important;
+  text-shadow:none!important;
+  filter:none!important;
+  transform:none!important;
+}
+.primary-tabs>.primary-tab,
+#primaryTabs>.primary-tab{
+  background:transparent!important;
+  border-color:transparent!important;
+  color:#171717!important;
+}
+.primary-tabs>.primary-tab.active,
+#primaryTabs>.primary-tab.active{
+  background:transparent!important;
+  border-color:transparent!important;
+  color:#16834b!important;
+}
+.primary-tab:active,#primaryTabs>.primary-tab:active{
+  background:transparent!important;
+  box-shadow:none!important;
+}
+.primary-tab span{color:inherit!important}
+#primaryTabs{box-shadow:none!important}
+#primaryTabs>.calculator-submenu,
+#primaryTabs>.settings-submenu{
+  box-shadow:none!important;
+}
+#primaryTabs>#nav.calculator-submenu.hidden,
+#primaryTabs>#settingsMenu.settings-submenu.hidden{
+  display:none!important;
+}
+@media(max-width:900px){
+  #primaryTabs{
+    box-shadow:none!important;
+    border-top:1px solid var(--line)!important;
+    background:#fff!important;
+  }
+  #primaryTabs>.primary-tab,
+  #primaryTabs>.primary-tab.active{
+    background:transparent!important;
+    box-shadow:none!important;
+    color:#171717!important;
+  }
+  #primaryTabs>.primary-tab.active{color:#16834b!important}
+  #primaryTabs>.primary-tab:active{
+    background:transparent!important;
+    box-shadow:none!important;
+  }
+  #primaryTabs>.calculator-submenu,
+  #primaryTabs>.settings-submenu{
+    position:fixed!important;
+    left:0!important;
+    right:0!important;
+    bottom:calc(68px + env(safe-area-inset-bottom))!important;
+    top:auto!important;
+    z-index:4999!important;
+    width:100%!important;
+    max-width:100%!important;
+    margin:0!important;
+    padding:7px 8px!important;
+    display:flex!important;
+    flex-direction:row!important;
+    flex-wrap:nowrap!important;
+    gap:5px!important;
+    overflow-x:auto!important;
+    overflow-y:hidden!important;
+    background:#fff!important;
+    border:0!important;
+    border-top:1px solid var(--line)!important;
+    border-radius:0!important;
+    box-shadow:none!important;
+  }
+  #primaryTabs>.calculator-submenu.hidden,
+  #primaryTabs>.settings-submenu.hidden{display:none!important}
+  #primaryTabs>.calculator-submenu button,
+  #primaryTabs>.settings-submenu button{
+    flex:0 0 auto!important;
+    width:auto!important;
+    min-width:max-content!important;
+    min-height:38px!important;
+    padding:7px 11px!important;
+    border:0!important;
+    border-radius:0!important;
+    background:transparent!important;
+    color:#171717!important;
+    box-shadow:none!important;
+    text-shadow:none!important;
+    transform:none!important;
+  }
+  #primaryTabs>.calculator-submenu button.active,
+  #primaryTabs>.settings-submenu button.active{color:#16834b!important}
+}
+
 </style></head><body>
 <header class="top"><img class="logo" src="icon-192.png" alt="RG logo"><div class="brand"><h1>RG Interest Calculator</h1></div><button class="header-settings" id="settingsOpen" type="button" aria-label="Settings" title="Settings">⚙</button></header><nav class="primary-tabs" id="primaryTabs" aria-label="Main navigation"><button class="primary-tab active" data-page="home">⌂ <span>Main Page</span></button><button class="primary-tab" data-page="calculator">▦ <span>Calculator</span></button><button class="primary-tab" data-page="payment">＋ <span>Payment Entry</span></button><button class="primary-tab" data-page="reports">▤ <span>Reports</span></button><button class="primary-tab" data-page="settings">⚙ <span>Settings</span></button><div class="settings-menu settings-submenu hidden" id="settingsMenu"><button data-menu="language">Language</button><button data-menu="loanProfile">Loan Profile</button><button data-menu="backup">Backup</button><button data-menu="backupFolder">Backup Folder Setting</button><button data-menu="restore">Restore</button><button data-menu="about">About Us</button><button data-menu="logout">Log Out</button></div></nav>
 <section class="greeting-box shared-greeting"><div class="greeting-message" id="rgGreetingText">👋 शुभ प्रभात · Good Morning</div><div class="greeting-welcome">🙏 Welcome To RG Interest Calculator 🙏</div><div class="greeting-datetime"><span>Miti: <b id="rgGreetingMiti">—</b></span><span>Date: <b id="rgGreetingDate">—</b></span><span>Weekday: <b id="rgGreetingWeekday">—</b></span><span>Time: <b id="rgGreetingTime">—</b></span></div></section><section class="page-panel" id="homePage"><div class="page-heading"><h2>Main Page</h2><p>RG Interest Calculator overview</p></div><div class="action-box"><button class="btn primary" data-goto="calculator">Open Calculator</button><button class="btn" data-goto="payment">Payment Entry</button><button class="btn" data-goto="reports">View Reports</button></div><div class="form-box"><h3>Loan Overview</h3><p class="hint">Your saved loan profiles and payment activity will appear here.</p><div class="results"><div class="result"><small>Loan Profiles</small><strong id="homeLoanCount">0</strong></div><div class="result"><small>Payment Entries</small><strong id="homePaymentCount">0</strong></div></div></div><div class="filter-box"><h3>Quick Access</h3><p class="hint">Choose a section from the navigation tabs above.</p></div><div class="preview-box"><h3>Recent Activity</h3><div id="homeRecentActivity" class="hint">No payment entries yet.</div></div></section><section class="page-panel hidden" id="paymentPage"><div class="page-heading"><h2>Payment Entry</h2><p>Record principal or interest payments against a saved loan profile.</p></div><div class="action-box"><button class="btn" id="paymentClear">Clear</button><button class="btn primary" id="paymentSave">Save Payment</button></div><div class="form-box"><h3>Payment Details</h3><div class="fields"><div class="field"><label for="paymentProfile">Loan Profile</label><select id="paymentProfile"><option value="">Select Loan Profile</option></select></div><div class="field"><label for="paymentType">Payment Type</label><select id="paymentType"><option value="principal">Principal</option><option value="interest">Interest</option></select></div><div class="field"><label for="paymentAmount">Payment Amount (रु.)</label><input id="paymentAmount" type="number" min="0.01" step="0.01"></div><div class="field"><label for="paymentDate">Payment Date (AD)</label><input id="paymentDate" type="date"></div><div class="field full"><label for="paymentNote">Remarks</label><input id="paymentNote" type="text" maxlength="200" placeholder="Optional remarks"></div></div></div><div class="filter-box"><h3>Payment Filter</h3><div class="fields"><div class="field"><label for="paymentFilterProfile">Loan Profile</label><select id="paymentFilterProfile"><option value="">All Loan Profiles</option></select></div><div class="field"><label for="paymentFilterType">Payment Type</label><select id="paymentFilterType"><option value="">All Types</option><option value="principal">Principal</option><option value="interest">Interest</option></select></div></div></div><div class="preview-box"><h3>Payment History</h3><div class="table-scroll"><table id="paymentTable"><thead><tr><th>S.N.</th><th>Date</th><th>Loan Profile</th><th>Type</th><th>Amount</th><th>Remarks</th><th>Action</th></tr></thead><tbody></tbody></table></div></div></section><section class="page-panel hidden" id="settingsPage"><div class="page-heading"><h2>Backup Folder Setting</h2><p>Choose a folder for RG Interest Calculator backup files.</p></div><div class="form-box"><button class="btn" id="backupFolderButton">Choose Backup Folder</button><span id="backupFolderStatus" class="hint">No folder selected.</span></div></section><main class="wrap hidden" id="calculatorPage"><div class="intro"><div><h2 id="activePageTitle">Simple Interest</h2></div></div><section class="action-box" id="calculatorActionBox" aria-label="Action Box"><button class="btn" id="resetTop">↺ Reset</button><button class="btn" id="printTop">⎙ Print</button></section>
