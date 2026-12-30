@@ -430,6 +430,8 @@ $('saveLoanProfile').addEventListener('click',()=>{
  const x=profileValues(),a=getLoanProfiles(),mode=loanProfileFormMode;
  if(!x.name){showToast('Please enter a Loan Profile Name.');$('profileName').focus();return}
  if(!x.issue){showToast('Please select Loan Issue Date.');return}
+ const principal=Number(x.principal),rate=Number(x.rate),duration=Number(x.duration);if(!(principal>0)||!Number.isFinite(principal)||!Number.isFinite(rate)||rate<0||!(duration>0)||!Number.isFinite(duration)){showToast('Enter a valid principal, interest rate and duration.');return}
+ const issueDate=new Date(x.issue+'T00:00:00');if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(x.issue)||!Number.isFinite(issueDate.getTime())||isoDate(issueDate)!==x.issue){showToast('Please select a valid Loan Issue Date.');return}
  if(mode.type==='copy'&&loanProfileCopyBaseline===profileComparable(x)){showToast('No changes to save.');return}
  const duplicate=a.some(p=>profileComparable(p)===profileComparable(x)&&!(mode.type==='edit'&&profileIdentity(p)===mode.identity));
  if(duplicate){showToast('This loan profile already exists.');return}
