@@ -286,8 +286,8 @@ html,body{max-width:100%;overflow-x:hidden}
 @media(max-width:900px){.loan-profile-fab{right:16px;bottom:calc(78px + env(safe-area-inset-bottom));width:54px;height:54px}}
 @media print{#loanProfilePreview{display:block!important}#loanProfileTable{min-width:0!important;width:100%!important;font-size:10px}#loanProfileTable th,#loanProfileTable td{white-space:normal!important;padding:5px 4px!important}.profile-row-menu summary{display:none!important}}
 
-/* Preview height is content-driven; five additional row-heights are reserved by the script. */
-.preview-box,#results,#simpleInterestBreakdown,#loanPreview{min-height:0;padding-bottom:calc(16px + var(--rg-preview-extra,0px))}
+/* Preview boxes use their natural content height without reserved extra rows. */
+.preview-box,#results,#simpleInterestBreakdown,#loanPreview{min-height:0;padding-bottom:16px}
 @media print{.preview-box,#results,#simpleInterestBreakdown,#loanPreview{min-height:0!important;padding-bottom:10px!important}}
 </style></head><body>
 <header class="top"><img class="logo" src="icon-192.png" alt="RG logo"><div class="brand"><h1>RG Interest Calculator</h1></div><button class="header-settings" id="settingsOpen" type="button" aria-label="Settings" title="Settings">⚙</button></header><nav class="primary-tabs" id="primaryTabs" aria-label="Main navigation"><button class="primary-tab active" data-page="home">⌂ <span>Main Page</span></button><button class="primary-tab" data-page="calculator">▦ <span>Calculator</span></button><button class="primary-tab" data-page="payment">＋ <span>Payment Entry</span></button><button class="primary-tab" data-page="reports">▤ <span>Reports</span></button><button class="primary-tab" data-page="settings">⚙ <span>Settings</span></button><div class="settings-menu settings-submenu hidden" id="settingsMenu"><button data-menu="language">Language</button><button data-menu="loanProfile">Loan Profile</button><button data-menu="backup">Backup</button><button data-menu="backupFolder">Backup Folder Setting</button><button data-menu="restore">Restore</button><button data-menu="about">About Us</button><button data-menu="logout">Log Out</button></div></nav>
@@ -606,28 +606,5 @@ const loanDatePicker=new RGCalendar({container:'#loanIssueCalendar',mode:'BS',la
  save('simple');
 })();
 </script>
-<script>
-/* Keep every Preview area five data-row heights taller than its current content. */
-(function(){
- const selector='.preview-box,#results,#simpleInterestBreakdown,#loanPreview';
- function updatePreviewSpace(box){
-  if(!box)return;
-  const table=box.querySelector('table');
-  let rowHeight=42;
-  if(table){
-   const row=table.querySelector('tbody tr')||table.querySelector('thead tr');
-   if(row){const measured=row.getBoundingClientRect().height;if(measured>0)rowHeight=measured;}
-  }else{
-   const card=box.querySelector('.result:not(.hidden),.simple-period-card');
-   if(card){const measured=card.getBoundingClientRect().height;if(measured>0)rowHeight=Math.max(36,Math.min(measured,64));}
-  }
-  box.style.setProperty('--rg-preview-extra',(5*rowHeight)+'px');
- }
- function updateAll(){document.querySelectorAll(selector).forEach(updatePreviewSpace);}
- updateAll();
- const observer=new MutationObserver(updateAll);
- document.querySelectorAll(selector).forEach(box=>observer.observe(box,{childList:true,subtree:true,attributes:true,attributeFilter:['class']}));
- window.addEventListener('resize',updateAll,{passive:true});
-})();
-</script>
+
 </body></html>
