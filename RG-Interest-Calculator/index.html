@@ -228,6 +228,14 @@ html,body{max-width:100%;overflow-x:hidden}
 
 /* Simple interest period-wise principal, interest and total breakdown */
 .simple-period-card{display:flex;flex-direction:column;gap:8px}.simple-period-title{font-size:16px!important;color:var(--deep)}.simple-period-line{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:6px;border-top:1px solid var(--line)}.simple-period-line small{color:var(--muted);font-size:12px}.simple-period-line strong{font-size:14px!important;margin:0!important;text-align:right}
+
+/* RG shared page box headings: labels sit outside each white box on the green page background */
+.page-section-label{display:block;margin:0 0 6px 2px;padding:0;background:transparent;border:0;color:var(--deep);font-size:14px;font-weight:800;line-height:1.35}
+.page-panel>.action-box,.page-panel>.form-box,.page-panel>.filter-box,.page-panel>.preview-box{margin-top:0}
+.page-panel>.page-section-label:not(:first-child){margin-top:4px}
+#calculatorPage .page-section-label{margin:0 0 6px 2px}
+#calculatorPage .action-box,#calculatorPage .form-box,#calculatorPage .filter-box,#calculatorPage .preview-box{margin-bottom:14px}
+#calculatorPage .calculator-form-box{margin-top:0}
 </style></head><body>
 <header class="top"><img class="logo" src="icon-192.png" alt="RG logo"><div class="brand"><h1>RG Interest Calculator</h1></div><button class="header-settings" id="settingsOpen" type="button" aria-label="Settings" title="Settings">⚙</button></header><nav class="primary-tabs" id="primaryTabs" aria-label="Main navigation"><button class="primary-tab active" data-page="home">⌂ <span>Main Page</span></button><button class="primary-tab" data-page="calculator">▦ <span>Calculator</span></button><button class="primary-tab" data-page="payment">＋ <span>Payment Entry</span></button><button class="primary-tab" data-page="reports">▤ <span>Reports</span></button><button class="primary-tab" data-page="settings">⚙ <span>Settings</span></button><div class="settings-menu settings-submenu hidden" id="settingsMenu"><button data-menu="language">Language</button><button data-menu="loanProfile">Loan Profile</button><button data-menu="backup">Backup</button><button data-menu="backupFolder">Backup Folder Setting</button><button data-menu="restore">Restore</button><button data-menu="about">About Us</button><button data-menu="logout">Log Out</button></div></nav>
 <section class="greeting-box shared-greeting"><div class="greeting-message" id="rgGreetingText">👋 शुभ प्रभात · Good Morning</div><div class="greeting-welcome">🙏 Welcome To RG Interest Calculator 🙏</div><div class="greeting-datetime"><span>Miti: <b id="rgGreetingMiti">—</b></span><span>Date: <b id="rgGreetingDate">—</b></span><span>Weekday: <b id="rgGreetingWeekday">—</b></span><span>Time: <b id="rgGreetingTime">—</b></span></div></section><section class="page-panel" id="homePage"><div class="page-heading"><h2>Main Page</h2><p>RG Interest Calculator overview</p></div><div class="form-box"><h3>Loan Overview</h3><p class="hint">Your saved loan profiles and payment activity will appear here.</p><div class="results"><div class="result"><small>Loan Profiles</small><strong id="homeLoanCount">0</strong></div><div class="result"><small>Payment Entries</small><strong id="homePaymentCount">0</strong></div></div></div><div class="filter-box"><h3>Quick Access</h3><div class="quick-access-links"><a href="#" class="quick-access-link" data-goto="calculator">Open Calculator</a><a href="#" class="quick-access-link" data-goto="payment">Payment Entry</a><a href="#" class="quick-access-link" data-goto="reports">View Reports</a></div></div><div class="preview-box"><h3>Recent Activity</h3><div id="homeRecentActivity" class="hint">No payment entries yet.</div></div></section><section class="page-panel hidden" id="paymentPage"><div class="page-heading"><h2>Payment Entry</h2><p>Record principal or interest payments against a saved loan profile.</p></div><div class="action-box"><button class="btn" id="paymentClear">Clear</button><button class="btn primary" id="paymentSave">Save Payment</button></div><div class="form-box"><h3>Payment Details</h3><div class="fields"><div class="field"><label for="paymentProfile">Loan Profile</label><select id="paymentProfile"><option value="">Select Loan Profile</option></select></div><div class="field"><label for="paymentType">Payment Type</label><select id="paymentType"><option value="principal">Principal</option><option value="interest">Interest</option></select></div><div class="field"><label for="paymentAmount">Payment Amount (रु.)</label><input id="paymentAmount" type="number" min="0.01" step="0.01"></div><div class="field"><label for="paymentDate">Payment Date (AD)</label><input id="paymentDate" type="date"></div><div class="field full"><label for="paymentNote">Remarks</label><input id="paymentNote" type="text" maxlength="200" placeholder="Optional remarks"></div></div></div><div class="filter-box"><h3>Payment Filter</h3><div class="fields"><div class="field"><label for="paymentFilterProfile">Loan Profile</label><select id="paymentFilterProfile"><option value="">All Loan Profiles</option></select></div><div class="field"><label for="paymentFilterType">Payment Type</label><select id="paymentFilterType"><option value="">All Types</option><option value="principal">Principal</option><option value="interest">Interest</option></select></div></div></div><div class="preview-box"><h3>Payment History</h3><div class="table-scroll"><table id="paymentTable"><thead><tr><th>S.N.</th><th>Date</th><th>Loan Profile</th><th>Type</th><th>Amount</th><th>Remarks</th><th>Action</th></tr></thead><tbody></tbody></table></div></div></section><section class="page-panel hidden" id="aboutPage"><div class="page-heading"><h2>About Us</h2><p>RG Apps · Smart • Simple • Accurate</p></div><div class="form-box"><div class="about-brand"><img src="icon-192.png" alt="RG logo"><div><strong>RG Interest Calculator</strong><span>Version 1.0</span></div></div><p>Simple interest, compound interest, EMI and loan repayment calculations in one place.</p><p>Part of the RG Apps family, with a consistent interface, responsive layout and Nepali BS / Gregorian AD date support.</p></div></section><main class="wrap hidden" id="calculatorPage"><div class="intro"><div><h2 id="activePageTitle">Simple Interest</h2></div></div><section class="action-box" id="calculatorActionBox" aria-label="Action Box"><button class="btn" id="resetTop">↺ Reset</button><button class="btn" id="printTop">⎙ Print</button></section>
@@ -385,5 +393,50 @@ const loanDatePicker=new RGCalendar({container:'#loanIssueCalendar',mode:'BS',la
   }catch(error){console.error('RG greeting update failed:',error)}
  }
  tick();setInterval(tick,1000);
+})();
+
+/* Apply the same page-box hierarchy on every screen. Move each box title
+   outside the white box so it sits on the green page background. */
+(function(){
+ const pageSelectors=['#homePage','#paymentPage','#aboutPage','#calculatorPage'];
+ const titleFor={actionBox:'Actions',formBox:'Form',filterBox:'Filter',previewBox:'Preview'};
+ function labelBox(box,type){
+  if(!box||box.dataset.rgLabelled==='1')return;
+  let title=box.querySelector(':scope > h3');
+  const label=document.createElement('div');
+  label.className='page-section-label';
+  label.textContent=type==='actionBox'?'Actions':(title?title.textContent.trim():titleFor[type]);
+  if(title)title.remove();
+  box.before(label);
+  box.dataset.rgLabelled='1';
+  if(type==='formBox'&&box.id==='')box.classList.add('form-box');
+ }
+ function apply(){
+  pageSelectors.forEach(sel=>{
+   const page=document.querySelector(sel);if(!page)return;
+   page.querySelectorAll(':scope > .action-box').forEach(x=>labelBox(x,'actionBox'));
+   page.querySelectorAll(':scope > .form-box').forEach(x=>labelBox(x,'formBox'));
+   page.querySelectorAll(':scope > .filter-box').forEach(x=>labelBox(x,'filterBox'));
+   page.querySelectorAll(':scope > .preview-box').forEach(x=>labelBox(x,'previewBox'));
+  });
+  const calc=document.querySelector('#calculatorPage');
+  if(calc){
+   const action=calc.querySelector(':scope > #calculatorActionBox');if(action)labelBox(action,'actionBox');
+   const panel=calc.querySelector('#layout .content > .panel');
+   if(panel&&!panel.dataset.rgLabelled){
+    panel.classList.add('calculator-form-box');
+    const label=document.createElement('div');label.className='page-section-label';label.textContent='Form';panel.before(label);
+    panel.dataset.rgLabelled='1';
+   }
+   const results=calc.querySelector('#results');
+   const breakdown=calc.querySelector('#simpleInterestBreakdown');
+   const loanPreview=calc.querySelector('#loanPreview');
+   [results,breakdown,loanPreview].forEach(el=>{
+    if(!el||el.dataset.rgLabelled==='1')return;
+    const label=document.createElement('div');label.className='page-section-label';label.textContent='Preview';el.before(label);el.dataset.rgLabelled='1';
+   });
+  }
+ }
+ apply();
 })();
 </script></body></html>
