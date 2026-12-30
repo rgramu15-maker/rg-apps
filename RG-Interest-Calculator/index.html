@@ -396,7 +396,7 @@ function applyLoanProfile(x){$('profileName').value=x.name;$('principal').value=
 function refreshReportFilter(){const sel=$('reportProfileFilter'),keep=sel.value,profiles=getLoanProfiles();sel.innerHTML='<option value="">All Loan Profiles</option>'+profiles.map(x=>'<option value="'+encodeURIComponent(x.name)+'">'+x.name.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))+'</option>').join('');if([...sel.options].some(o=>o.value===keep))sel.value=keep}
 let loanProfileFormOpen=false,loanProfileFormMode={type:'new'},loanProfileCopyBaseline=null;
 function profileIdentity(p){return p.id||('legacy:'+p.name)}
-function profileComparable(p){const x={...p};delete x.id;delete x.name;return JSON.stringify(x)}
+function profileComparable(p){const x={...p};delete x.id;return JSON.stringify(x)}
 function escapeProfileText(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function renderLoanProfiles(){
  const body=$('loanProfileTable').querySelector('tbody'),q=($('loanProfileSearch').value||'').trim().toLowerCase(),all=getLoanProfiles(),rows=all.map((p,index)=>({p,index})).filter(x=>x.p.name.toLowerCase().includes(q));
