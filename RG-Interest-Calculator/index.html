@@ -247,6 +247,24 @@ html,body{max-width:100%;overflow-x:hidden}
 @media(max-width:430px){#layout.emi-mode #calculatorFields>.field{flex-basis:100%}}
 
 #layout.emi-mode #principalResult{order:1}#layout.emi-mode #emiResult{order:2}#layout.emi-mode .result:has(>#interestOut){order:3}#layout.emi-mode .result:has(>#totalOut){order:4}
+
+/* Mobile Settings submenu: vertical list above the bottom navigation */
+@media(max-width:900px){
+ #settingsMenu.settings-submenu{
+  position:fixed!important;left:auto!important;right:8px!important;
+  bottom:calc(64px + env(safe-area-inset-bottom))!important;top:auto!important;
+  width:min(240px,calc(100vw - 16px))!important;max-height:min(70vh,520px)!important;
+  display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;
+  align-items:stretch!important;gap:3px!important;overflow-y:auto!important;overflow-x:hidden!important;
+  padding:8px!important;border:1px solid var(--line)!important;border-radius:12px!important;
+  background:#fff!important;box-shadow:0 8px 28px #10291c22!important;z-index:2100!important
+ }
+ #settingsMenu.settings-submenu button{
+  display:block!important;flex:0 0 auto!important;width:100%!important;min-width:0!important;
+  min-height:42px!important;text-align:left!important;padding:10px 12px!important;
+  white-space:normal!important;font-size:13px!important
+ }
+}
 </style></head><body>
 <header class="top"><img class="logo" src="icon-192.png" alt="RG logo"><div class="brand"><h1>RG Interest Calculator</h1></div><button class="header-settings" id="settingsOpen" type="button" aria-label="Settings" title="Settings">⚙</button></header><nav class="primary-tabs" id="primaryTabs" aria-label="Main navigation"><button class="primary-tab active" data-page="home">⌂ <span>Main Page</span></button><button class="primary-tab" data-page="calculator">▦ <span>Calculator</span></button><button class="primary-tab" data-page="payment">＋ <span>Payment Entry</span></button><button class="primary-tab" data-page="reports">▤ <span>Reports</span></button><button class="primary-tab" data-page="settings">⚙ <span>Settings</span></button><div class="settings-menu settings-submenu hidden" id="settingsMenu"><button data-menu="language">Language</button><button data-menu="loanProfile">Loan Profile</button><button data-menu="backup">Backup</button><button data-menu="backupFolder">Backup Folder Setting</button><button data-menu="restore">Restore</button><button data-menu="about">About Us</button><button data-menu="logout">Log Out</button></div></nav>
 <section class="greeting-box shared-greeting"><div class="greeting-message" id="rgGreetingText">👋 शुभ प्रभात · Good Morning</div><div class="greeting-welcome">🙏 Welcome To RG Interest Calculator 🙏</div><div class="greeting-datetime"><span>Miti: <b id="rgGreetingMiti">—</b></span><span>Date: <b id="rgGreetingDate">—</b></span><span>Weekday: <b id="rgGreetingWeekday">—</b></span><span>Time: <b id="rgGreetingTime">—</b></span></div></section><section class="page-panel" id="homePage"><div class="page-heading"><h2>Main Page</h2><p>RG Interest Calculator overview</p></div><div class="form-box"><h3>Loan Overview</h3><p class="hint">Your saved loan profiles and payment activity will appear here.</p><div class="results"><div class="result"><small>Loan Profiles</small><strong id="homeLoanCount">0</strong></div><div class="result"><small>Payment Entries</small><strong id="homePaymentCount">0</strong></div></div></div><div class="filter-box"><h3>Quick Access</h3><div class="quick-access-links"><a href="#" class="quick-access-link" data-goto="calculator">Open Calculator</a><a href="#" class="quick-access-link" data-goto="payment">Payment Entry</a><a href="#" class="quick-access-link" data-goto="reports">View Reports</a></div></div><div class="preview-box"><h3>Recent Activity</h3><div id="homeRecentActivity" class="hint">No payment entries yet.</div></div></section><section class="page-panel hidden" id="paymentPage"><div class="page-heading"><h2>Payment Entry</h2><p>Record principal or interest payments against a saved loan profile.</p></div><div class="action-box"><button class="btn" id="paymentClear">Clear</button><button class="btn primary" id="paymentSave">Save Payment</button></div><div class="form-box"><h3>Payment Details</h3><div class="fields"><div class="field"><label for="paymentProfile">Loan Profile</label><select id="paymentProfile"><option value="">Select Loan Profile</option></select></div><div class="field"><label for="paymentType">Payment Type</label><select id="paymentType"><option value="principal">Principal</option><option value="interest">Interest</option></select></div><div class="field"><label for="paymentAmount">Payment Amount (रु.)</label><input id="paymentAmount" type="number" min="0.01" step="0.01"></div><div class="field"><label for="paymentDate">Payment Date (AD)</label><input id="paymentDate" type="date"></div><div class="field full"><label for="paymentNote">Remarks</label><input id="paymentNote" type="text" maxlength="200" placeholder="Optional remarks"></div></div></div><div class="filter-box"><h3>Payment Filter</h3><div class="fields"><div class="field"><label for="paymentFilterProfile">Loan Profile</label><select id="paymentFilterProfile"><option value="">All Loan Profiles</option></select></div><div class="field"><label for="paymentFilterType">Payment Type</label><select id="paymentFilterType"><option value="">All Types</option><option value="principal">Principal</option><option value="interest">Interest</option></select></div></div></div><div class="preview-box"><h3>Payment History</h3><div class="table-scroll"><table id="paymentTable"><thead><tr><th>S.N.</th><th>Date</th><th>Loan Profile</th><th>Type</th><th>Amount</th><th>Remarks</th><th>Action</th></tr></thead><tbody></tbody></table></div></div></section><section class="page-panel hidden" id="aboutPage"><div class="page-heading"><h2>About Us</h2><p>RG Apps · Smart • Simple • Accurate</p></div><div class="form-box"><div class="about-brand"><img src="icon-192.png" alt="RG logo"><div><strong>RG Interest Calculator</strong><span>Version 1.0</span></div></div><p>Simple interest, compound interest, EMI and loan repayment calculations in one place.</p><p>Part of the RG Apps family, with a consistent interface, responsive layout and Nepali BS / Gregorian AD date support.</p></div></section><main class="wrap hidden" id="calculatorPage"><div class="intro"><div><h2 id="activePageTitle">Simple Interest</h2></div></div><section class="action-box" id="calculatorActionBox" aria-label="Action Box"><button class="btn" id="resetTop">↺ Reset</button><button class="btn" id="printTop">⎙ Print</button></section>
@@ -449,5 +467,30 @@ const loanDatePicker=new RGCalendar({container:'#loanIssueCalendar',mode:'BS',la
   }
  }
  apply();
+})();
+</script><script>
+/* Keep each calculator's working inputs independent when switching calculators. */
+(function(){
+ const ids=['principal','rate','duration','unit','frequency','downPayment','emiFrequency','emiMonths','dayBasis','principalFreq','interestFreq','principalStartMode','principalFirstMonth','principalDayMode','principalSetDay','interestScheduleMode','interestStartMode','interestFirstMonth','interestDayMode','interestSetDay'];
+ const state={simple:{},compound:{},emi:{},loan:{}};
+ const fieldsByMode={
+  simple:['principal','rate','duration','unit','dayBasis'],
+  compound:['principal','rate','duration','unit','frequency'],
+  emi:['principal','rate','duration','downPayment','emiFrequency','emiMonths','dayBasis'],
+  loan:['principal','rate','duration','unit','dayBasis','principalFreq','interestFreq','principalStartMode','principalFirstMonth','principalDayMode','principalSetDay','interestScheduleMode','interestStartMode','interestFirstMonth','interestDayMode','interestSetDay']
+ };
+ let current='simple';
+ const el=id=>document.getElementById(id);
+ function save(mode){(fieldsByMode[mode]||[]).forEach(id=>{const node=el(id);if(node)state[mode][id]=node.value})}
+ function restore(mode){(fieldsByMode[mode]||[]).forEach(id=>{const node=el(id);if(node)node.value=Object.prototype.hasOwnProperty.call(state[mode],id)?state[mode][id]:''})}
+ document.addEventListener('input',e=>{if(ids.includes(e.target.id))save(current)},true);
+ document.addEventListener('change',e=>{if(ids.includes(e.target.id))save(current)},true);
+ ['nav','mobileTabs'].forEach(id=>{const nav=el(id);if(!nav)return;nav.addEventListener('click',e=>{
+  const b=e.target.closest('button[data-mode]');if(!b)return;
+  const next=b.dataset.mode;if(!fieldsByMode[next])return;
+  save(current);restore(next);current=next;
+ },true)});
+ // Keep the initial Simple Interest values as the first isolated state.
+ save('simple');
 })();
 </script></body></html>
