@@ -495,36 +495,35 @@ $('loanProfileActions').insertAdjacentHTML('beforeend','<button class="btn hidde
 
 const loanDatePicker=new RGCalendar({container:'#loanIssueCalendar',mode:'BS',language:localStorage.getItem('rgic-calendar-language')||'en',onChange:function(v){$('loanIssueDate').value=v.ad;if(!$('principalFirstMonth').value)$('principalFirstMonth').value=v.ad.slice(0,7);if(!$('interestFirstMonth').value)$('interestFirstMonth').value=v.ad.slice(0,7);calculate();}});$('loanIssueDate').value=loanDatePicker.getValue().ad;refreshReportFilter();setMode('simple');readBackupHandle().then(h=>{if(h)$('backupFolderStatus').textContent='Selected: '+h.name}).catch(()=>{});hideCalculatedResults();if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 
-// RG live greeting: use one Kathmandu-time parts formatter; avoid hourCycle-only browser support.
+// RG live greeting: calculate Nepal time directly to avoid browser Intl/time-zone failures.
 (function(){
  const byId=id=>document.getElementById(id);
  const pad=n=>String(n).padStart(2,'0');
+ const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+ const weekdays=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
  function tick(){
+  const now=new Date();
+  const nepal=new Date(now.getTime()+345*60*1000);
+  const year=nepal.getUTCFullYear(),month=nepal.getUTCMonth()+1,day=nepal.getUTCDate();
+  const hour=nepal.getUTCHours(),minute=nepal.getUTCMinutes(),second=nepal.getUTCSeconds();
+  const language=localStorage.getItem('rgic-calendar-language')||'en';
+  const greeting=language==='ne'?(hour<12?'👋 शुभ प्रभात':hour<17?'👋 शुभ दिन':hour<20?'👋 शुभ साँझ':'👋 शुभ रात्री'):(hour<12?'👋 Good Morning':hour<17?'👋 Good Afternoon':hour<20?'👋 Good Evening':'👋 Good Night');
+  const values={
+   rgGreetingText:greeting,
+   rgGreetingDate:pad(day)+' '+months[month-1]+' '+year,
+   rgGreetingWeekday:weekdays[nepal.getUTCDay()],
+   rgGreetingTime:((hour%12)||12)+':'+pad(minute)+':'+pad(second)+' '+(hour>=12?'PM':'AM')
+  };
+  Object.entries(values).forEach(([id,value])=>{const el=byId(id);if(el)el.textContent=value});
+  let miti='—';
   try{
-   const now=new Date();
-   const parts=new Intl.DateTimeFormat('en-GB',{
-    timeZone:'Asia/Kathmandu',year:'numeric',month:'long',day:'2-digit',
-    weekday:'long',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false
-   }).formatToParts(now);
-   const v={}; parts.forEach(p=>{v[p.type]=p.value});
-   let hour=Number(v.hour); if(hour===24)hour=0;
-   const language=localStorage.getItem('rgic-calendar-language')||'en';
-   const greeting=language==='ne'?(hour<12?'👋 शुभ प्रभात':hour<17?'👋 शुभ दिन':hour<20?'👋 शुभ साँझ':'👋 शुभ रात्री'):(hour<12?'👋 Good Morning':hour<17?'👋 Good Afternoon':hour<20?'👋 Good Evening':'👋 Good Night');
-   const values={
-    rgGreetingText:greeting,
-    rgGreetingDate:pad(v.day)+' '+v.month+' '+v.year,
-    rgGreetingWeekday:v.weekday,
-    rgGreetingTime:((hour%12)||12)+':'+v.minute+':'+v.second+' '+(hour>=12?'PM':'AM')
-   };
-   Object.entries(values).forEach(([id,value])=>{const el=byId(id);if(el)el.textContent=value});
-   let miti='—';
    const convert=window.RGCalendar&&window.RGCalendar.convert&&window.RGCalendar.convert.adToBs;
    if(typeof convert==='function'){
-    const bs=convert(Number(v.year),new Date(Date.parse(v.month+' 1, 2000')).getMonth()+1,Number(v.day));
+    const bs=convert(year,month,day);
     if(bs)miti=bs.year+'-'+pad(bs.month)+'-'+pad(bs.day);
    }
-   const mitiEl=byId('rgGreetingMiti');if(mitiEl)mitiEl.textContent=miti;
-  }catch(error){console.error('RG greeting update failed:',error)}
+  }catch(error){console.error('RG greeting BS conversion failed:',error)}
+  const mitiEl=byId('rgGreetingMiti');if(mitiEl)mitiEl.textContent=miti;
  }
  tick();setInterval(tick,1000);
 })();
