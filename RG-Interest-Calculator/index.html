@@ -282,7 +282,7 @@ html,body{max-width:100%;overflow-x:hidden}
 /* Loan Profile management */
 #loanProfileSearch{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:#fff;color:var(--ink)}
 #loanProfileTable{width:100%;min-width:760px;border-collapse:collapse;font-size:13px}#loanProfileTable th,#loanProfileTable td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}#loanProfileTable th{background:#e8f5ed;color:#075b35;font-weight:750}#loanProfileTable td:nth-child(3),#loanProfileTable td:nth-child(4){text-align:right;font-variant-numeric:tabular-nums}
-.profile-row-menu{position:relative;display:inline-block}.profile-row-menu summary{list-style:none;cursor:pointer;width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--line);border-radius:8px;font-size:22px;line-height:1;background:#fff}.profile-row-menu summary::-webkit-details-marker{display:none}.profile-menu-items{position:absolute;right:0;top:38px;z-index:20;min-width:112px;padding:5px;background:#fff;border:1px solid var(--line);border-radius:9px;box-shadow:0 7px 20px #10291c20}.profile-menu-items button{display:block;width:100%;padding:8px 10px;border:0;border-radius:6px;background:#fff;text-align:left;color:var(--ink);font-size:13px}.profile-menu-items button:hover{background:#e8f5ed}.loan-profile-fab{position:fixed;right:22px;bottom:24px;z-index:1800;width:58px;height:58px;border:0;border-radius:50%;background:var(--green);color:#fff;font-size:34px;line-height:1;box-shadow:0 5px 18px #123b2450}.loan-profile-fab.hidden{display:none!important}
+.profile-row-menu{position:relative;display:inline-block}.profile-row-menu summary{list-style:none;cursor:pointer;width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--line);border-radius:8px;font-size:22px;line-height:1;background:#fff}.profile-row-menu summary::-webkit-details-marker{display:none}.profile-menu-items{position:absolute;right:0;top:38px;z-index:20;min-width:112px;padding:5px;background:#fff;border:1px solid var(--line);border-radius:9px;box-shadow:0 7px 20px #10291c20}.profile-menu-items button{display:block;width:100%;padding:8px 10px;border:0;border-radius:6px;background:#fff;text-align:left;color:var(--ink);font-size:13px}.profile-menu-items button:hover{background:#e8f5ed}.loan-profile-fab{position:fixed;right:22px;bottom:24px;z-index:99999;width:58px;height:58px;border:0;border-radius:50%;background:var(--green);color:#fff;font-size:34px;line-height:1;box-shadow:0 5px 18px #123b2450;pointer-events:auto;touch-action:manipulation}.loan-profile-fab.hidden{display:none!important}
 @media(max-width:900px){.loan-profile-fab{right:16px;bottom:calc(78px + env(safe-area-inset-bottom));width:54px;height:54px}}
 @media print{#loanProfilePreview{display:block!important}#loanProfileTable{min-width:0!important;width:100%!important;font-size:10px}#loanProfileTable th,#loanProfileTable td{white-space:normal!important;padding:5px 4px!important}.profile-row-menu summary{display:none!important}}
 
@@ -409,13 +409,14 @@ function renderLoanProfiles(){
  body.innerHTML=rows.map(({p,index},n)=>'<tr><td>'+(n+1)+'</td><td>'+escapeProfileText(p.name)+'</td><td>'+money(Number(p.principal))+'</td><td>'+escapeProfileText(p.rate)+'%</td><td>'+escapeProfileText(p.duration)+' '+escapeProfileText(p.unit)+'</td><td>'+escapeProfileText(p.issue||'—')+'</td><td><details class="profile-row-menu"><summary aria-label="Actions for '+escapeProfileText(p.name)+'">⋮</summary><div class="profile-menu-items"><button type="button" data-profile-action="copy" data-profile-index="'+index+'">Copy</button><button type="button" data-profile-action="edit" data-profile-index="'+index+'">Edit</button><button type="button" data-profile-action="delete" data-profile-index="'+index+'">Delete</button></div></details></td></tr>').join('');
  $('loanProfileEmpty').classList.toggle('hidden',rows.length>0);$('loanProfileTable').classList.toggle('hidden',rows.length===0);
 }
+function syncLoanProfileFab(){const fab=$('loanProfileFab');if(fab)fab.classList.toggle('hidden',currentPage!=='loanProfiles'||loanProfileFormOpen)}
 function openLoanProfileForm(type='new',profile=null){
- loanProfileFormOpen=true;loanProfileFormMode={type,identity:profile?profileIdentity(profile):null};loanProfileCopyBaseline=type==='copy'&&profile?profileComparable(profile):null;
+ loanProfileFormOpen=true;syncLoanProfileFab();loanProfileFormMode={type,identity:profile?profileIdentity(profile):null};loanProfileCopyBaseline=type==='copy'&&profile?profileComparable(profile):null;
  if(profile)applyLoanProfile(profile);else{reset();$('loanIssueDate').value=''}
  $('calculatorFormPanel').classList.remove('hidden');$('modeTitle').classList.remove('hidden');$('loanProfileFab').classList.add('hidden');$('loanProfileCancel').classList.remove('hidden');
  $('modeTitle').textContent=type==='edit'?'Edit Loan Profile':type==='copy'?'Copy Loan Profile':'New Loan Profile';$('saveLoanProfile').textContent=type==='edit'?'Update Profile':'Save Profile';$('profileName').focus({preventScroll:true});
 }
-function closeLoanProfileForm(){loanProfileFormOpen=false;loanProfileFormMode={type:'new'};loanProfileCopyBaseline=null;$('calculatorFormPanel').classList.add('hidden');$('modeTitle').classList.add('hidden');$('loanProfileFab').classList.remove('hidden');$('loanProfileCancel').classList.add('hidden')}
+function closeLoanProfileForm(){loanProfileFormOpen=false;loanProfileFormMode={type:'new'};loanProfileCopyBaseline=null;$('calculatorFormPanel').classList.add('hidden');$('modeTitle').classList.add('hidden');$('loanProfileCancel').classList.add('hidden');syncLoanProfileFab()}
 $('saveLoanProfile').addEventListener('click',()=>{
  const x=profileValues(),a=getLoanProfiles(),mode=loanProfileFormMode;
  if(!x.name){showToast('Please enter a Loan Profile Name.');$('profileName').focus();return}
@@ -427,7 +428,7 @@ $('saveLoanProfile').addEventListener('click',()=>{
  else{x.id='rgic-'+Date.now()+'-'+Math.random().toString(36).slice(2,8);a.push(x)}
  localStorage.setItem(PROFILE_KEY,JSON.stringify(a));autoBackup();refreshReportFilter();refreshPaymentProfiles();renderPayments();renderLoanProfiles();$('reportProfileFilter').value=x.name;applyLoanProfile(x);closeLoanProfileForm();showToast(mode.type==='edit'?'Loan profile updated successfully.':'Loan profile saved successfully.');
 });
-$('loanProfileFab').addEventListener('click',()=>openLoanProfileForm('new'));
+$('loanProfileFab').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();openLoanProfileForm('new')});
 $('loanProfileSearch').addEventListener('input',renderLoanProfiles);
 $('loanProfileTable').addEventListener('click',e=>{
  const b=e.target.closest('[data-profile-action]');if(!b)return;const index=Number(b.dataset.profileIndex),a=getLoanProfiles(),p=a[index];if(!p)return;b.closest('details')?.removeAttribute('open');
