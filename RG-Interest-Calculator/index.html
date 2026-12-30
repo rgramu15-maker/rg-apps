@@ -450,7 +450,7 @@ $('paymentSave').addEventListener('click',()=>{const profile=$('paymentProfile')
 $('paymentClear').addEventListener('click',()=>{$('paymentProfile').value='';$('paymentAmount').value='';$('paymentDate').value='';$('paymentNote').value=''});
 $('paymentFilterProfile').addEventListener('change',renderPayments);$('paymentFilterType').addEventListener('change',renderPayments);
 
-const restoreInput=document.createElement('input');restoreInput.type='file';restoreInput.accept='application/json,.json';restoreInput.id='restoreFile';restoreInput.hidden=true;document.body.append(restoreInput);restoreInput.addEventListener('change',async()=>{const f=restoreInput.files?.[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.profiles)||!Array.isArray(d.payments))throw new Error('Invalid backup');localStorage.setItem(PROFILE_KEY,JSON.stringify(d.profiles));localStorage.setItem(PAYMENT_KEY,JSON.stringify(d.payments));autoBackup();refreshReportFilter();refreshPaymentProfiles();renderPayments();showToast('Backup restored successfully.')}catch(e){showToast('Invalid backup file.')}restoreInput.value=''});
+const restoreInput=document.createElement('input');restoreInput.type='file';restoreInput.accept='application/json,.json';restoreInput.id='restoreFile';restoreInput.hidden=true;document.body.append(restoreInput);restoreInput.addEventListener('change',async()=>{const f=restoreInput.files?.[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.profiles)||!Array.isArray(d.payments))throw new Error('Invalid backup');localStorage.setItem(PROFILE_KEY,JSON.stringify(d.profiles));localStorage.setItem(PAYMENT_KEY,JSON.stringify(d.payments));if(d.settings&&['en','ne'].includes(d.settings.calendarLanguage)){localStorage.setItem('rgic-calendar-language',d.settings.calendarLanguage);loanDatePicker.language=d.settings.calendarLanguage;loanDatePicker.render()}autoBackup();refreshReportFilter();refreshPaymentProfiles();renderPayments();renderLoanProfiles();showToast('Backup restored successfully.')}catch(e){showToast('Invalid backup file.')}restoreInput.value=''});
 
 
 $('loanProfileActions').insertAdjacentHTML('beforeend','<button class="btn hidden" id="loanProfileCancel" type="button">Cancel</button>');$('loanProfileCancel').addEventListener('click',closeLoanProfileForm);
@@ -461,13 +461,25 @@ $('loanProfileActions').insertAdjacentHTML('beforeend','<button class="btn hidde
  function workbookData(){
   return {profiles:getLoanProfiles(),payments:getPayments(),settings:[{calendarLanguage:localStorage.getItem('rgic-calendar-language')||'en'}]};
  }
- function exportExcel(){
+ async function exportExcel(){
   if(!window.XLSX){showToast('Excel library is unavailable. Check your internet connection and reload.');return}
-  const d=workbookData(),wb=XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(d.profiles),'Loan Profiles');
-  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(d.payments),'Payments');
-  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(d.settings),'Settings');
-  XLSX.writeFile(wb,'RG_Interest_Calculator_Export.xlsx');showToast('Excel export created successfully.');
+  try{
+   const d=workbookData(),wb=XLSX.utils.book_new();
+   XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(d.profiles),'Loan Profiles');
+   XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(d.payments),'Payments');
+   XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(d.settings),'Settings');
+   let handle=await readBackupHandle();
+   if(handle&&String(handle.name||'').toLowerCase()!=='downloads')handle=null;
+   if(!handle)handle=await chooseBackupFolder();
+   if(!handle)return;
+   const rg=await handle.getDirectoryHandle('Rg apps',{create:true});
+   const app=await rg.getDirectoryHandle('RG Interest Calculator',{create:true});
+   const dir=await app.getDirectoryHandle('Exported Data',{create:true});
+   const bytes=XLSX.write(wb,{bookType:'xlsx',type:'array'});
+   const file=await dir.getFileHandle('RG_Interest_Calculator_Export.xlsx',{create:true});
+   const writer=await file.createWritable();await writer.write(bytes);await writer.close();
+   showToast('Excel export saved in Rg apps/RG Interest Calculator/Exported Data.');
+  }catch(e){showToast('Excel export failed: '+(e.message||'Folder access unavailable.'))}
  }
  function importExcel(file){
   if(!window.XLSX){showToast('Excel library is unavailable. Check your internet connection and reload.');return}
@@ -480,7 +492,7 @@ $('loanProfileActions').insertAdjacentHTML('beforeend','<button class="btn hidde
    if(!payments.every(p=>p.profile!==undefined&&p.type!==undefined&&p.amount!==undefined&&p.date!==undefined))throw new Error('Payments sheet has invalid or missing columns.');
    if(!confirm('Import this Excel workbook? Existing Loan Profiles and Payments will be replaced.'))return;
    localStorage.setItem(PROFILE_KEY,JSON.stringify(profiles));localStorage.setItem(PAYMENT_KEY,JSON.stringify(payments));
-   if(settings&&settings[0]&&['en','ne'].includes(String(settings[0].calendarLanguage)))localStorage.setItem('rgic-calendar-language',String(settings[0].calendarLanguage));
+   if(settings&&settings[0]&&['en','ne'].includes(String(settings[0].calendarLanguage))){const language=String(settings[0].calendarLanguage);localStorage.setItem('rgic-calendar-language',language);loanDatePicker.language=language;loanDatePicker.render();}
    autoBackup();refreshReportFilter();refreshPaymentProfiles();renderPayments();renderLoanProfiles();
    loanDatePicker.render();
    showToast('Excel data imported successfully.');
