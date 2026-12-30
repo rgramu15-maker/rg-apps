@@ -462,6 +462,25 @@ $('loanProfileTable').addEventListener('click',e=>{
 $('reportProfileFilter').addEventListener('change',()=>{const name=$('reportProfileFilter').value.trim();const x=getLoanProfiles().find(p=>p.name===name);if(x)applyLoanProfile(x);else showToast('Please select a loan profile from the list.');});
 localStorage.removeItem('rgic-payments');
 function goPage(page,restoring=false){const previousPage=currentPage;if(page!=='loanProfiles'&&loanProfileFormOpen)closeLoanProfileForm();if(page==='calculator'){calculatorMenuOpen=restoring?false:(previousPage!=='calculator'?!0:!calculatorMenuOpen)}else{calculatorMenuOpen=false}currentPage=page;$('loanProfileFilterBox').classList.toggle('hidden',page!=='loanProfiles');$('loanProfilePreview').classList.toggle('hidden',page!=='loanProfiles');try{sessionStorage.setItem('rgic-current-page',page)}catch(e){}const primaryPage=page==='about'?'settings':page;document.querySelectorAll('.primary-tab').forEach(b=>b.classList.toggle('active',b.dataset.page===primaryPage));const hideCalculatorMenu=page!=='calculator'||active==='report'||!calculatorMenuOpen;$('nav').classList.toggle('hidden',hideCalculatorMenu);$('nav').style.setProperty('display',hideCalculatorMenu?'none':'flex','important');$('settingsMenu').classList.toggle('hidden',page!=='settings');$('homePage').classList.toggle('hidden',page!=='home');$('calculatorPage').classList.toggle('hidden',!['calculator','loanProfiles','reports'].includes(page));$('aboutPage').classList.toggle('hidden',page!=='about');if(page==='reports'){setMode('report');const selected=getLoanProfiles().find(p=>p.name===$('reportProfileFilter').value);if(selected)applyLoanProfile(selected)}if(page==='loanProfiles'){setMode('loanProfile');closeLoanProfileForm();renderLoanProfiles()}if(page==='calculator'&&(active==='report'||previousPage==='loanProfiles'))setMode('simple');}
+/* RG Sales-style keyboard flow for calculator fields: Enter/Go moves to the next visible field. */
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Enter'&&e.key!=='Go')return;
+ const target=e.target;
+ if(!target||!target.matches('input,select,textarea'))return;
+ if(target.closest('.search-select,.custom-select,.date-picker-pop,[role="listbox"]'))return;
+ const group=target.closest('#calculatorFields,.loan-profile-form,.profile-form,.settings-form');
+ if(!group)return;
+ e.preventDefault();e.stopImmediatePropagation();
+ const fields=[...group.querySelectorAll('input:not([type="hidden"]):not([disabled]),select:not([disabled]),textarea:not([disabled])')]
+  .filter(el=>el.offsetParent!==null&&!el.readOnly);
+ const index=fields.indexOf(target);
+ if(index>=0&&index<fields.length-1)fields[index+1].focus({preventScroll:true});
+ else if(index===fields.length-1){
+  const actions=group.parentElement?.querySelector('.calcrow:not(.hidden),.dialog-actions');
+  const button=actions?.querySelector('button:not([disabled])');
+  button?.focus({preventScroll:true});
+ }
+},true);
 document.getElementById('primaryTabs').addEventListener('click',e=>{const b=e.target.closest('.primary-tab');if(!b||!e.currentTarget.contains(b))return;e.preventDefault();e.stopPropagation();goPage(b.dataset.page)});
 document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();goPage(b.dataset.goto)}));
 document.querySelectorAll('[data-menu]').forEach(b=>b.addEventListener('click',()=>{const a=b.dataset.menu;if(a==='language'){$('calendarLanguage').value=localStorage.getItem('rgic-calendar-language')||'en';$('settingsDialog').showModal()}else if(a==='loanProfile'){goPage('loanProfiles')}else if(a==='backup'){backupNow()}else if(a==='restore')$('restoreFile').click();else if(a==='backupFolder'){chooseBackupFolder()}else if(a==='about'){goPage('about')}else if(a==='logout')showToast('No active login session.')}));
