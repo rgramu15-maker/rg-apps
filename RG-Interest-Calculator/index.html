@@ -606,6 +606,7 @@ const loanDatePicker=new RGCalendar({container:'#loanIssueCalendar',mode:'BS',la
  save('simple');
 })();
 </script>
+<script>
 /* Keep every Preview area five data-row heights taller than its current content. */
 (function(){
  const selector='.preview-box,#results,#simpleInterestBreakdown,#loanPreview';
@@ -628,4 +629,5 @@ const loanDatePicker=new RGCalendar({container:'#loanIssueCalendar',mode:'BS',la
  document.querySelectorAll(selector).forEach(box=>observer.observe(box,{childList:true,subtree:true,attributes:true,attributeFilter:['class']}));
  window.addEventListener('resize',updateAll,{passive:true});
 })();
+</script>
 </body></html>
