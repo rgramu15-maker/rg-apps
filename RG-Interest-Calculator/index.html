@@ -455,7 +455,14 @@ const loanDatePicker=new RGCalendar({container:'#loanIssueCalendar',mode:'BS',la
    const panel=calc.querySelector('#layout .content > .panel');
    if(panel&&!panel.dataset.rgLabelled){
     panel.classList.add('calculator-form-box');
-    const label=document.createElement('div');label.className='page-section-label';label.textContent='Form';panel.before(label);
+    const modeTitle=panel.querySelector('#modeTitle');
+    if(modeTitle){
+     modeTitle.classList.add('page-section-label');
+     modeTitle.classList.remove('hidden');
+     panel.before(modeTitle);
+    }else{
+     const label=document.createElement('div');label.className='page-section-label';label.textContent='Form';panel.before(label);
+    }
     panel.dataset.rgLabelled='1';
    }
    const results=calc.querySelector('#results');
