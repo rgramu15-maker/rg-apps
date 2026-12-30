@@ -390,9 +390,7 @@ $('principalStartMode').addEventListener('change',()=>{const month=$('principalS
 $('principalDayMode').addEventListener('change',()=>{$('principalSetDayWrap').classList.toggle('hidden',$('principalDayMode').value!=='set'||$('principalStartMode').value!=='month');calculate()});
 $('interestStartMode').addEventListener('change',()=>{syncInterestScheduleFields();calculate()});
 $('interestDayMode').addEventListener('change',()=>{syncInterestScheduleFields();calculate()});
-$('principalFirstMonthWrap').classList.toggle('hidden',$('principalStartMode').value!=='month');$('principalDayModeWrap').classList.toggle('hidden',$('principalStartMode').value!=='month');$('principalSetDayWrap').classList.toggle('hidden',$('principalStartMode').value!=='month'||$('principalDayMode').value!=='set');
-syncScheduleMonthOptions('principal');syncScheduleMonthOptions('interest');setScheduleMonth('principal','');setScheduleMonth('interest',getScheduleMonth('principal'));
-$('interestFirstMonth').value=$('principalFirstMonth').value;
+// Calendar-aware schedule month controls are initialized after loanDatePicker is created below.
 
 const PROFILE_KEY='rgic-loan-profiles';
 function getLoanProfiles(){try{return JSON.parse(localStorage.getItem(PROFILE_KEY)||'[]')}catch(e){return[]}}
