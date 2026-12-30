@@ -128,8 +128,9 @@ html,body{max-width:100%;overflow-x:hidden}
 }
 
 
-/* Hide repayment summary cards on Loan Calculator only; keep them available in Reports */
-#layout.loan-calculator-mode #loanSummary{display:none!important}
+/* Keep repayment summary values available internally for calculations, but hide the six summary cards from the Reports tab. */
+#layout.loan-calculator-mode #loanSummary,
+#layout.report-mode #loanSummary{display:none!important}
 /* Navigation visual standard: neutral by default, green only when selected */
 .primary-tabs,.primary-tab,.primary-tab.active,
 #primaryTabs>.primary-tab,#primaryTabs>.primary-tab.active{
