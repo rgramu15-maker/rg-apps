@@ -1,4 +1,4 @@
-const CACHE='rg-interest-calculator-v1.4.8';
+const CACHE='rg-interest-calculator-v1.4.9';
 const FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./rg-calendar.css','./rg-calendar.js'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
