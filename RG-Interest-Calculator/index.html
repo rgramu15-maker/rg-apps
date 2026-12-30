@@ -625,7 +625,7 @@ const loanDatePicker=new RGCalendar({container:'#loanIssueCalendar',mode:'BS',la
  function updateAll(){document.querySelectorAll(selector).forEach(updatePreviewSpace);}
  updateAll();
  const observer=new MutationObserver(updateAll);
- document.querySelectorAll(selector).forEach(box=>observer.observe(box,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style']}));
+ document.querySelectorAll(selector).forEach(box=>observer.observe(box,{childList:true,subtree:true,attributes:true,attributeFilter:['class']}));
  window.addEventListener('resize',updateAll,{passive:true});
 })();
 </body></html>
