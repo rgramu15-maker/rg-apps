@@ -443,7 +443,10 @@ const interval=Number(freq),targetMonth=first.getMonth()+interval*index;
 const target=new Date(first.getFullYear(),targetMonth,1),last=new Date(target.getFullYear(),target.getMonth()+1,0).getDate();
 return new Date(target.getFullYear(),target.getMonth(),Math.min(first.getDate(),last))}
 function syncInterestScheduleFields(){
-const separate=$('interestScheduleMode')&&$('interestScheduleMode').value==='separate';
+/* Interest payment date controls belong only to Loan Calculator / Loan Profile.
+   Never let a saved 'separate' schedule expose them in Simple, Compound or EMI. */
+const loanScheduleMode=active==='loan';
+const separate=loanScheduleMode&&$('interestScheduleMode')&&$('interestScheduleMode').value==='separate';
 $('interestStartModeWrap').classList.toggle('hidden',!separate);
 $('interestFirstMonthWrap').classList.toggle('hidden',!separate);
 $('interestDayModeWrap').classList.toggle('hidden',!separate);
