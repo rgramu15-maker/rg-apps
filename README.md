@@ -107,10 +107,329 @@ This README is the repository-wide reference. App-specific README files remain i
 
 ### 2.8 RG Sales Report — `rg-sales-report/`
 
-- **Entry file:** `index.html`
-- **Supporting files:** `manifest.json`, `service-worker.js`, icon assets, and `README.txt`.
-- **Packaging:** Single-file HTML app with a PWA manifest and service worker.
-- **Documentation boundary:** Detailed report fields, import/export behaviour, data persistence, and keyboard controls must be checked against the app source before being documented as guaranteed features.
+<badge>Source-inspected UI specification</badge>
+
+**App identity and package**
+- **Display title:** RG Sales Report 1.0; short name: RG Sales.
+- **Entry:** `index.html` (single-file HTML app with embedded CSS and JavaScript).
+- **PWA files:** `manifest.json`, `service-worker.js`, `Icon/icon-192.png`, and `Icon/icon-512.png`.
+- **Supporting documentation:** `README.txt`.
+- **Purpose:** Offline, company-wise vehicle sales and weight-record management using Nepal BS dates and fiscal years.
+- **Important:** This section describes the existing source UI and its current hierarchy. It is a reference for documenting/rebuilding the same structure, not permission to redesign or change the deployed app.
+
+#### A. Screen and navigation hierarchy
+
+```text
+RG Sales Report 1.0
+├── App Header (fixed/sticky)
+│   ├── RG logo
+│   ├── RG Sales Report brand
+│   ├── "Offline sales & weight records" subtitle
+│   └── Header Settings shortcut (⚙)
+│
+├── Company Selection / Company List (before login)
+│   ├── Create Company form (expand/collapse)
+│   ├── Company cards
+│   │   ├── Company name
+│   │   ├── Address
+│   │   ├── Fiscal year
+│   │   ├── Account name
+│   │   └── Company action menu: Edit / Duplicate / Delete
+│   └── Select a company → Company Login
+│       ├── Password
+│       ├── Show/Hide password
+│       ├── Forget password?
+│       └── Log In / Cancel
+│
+├── Main Workspace (after company login)
+│   ├── Main navigation
+│   │   ├── Entry
+│   │   ├── Report
+│   │   ├── Masters
+│   │   └── Settings
+│   │
+│   ├── Entry
+│   │   ├── Page title + active Fiscal Year
+│   │   ├── Greeting Box
+│   │   ├── Action Box: Print / Import (.xlsx) / Export (.xlsx)
+│   │   ├── New Entry / Update Entry form (initially hidden)
+│   │   ├── Incomplete Entry Reminders table
+│   │   └── Entries table
+│   │
+│   ├── Report
+│   │   ├── Page title: Sales Report
+│   │   ├── Filter panel
+│   │   │   ├── Transaction From (BS date)
+│   │   │   ├── Transaction To (BS date)
+│   │   │   ├── Status
+│   │   │   ├── Item
+│   │   │   └── Rate
+│   │   └── Preview Box
+│   │       ├── Company name and address
+│   │       ├── Report title and period
+│   │       ├── Account name
+│   │       ├── Summary groups
+│   │       └── Detailed report table
+│   │
+│   ├── Masters
+│   │   ├── Add Item / Edit Item form (initially hidden)
+│   │   ├── Search Items
+│   │   └── Preview Box → Item List table
+│   │
+│   ├── Settings
+│   │   ├── Language → Nepali / English
+│   │   ├── Backup
+│   │   ├── Set Auto Backup Folder
+│   │   ├── Restore
+│   │   ├── About Us
+│   │   └── Log out
+│   │
+│   └── About Us
+│       ├── Developer profile / hero
+│       ├── Application description
+│       ├── Main features
+│       └── Developer information
+│
+├── Mobile navigation (Entry / Report / Masters / Settings)
+├── Footer: app name, version, local-device data notice
+└── Shared message / confirmation dialog
+```
+
+#### B. Overall visual design and layout
+
+- **Theme:** Green-accented business application with a light/dark system colour scheme.
+- **Colour tokens:** Background `#f4f7fb` / dark `#0d1424`; surface white / dark navy; secondary surface pale grey / dark blue; text dark charcoal / near-white; muted grey; green accent `#138a55` / dark-mode mint `#52d6a0`; red for destructive/error states; amber for warning states.
+- **Typography:** System UI font stack for the application UI. The report preview/print sheet uses Arial/Helvetica; company name and address use Georgia/Times New Roman.
+- **Panels:** White/dark surface panels with fine borders, rounded corners, and restrained shadows. Form controls have rounded borders and visible labels above fields.
+- **Page hierarchy:** Page title first; then labelled sections and panels. The Entry and Masters forms are conditionally displayed. Report has a separate filter panel followed by a clearly labelled Preview Box.
+- **Touch behaviour:** Tap highlight and default focus glow are deliberately suppressed in the current stylesheet. Do not add hover/tap decoration as an unsolicited redesign.
+- **Searchable selects:** Native select controls are enhanced with a text search field and a filtered option list.
+- **Messages:** A shared modal-style message/confirmation surface uses a dimmed backdrop, icon, heading, message text, and action buttons. Escape closes the message surface.
+
+#### C. Header, navigation, and responsive layout
+
+**Header**
+- Displays the embedded RG logo, app title, short offline-sales subtitle, and a gear-shaped Settings shortcut.
+- Header is fixed while scrolling: approximately 82px high on desktop and 76px on mobile.
+- Brand/logo area is informational; the header Settings control is the interactive shortcut.
+
+**Desktop (min-width: 901px)**
+- Fixed header across the top.
+- Fixed left navigation rail, approximately 220px wide, below the header.
+- Main page content begins to the right of the navigation rail.
+- Navigation contains icon + label for Entry, Report, Masters, and Settings.
+- Main content scrolls independently in the page flow; footer aligns with the main-content offset.
+
+**Tablet/mobile (max-width: 900px)**
+- Header is fixed at the top; workspace reserves space below it.
+- Navigation becomes a horizontal, scrollable row beneath the header.
+- The separate fixed bottom navigation is hidden at this breakpoint; the top horizontal navigation is used.
+- Main content uses compact side padding.
+- Floating form action sits near the lower-right corner, above the bottom safe area/navigation region.
+- Company cards and forms use a single-column layout on narrow screens.
+- Small-screen styles include additional compact spacing at 430px and 560px breakpoints; login card has a further compact treatment below 380px.
+- Preserve the actual breakpoint behaviour; do not assume a conventional bottom tab bar is active just because a mobile-nav element exists in the markup.
+
+#### D. Entry screen — detailed UI and behaviour
+
+**Top-to-bottom structure**
+1. Page heading: **Entry**, with a short description and active fiscal year.
+2. Greeting Box: time-sensitive greeting (Good Morning/Afternoon/Evening/Night), company name, welcome line, BS Miti, Gregorian date, weekday, and live Nepal time. Clock refreshes every second.
+3. **Action Box:** Print, Import (.xlsx), Export (.xlsx). These actions apply to the active Entry tab.
+4. **New Entry / Update Entry form:** hidden until opened; fields are arranged in a responsive grid.
+5. **Incomplete Entry Reminders:** rows needing attention, with MITI sort control.
+6. **Entries:** current fiscal-year entry count, View Report shortcut, and entry table.
+
+**Entry form fields**
+- MITI (BS date picker)
+- VEHICLE NO
+- BILL NO
+- ITEM (Item Master selection)
+- RATE
+- BILLED WEIGHT
+- ACTUAL WEIGHT
+- DEDUCTION (%)
+- Save Entry / Update Entry and Cancel
+
+The form hint distinguishes a blank Actual Weight (Pending) from an Actual Weight of zero (Returned). Billed Weight is required; the other required fields and numeric limits are validated by the application.
+
+**Entry list columns**
+- S.N., MITI, VEHICLE NO, BILL NO, ITEM, RATE, BILLED WEIGHT, ACTUAL WEIGHT, DEDUCTION (%), STATUS, ACTION.
+- Each row has a three-dot action menu with Edit and Delete.
+- The table is intentionally wider than a phone viewport and uses its own horizontal-scroll wrapper.
+
+**Incomplete reminder table**
+- Uses the same transaction identity/weight fields plus status and row actions.
+- MITI heading toggles ascending/descending sort.
+- Clicking or keyboard-selecting a reminder row opens the entry for editing.
+- Status badges display GAIN, LOSS, or EQUAL; Pending/Incomplete are internal completion states and are not shown as those weight-result labels.
+
+**Weight calculation model documented by the source**
+- Net Weight = Actual Weight × (1 − Deduction% ÷ 100), when Actual Weight is supplied.
+- Net Amount = Net Weight × Rate.
+- Weight Difference = Net Weight − Billed Weight.
+- Difference Amount = Weight Difference × Rate.
+- Weight result is Gain, Loss, or Equal according to the sign of Weight Difference.
+- Completion status separately distinguishes Incomplete, Pending, Returned (Actual Weight = 0), and Complete.
+- Do not conflate completion status with Gain/Loss/Equal.
+
+#### E. Report screen — detailed UI and output
+
+**Filters**
+- Transaction From and Transaction To use BS `yyyy-mm-dd` dates.
+- Status: ALL, Gain, Loss.
+- Item: ALL plus items available in the filtered date/status range.
+- Rate: ALL plus rates available in the currently filtered date/status/item range.
+- Changing filters updates the report automatically.
+
+**Preview Box**
+- Company name centred in a large serif heading.
+- Company address centred below it.
+- Sales Report title and selected transaction period.
+- Account name.
+- Four grouped summary columns.
+- Detailed table columns: S.N., MITI, VEHICLE NO, BILL NO, ITEM, RATE, BILLED WEIGHT, NET WEIGHT, NET AMOUNT, STATUS, WEIGHT DIFFERENCE, DIFFERENCE AMOUNT.
+- Summary includes bill count, returned/pending/delivered vehicle counts, total billed/net weight, gain/loss weight and amount, and net gain/loss values.
+- The report preview table has its own horizontal scroll on screen and remains vertically scrollable with the page.
+
+**Print**
+- Report Print uses a dedicated print-only container; the rest of the app is hidden while printing.
+- A4 portrait, white background, company heading/address, report period, grouped summary, and detailed table.
+- Print stylesheet repeats the table header and avoids breaking a data row across pages where possible.
+- Screen preview uses a wide table; print mode constrains the table to printable page width.
+
+#### F. Masters screen
+
+- Page heading: **Masters** with the description “Manage item master records”.
+- Add Item / Edit Item form is initially hidden.
+- Fields: ITEM NAME and UNIT (default unit shown as KG).
+- Search Items panel filters the visible item rows by item name or unit.
+- Preview Box contains Item List table: S.N., ITEM, UNIT, ACTION.
+- Item row action menu contains Edit and Delete.
+- An item referenced by an existing entry cannot be deleted.
+- Editing an item name updates matching saved entry item names.
+- The source implements keyboard row selection and double-click-to-edit.
+
+#### G. Company setup, login, and password recovery
+
+**Create Company**
+- Company Name, Account Name, Fiscal Year (format such as 2083/84), Address, Telephone, Email, Password, Confirm Password.
+- Password recovery setup requires three distinct security questions and answers.
+- Company cards display company name, address, fiscal year, and account name.
+- Company menu: Edit, Duplicate, Delete.
+
+**Login**
+- Company Login card shows selected company and password field.
+- Password has a show/hide eye control.
+- Forget password flow verifies all three saved security answers before allowing a password reset.
+- Cancel returns to the company list.
+
+#### H. Settings and About Us
+
+**Settings options**
+1. Language: Nepali / English; selected language shows a tick.
+2. Backup.
+3. Set Auto Backup Folder.
+4. Restore.
+5. About Us.
+6. Log out (when a company is logged in).
+
+**About Us**
+- Branded hero/profile card.
+- About the application, main features, developer information, and privacy note.
+- The source describes the app as an offline vehicle-wise sales/weight-record application whose data is stored in the browser on the current device.
+
+#### I. Keyboard navigation — source-confirmed
+
+| Focus / context | Key | Result |
+|---|---|---|
+| Searchable dropdown | Type text | Filter available options |
+| Searchable dropdown | Arrow Down / Arrow Up | Move highlighted option |
+| Searchable dropdown | Enter | Select highlighted option |
+| Searchable dropdown | Escape | Close list and restore selected value |
+| Entry form | Enter / Go | Move to next enabled form field; final field flow reaches Save/Cancel |
+| Masters Item form | Enter / Go | Move to next enabled field; final field flow reaches Save/Cancel |
+| Incomplete reminder row | Arrow Up / Arrow Down | Move active row selection |
+| Incomplete reminder row | Enter / Space | Open selected entry for editing |
+| Item Master row | Arrow Up / Arrow Down | Move active row selection |
+| Item Master row | Enter / Space | Edit selected item |
+| Item Master row | Double-click | Edit selected item |
+| App message/confirmation | Escape | Close message surface |
+
+**Important keyboard boundary:** The source does not establish a universal set of application-wide shortcuts. The behaviours above are control-specific. Do not invent Ctrl+S, Ctrl+P, global arrow navigation, or other shortcuts.
+
+#### J. Data, backup, import/export, and offline behaviour
+
+**Local data and company separation**
+- Browser-side data is stored per app on the current device; company records are held separately and each company carries its own fiscal-year data, item master, and entries.
+- App language preference is stored separately in browser local storage.
+- Auto-backup directory handle is retained in IndexedDB so the user can re-authorise/use the chosen folder.
+
+**JSON backup / restore**
+- Full backup format identifier: `RG_SALES_REPORT_BACKUP`, version 2.
+- Includes all company records and their data, active company, and language preference.
+- Restore accepts the full multi-company backup and includes backward compatibility for older single-company backups.
+- Restore explicitly warns that current company data will be replaced.
+- Folder-based backup path: `Downloads/Rg apps/RG Sales Report/Backup/`.
+- Rotation files: `RG_Sales_Report_Latest_Backup.json` and `RG_Sales_Report_Previous_Backup.json`; previous Latest is copied to Previous before writing the new Latest.
+- Folder selection uses the File System Access API where available and asks for Downloads as the starting location. Browser support and permission are required.
+
+**Excel**
+- Entry import accepts `.xlsx`; it looks for an Entries worksheet first, otherwise the first worksheet.
+- Import maps common heading variants for Miti, Vehicle No, Bill No, Item, Rate, Billed Weight, Actual Weight, and Deduction.
+- Import validates records and skips invalid and duplicate rows, then reports imported/skipped/duplicate counts.
+- Entry export is scoped to the current Entry or filtered Report page.
+- Masters export/import is scoped to the current master type; the current visible Masters page is Item Master.
+- An embedded offline XLSX reader/writer is present; do not assume an external network Excel library is required for the built-in workbook engine.
+
+**PWA/offline**
+- Manifest uses `start_url: ./`, `scope: ./`, standalone display, any orientation, green theme colour, and the two PNG app icons.
+- Service worker cache name currently is `rg-sales-report-v1.0.6-pwa`.
+- App shell cache includes `./`, `./index.html`, `./manifest.json`, and both icon PNG files.
+- Same-origin GET requests are cache-first; successful network responses are cached; a failed fetch falls back to the cached app entry.
+- The package README instructs users to open the HTTPS app online once and let the service worker finish installing before offline use.
+- **Offline limitation:** The service worker shell list does not explicitly list a separate external asset bundle. Test real offline launch, refresh, page navigation, Excel import/export, and backup-folder access on the target browser. Folder APIs may require renewed permission and are not guaranteed offline.
+
+#### K. Structure blueprint for future maintenance
+
+Keep the existing single-file implementation and its page boundaries intact unless the user explicitly asks for a refactor. The conceptual modules are:
+
+```text
+rg-sales-report/
+├── index.html                 # App shell, styles, page templates, logic, translations, XLSX engine
+├── manifest.json              # Install metadata, app scope, icon references
+├── service-worker.js          # App-shell cache and offline fetch handling
+├── README.txt                 # Deployment and installation notes
+└── Icon/
+    ├── icon-192.png
+    └── icon-512.png
+
+Inside index.html (conceptual module map)
+├── Theme tokens and responsive CSS
+├── Shared header / navigation / workspace
+├── Company management and authentication
+├── Entry form, incomplete reminders, entry table
+├── BS date input and date picker
+├── Sales calculation and report filtering
+├── Report preview and print layout
+├── Item Master and searchable dropdown enhancement
+├── Settings, language, About Us, messages
+├── Local data persistence and fiscal-year handling
+├── JSON backup / restore and backup-folder rotation
+├── XLSX import / export
+└── Offline XLSX engine and Nepali translation support
+```
+
+**Do not split the single-file app into separate modules as part of a documentation update.** If a future refactor is requested, preserve all existing IDs, selectors, event flows, local-storage keys, IndexedDB backup handle, manifest paths, service-worker scope, and data compatibility.
+
+#### L. Important preservation requirements
+
+- **IMPORTANT — UI must remain source-faithful:** Preserve the green theme, header, desktop fixed sidebar, mobile horizontal navigation, page order, floating form control, labelled boxes, forms, tables, and print design.
+- **IMPORTANT — no unrelated changes:** A request about RG Sales Report does not authorise edits to Accounting, Calendar, Interest Calculator, Payroll, or other app folders.
+- **IMPORTANT — data safety:** Never clear or overwrite local company data except during a user-confirmed restore or an explicitly approved migration.
+- **IMPORTANT — calculation accuracy:** Keep completion status (Incomplete/Pending/Returned/Complete) separate from weight result (Gain/Loss/Equal).
+- **IMPORTANT — keyboard behaviour:** Preserve the exact control-specific key navigation listed above; do not introduce global shortcuts.
+- **IMPORTANT — documentation vs implementation:** This root README documents the current RG Sales Report source. It does not mean any new UI or code has been created by this README update.
 
 ### 2.9 RG Electricity Calculator — `rgec/`
 
