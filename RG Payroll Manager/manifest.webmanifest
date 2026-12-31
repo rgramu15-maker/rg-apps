@@ -1,0 +1,22 @@
+{
+  "id": "./",
+  "name": "RG Attendance Manager",
+  "short_name": "RG Payroll",
+  "description": "Employee, attendance and payroll management application.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f3f6fb",
+  "theme_color": "#183153",
+  "categories": ["business", "productivity"],
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
