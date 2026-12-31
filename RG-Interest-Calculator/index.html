@@ -281,6 +281,14 @@ html,body{max-width:100%;overflow-x:hidden}
  }
 }
 
+/* Dedicated Reports and Loan Profile pages */
+#reportsPage,#loanProfilesPage{max-width:1180px;margin:18px 18px 18px 240px;padding:0 0 24px}
+#reportsPage #loanPreview{display:block!important}
+#reportsPage #reportFilterWrap{display:block!important;margin:0 0 14px!important;padding:14px!important;background:#fff!important;border:1px solid var(--line)!important;border-radius:12px!important}
+#loanProfilesPage #loanProfileFilterBox,#loanProfilesPage #loanProfilePreview{display:block!important}
+#loanProfilesPage #calculatorFormPanel{margin:0 0 14px}
+@media(max-width:900px){#reportsPage,#loanProfilesPage{margin:12px 10px 90px;padding:0 10px 20px}}
+
 /* Print exactly one preview table; never print the surrounding page or preview box. */
 @media print{
  body.rg-print-preview>*{visibility:hidden!important}
@@ -370,6 +378,29 @@ html,body{max-width:100%;overflow-x:hidden}
 <section class="preview-box hidden" id="loanProfilePreview"><div class="table-scroll"><table id="loanProfileTable"><thead><tr><th>S.N.</th><th>Profile Name</th><th>Principal</th><th>Rate</th><th>Duration</th><th>Loan Issue Date</th><th>Action</th></tr></thead><tbody></tbody></table></div><p id="loanProfileEmpty" class="hidden" style="padding:12px;color:var(--muted)">No loan profiles saved yet.</p></section>
 <button id="loanProfileFab" class="loan-profile-fab hidden" type="button" aria-label="Add loan profile" title="Add Loan Profile">+</button>
 <div class="foot">RG Interest Calculator · Version 1.0</div></main>
+<section class="page-panel hidden" id="reportsPage">
+ <div class="page-heading"><h2>Reports</h2><p>Repayment schedule by loan profile</p></div>
+ <div class="action-box"><button class="btn" type="button" data-page-print>⎙ Print Report</button></div>
+ <div id="reportsFilterSlot"></div><div id="reportsPreviewSlot"></div>
+</section>
+<section class="page-panel hidden" id="loanProfilesPage">
+ <div class="page-heading"><h2>Loan Profile</h2><p>Create and manage loan profiles</p></div>
+ <div id="loanProfileFormSlot"></div><div id="loanProfilesListSlot"></div>
+</section>
+<script>
+/* Separate top-level page containers while preserving the existing calculation and profile controls. */
+(function(){
+ const $=id=>document.getElementById(id);
+ const reportFilter=$('reportFilterWrap'), reportPreview=$('loanPreview');
+ if(reportFilter)$('reportsFilterSlot').appendChild(reportFilter);
+ if(reportPreview)$('reportsPreviewSlot').appendChild(reportPreview);
+ ['loanProfileFilterBox','loanProfilePreview','loanProfileFab'].forEach(id=>{const n=$(id);if(n)$('loanProfilesListSlot').appendChild(n)});
+ const form=$('calculatorFormPanel'), homeSlot=document.createElement('div');
+ homeSlot.id='calculatorFormHomeSlot'; form.parentNode.insertBefore(homeSlot,form); homeSlot.appendChild(form);
+ window.__rgMoveProfileFormToPage=function(){ $('loanProfileFormSlot').appendChild(form) };
+ window.__rgMoveProfileFormToCalculator=function(){ homeSlot.appendChild(form) };
+})();
+</script>
 <div class="toast" id="appToast" role="status" aria-live="polite"></div>
 <dialog class="standard-dialog" id="aboutDialog"><div class="dialog-head"><div><h2>About RG Interest Calculator</h2><p>RG Apps · Smart • Simple • Accurate</p></div><button class="dialog-close" data-close="aboutDialog" aria-label="Close">×</button></div><div class="dialog-body"><div class="about-brand"><img src="icon-192.png" alt="RG logo"><div><strong>RG Interest Calculator</strong><span>Version 1.0</span></div></div><p>Simple interest, compound interest, EMI and loan repayment calculations in one place.</p><p>Part of the RG Apps family, with a consistent interface, responsive layout and Nepali BS / Gregorian AD date support.</p></div><div class="dialog-actions"><button class="btn primary" data-close="aboutDialog">Close</button></div></dialog>
 <dialog class="standard-dialog" id="settingsDialog"><div class="dialog-head"><div><h2>Settings</h2><p>Application preferences</p></div><button class="dialog-close" data-close="settingsDialog" aria-label="Close">×</button></div><div class="dialog-body"><div class="settings-field"><label for="calendarLanguage">Calendar Language</label><select id="calendarLanguage"><option value="en">English</option><option value="ne">नेपाली</option></select><p class="settings-help">Date formats: BS yyyy-mm-dd · AD dd-mmm-yyyy.</p></div></div><div class="dialog-actions"><button class="btn" data-close="settingsDialog">Cancel</button><button class="btn primary" id="saveSettings">Save Settings</button></div></dialog>
@@ -478,6 +509,7 @@ function renderLoanProfiles(){
 }
 function syncLoanProfileFab(){const fab=$('loanProfileFab');if(fab)fab.classList.toggle('hidden',currentPage!=='loanProfiles'||loanProfileFormOpen)}
 function openLoanProfileForm(type='new',profile=null){
+ if(window.__rgMoveProfileFormToPage)window.__rgMoveProfileFormToPage();
  loanProfileFormOpen=true;syncLoanProfileFab();loanProfileFormMode={type,identity:profile?profileIdentity(profile):null};loanProfileCopyBaseline=type==='copy'&&profile?profileComparable(profile):null;
  if(profile)applyLoanProfile(profile);else{reset();$('loanIssueDate').value=''}
  /* Loan Profile fields follow the requested order; keep date schedule controls conditional. */
@@ -486,7 +518,7 @@ function openLoanProfileForm(type='new',profile=null){
  $('calculate').classList.add('hidden');$('reset').classList.add('hidden');$('saveLoanProfile').classList.remove('hidden');$('calculatorFormPanel').classList.remove('hidden');$('modeTitle').classList.remove('hidden');$('loanProfileFab').classList.add('hidden');$('loanProfileCancel').classList.remove('hidden');
  $('modeTitle').textContent=type==='edit'?'Edit Loan Profile':type==='copy'?'Copy Loan Profile':'New Loan Profile';$('saveLoanProfile').textContent=type==='edit'?'Update Profile':'Save Profile';$('profileName').focus({preventScroll:true});
 }
-function closeLoanProfileForm(){loanProfileFormOpen=false;loanProfileFormMode={type:'new'};loanProfileCopyBaseline=null;$('saveLoanProfile').classList.add('hidden');$('calculate').classList.remove('hidden');$('reset').classList.remove('hidden');$('calculatorFormPanel').classList.add('hidden');$('modeTitle').classList.add('hidden');$('loanProfileCancel').classList.add('hidden');syncLoanProfileFab()}
+function closeLoanProfileForm(){if(window.__rgMoveProfileFormToCalculator)window.__rgMoveProfileFormToCalculator();loanProfileFormOpen=false;loanProfileFormMode={type:'new'};loanProfileCopyBaseline=null;$('saveLoanProfile').classList.add('hidden');$('calculate').classList.remove('hidden');$('reset').classList.remove('hidden');$('calculatorFormPanel').classList.add('hidden');$('modeTitle').classList.add('hidden');$('loanProfileCancel').classList.add('hidden');syncLoanProfileFab()}
 $('saveLoanProfile').addEventListener('click',()=>{
  const x=profileValues(),a=getLoanProfiles(),mode=loanProfileFormMode;
  if(!x.name){showToast('Please enter a Loan Profile Name.');$('profileName').focus();return}
@@ -511,7 +543,27 @@ $('loanProfileTable').addEventListener('click',e=>{
 
 $('reportProfileFilter').addEventListener('change',()=>{const name=$('reportProfileFilter').value.trim();const x=getLoanProfiles().find(p=>p.name===name);if(x)applyLoanProfile(x);else showToast('Please select a loan profile from the list.');});
 localStorage.removeItem('rgic-payments');
-function goPage(page,restoring=false){const previousPage=currentPage;if(page!=='loanProfiles'&&loanProfileFormOpen)closeLoanProfileForm();if(page==='calculator'){calculatorMenuOpen=restoring?false:(previousPage!=='calculator'?!0:!calculatorMenuOpen)}else{calculatorMenuOpen=false}currentPage=page;$('loanProfileFilterBox').classList.toggle('hidden',page!=='loanProfiles');$('loanProfilePreview').classList.toggle('hidden',page!=='loanProfiles');try{sessionStorage.setItem('rgic-current-page',page)}catch(e){}const primaryPage=page==='about'?'settings':page;document.querySelectorAll('.primary-tab').forEach(b=>b.classList.toggle('active',b.dataset.page===primaryPage));const hideCalculatorMenu=page!=='calculator'||active==='report'||!calculatorMenuOpen;$('nav').classList.toggle('hidden',hideCalculatorMenu);$('nav').style.setProperty('display',hideCalculatorMenu?'none':'flex','important');$('settingsMenu').classList.toggle('hidden',page!=='settings');$('homePage').classList.toggle('hidden',page!=='home');if(page==='home')updateHomeLoanCount();$('calculatorPage').classList.toggle('hidden',!['calculator','loanProfiles','reports'].includes(page));$('aboutPage').classList.toggle('hidden',page!=='about');if(page==='reports'){setMode('report');const selected=getLoanProfiles().find(p=>p.name===$('reportProfileFilter').value);if(selected)applyLoanProfile(selected)}if(page==='loanProfiles'){setMode('loanProfile');closeLoanProfileForm();renderLoanProfiles()}if(page==='calculator'&&(active==='report'||previousPage==='loanProfiles'))setMode('simple');}
+function goPage(page,restoring=false){
+ const previousPage=currentPage;
+ if(page!=='loanProfiles'&&loanProfileFormOpen)closeLoanProfileForm();
+ if(page==='calculator'){calculatorMenuOpen=restoring?false:(previousPage!=='calculator'?!0:!calculatorMenuOpen)}else{calculatorMenuOpen=false}
+ currentPage=page;
+ try{sessionStorage.setItem('rgic-current-page',page)}catch(e){}
+ const primaryPage=page==='about'?'settings':page;
+ document.querySelectorAll('.primary-tab').forEach(b=>b.classList.toggle('active',b.dataset.page===primaryPage));
+ const hideCalculatorMenu=page!=='calculator'||active==='report'||!calculatorMenuOpen;
+ $('nav').classList.toggle('hidden',hideCalculatorMenu);$('nav').style.setProperty('display',hideCalculatorMenu?'none':'flex','important');
+ $('settingsMenu').classList.toggle('hidden',page!=='settings');
+ $('homePage').classList.toggle('hidden',page!=='home');
+ $('calculatorPage').classList.toggle('hidden',page!=='calculator');
+ $('reportsPage').classList.toggle('hidden',page!=='reports');
+ $('loanProfilesPage').classList.toggle('hidden',page!=='loanProfiles');
+ $('aboutPage').classList.toggle('hidden',page!=='about');
+ if(page==='home')updateHomeLoanCount();
+ if(page==='reports'){setMode('report');$('reportFilterWrap').classList.remove('hidden');$('loanPreview').classList.remove('hidden');const selected=getLoanProfiles().find(p=>p.name===$('reportProfileFilter').value);if(selected)applyLoanProfile(selected)}
+ if(page==='loanProfiles'){setMode('loanProfile');closeLoanProfileForm();$('loanProfileFilterBox').classList.remove('hidden');$('loanProfilePreview').classList.remove('hidden');renderLoanProfiles()}
+ if(page==='calculator'&&(active==='report'||previousPage==='loanProfiles'))setMode('simple');
+}
 /* RG Sales-style keyboard flow for calculator fields: Enter/Go moves to the next visible field. */
 document.addEventListener('keydown',e=>{
  if(e.key!=='Enter'&&e.key!=='Go')return;
@@ -626,7 +678,7 @@ const loanDatePicker=new RGCalendar({container:'#loanIssueCalendar',mode:'BS',la
 /* Apply the same page-box hierarchy on every screen. Move each box title
    outside the white box so it sits on the green page background. */
 (function(){
- const pageSelectors=['#homePage','#aboutPage','#calculatorPage'];
+ const pageSelectors=['#homePage','#aboutPage','#calculatorPage','#reportsPage','#loanProfilesPage'];
  const titleFor={actionBox:'Actions',formBox:'Form'};
  function labelBox(box,type){
   if(!box||box.dataset.rgLabelled==='1')return;
