@@ -596,7 +596,7 @@ const loanDatePicker=new RGCalendar({container:'#loanIssueCalendar',mode:'BS',la
    outside the white box so it sits on the green page background. */
 (function(){
  const pageSelectors=['#homePage','#aboutPage','#calculatorPage'];
- const titleFor={actionBox:'Actions',formBox:'Form',filterBox:'Filter',previewBox:'Preview'};
+ const titleFor={actionBox:'Actions',formBox:'Form'};
  function labelBox(box,type){
   if(!box||box.dataset.rgLabelled==='1')return;
   let title=box.querySelector(':scope > h3');
