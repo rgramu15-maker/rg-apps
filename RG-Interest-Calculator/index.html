@@ -518,6 +518,7 @@ function isoDate(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2
 function displayDate(d){return String(d.getDate()).padStart(2,'0')+'-'+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]+'-'+d.getFullYear()}
 function displayBsDate(d){const b=RGCalendar.convert.adToBs(d.getFullYear(),d.getMonth()+1,d.getDate());return b?b.year+'-'+String(b.month).padStart(2,'0')+'-'+String(b.day).padStart(2,'0'):'—'}
 function addMonths(d,n){const day=d.getDate(),x=new Date(d.getFullYear(),d.getMonth()+n,1);x.setDate(Math.min(day,new Date(x.getFullYear(),x.getMonth()+1,0).getDate()));return x}
+function addCalendarMonths(d,n,mode){if(mode!=='BS')return addMonths(d,n);const b=RGCalendar.convert.adToBs(d.getFullYear(),d.getMonth()+1,d.getDate());if(!b)return new Date(NaN);const total=b.year*12+(b.month-1)+n,y=Math.floor(total/12),m=((total%12)+12)%12+1,last=RGCalendar.convert.daysInBSMonth(y,m);if(!last)return new Date(NaN);const ad=RGCalendar.convert.bsToAd(y,m,Math.min(b.day,last));return ad?new Date(ad.year,ad.month-1,ad.day):new Date(NaN)}
 function advanceDate(d,f){if(f==='daily')return new Date(d.getFullYear(),d.getMonth(),d.getDate()+1);if(f==='weekly')return new Date(d.getFullYear(),d.getMonth(),d.getDate()+7);return addMonths(d,Number(f))}
 function frequencyValue(id){const v=Number($(id).value);return v}
 function getScheduleMonth(prefix){const y=Number($(prefix+'FirstMonthYear').value),m=Number($(prefix+'FirstMonth').value);return y&&m?(loanDatePicker.mode+':'+String(y)+'-'+String(m).padStart(2,'0')):''}
@@ -532,13 +533,11 @@ if(normalized==='daily'||normalized==='weekly')return normalized;
 const n=Number(normalized);
 return [1,3,4,6,12].includes(n)?String(n):'1';
 }
-function nextInstallmentDate(first,freq,index){
+function nextInstallmentDate(first,freq,index,calendarMode){
 freq=normalizeInstallmentFrequency(freq);
 if(freq==='daily')return new Date(first.getFullYear(),first.getMonth(),first.getDate()+index);
 if(freq==='weekly')return new Date(first.getFullYear(),first.getMonth(),first.getDate()+7*index);
-const interval=Number(freq),targetMonth=first.getMonth()+interval*index;
-const target=new Date(first.getFullYear(),targetMonth,1),last=new Date(target.getFullYear(),target.getMonth()+1,0).getDate();
-return new Date(target.getFullYear(),target.getMonth(),Math.min(first.getDate(),last))}
+return addCalendarMonths(first,Number(freq)*index,calendarMode)}
 function syncInterestScheduleFields(){
 /* Interest payment date controls belong only to Loan Calculator / Loan Profile.
    Never let a saved 'separate' schedule expose them in Simple, Compound or EMI. */
@@ -550,10 +549,10 @@ $('interestDayModeWrap').classList.toggle('hidden',!separate);
 $('interestSetDayWrap').classList.toggle('hidden',!separate||$('interestDayMode').value!=='set');
 }
 function clearLoanSchedule(){ $('loanTable').querySelector('tbody').innerHTML='';['sumPrincipal','sumPaid','sumInterest','sumTotal','sumBalance'].forEach(id=>{const el=$(id);el.textContent=money(0);el.dataset.value='0'});$('sumCount').textContent='0'}
-function calculateLoanSchedule(p,r,t){const issue=$('loanIssueDate').value;if(!issue){$('loanIssueDate').focus();$('formula').textContent='Please select the Loan Issued Date.';clearLoanSchedule();return false}const start=dateOnly(issue);let end;if($('unit').value==='days')end=new Date(start.getFullYear(),start.getMonth(),start.getDate()+Number($('duration').value));else end=addMonths(start,Math.round(Number($('duration').value)*($('unit').value==='years'?12:1)));if(!(end>start)){ $('formula').textContent='Loan duration must be greater than zero.';clearLoanSchedule();return false}
+function calculateLoanSchedule(p,r,t){const issue=$('loanIssueDate').value;if(!issue){$('loanIssueDate').focus();$('formula').textContent='Please select the Loan Issued Date.';clearLoanSchedule();return false}const start=dateOnly(issue),calendarMode=$('profileCalendar').value==='AD'?'AD':'BS';let end;if($('unit').value==='days')end=new Date(start.getFullYear(),start.getMonth(),start.getDate()+Number($('duration').value));else end=addCalendarMonths(start,Math.round(Number($('duration').value)*($('unit').value==='years'?12:1)),calendarMode);if(!(end>start)){ $('formula').textContent='Loan duration must be greater than zero.';clearLoanSchedule();return false}
 const pFreq=normalizeInstallmentFrequency($('principalFreq').value),iFreq=normalizeInstallmentFrequency($('interestFreq').value);
 $('principalFreq').value=pFreq;$('interestFreq').value=iFreq;
-const issueMonth=issue.slice(0,7);
+const issueCalendarDate=calendarMode==='BS'?RGCalendar.convert.adToBs(start.getFullYear(),start.getMonth()+1,start.getDate()):{year:start.getFullYear(),month:start.getMonth()+1};const issueMonth=calendarMode+':'+issueCalendarDate.year+'-'+String(issueCalendarDate.month).padStart(2,'0');
 const pMonth=getScheduleMonth('principal')||issueMonth;
 const pFirst=monthDueDate(pMonth,$('principalDayMode').value,$('principalSetDay').value);
 const separate=$('interestScheduleMode').value==='separate';
@@ -565,7 +564,7 @@ const iFirst=separate?monthDueDate(iMonth,iMode,iDay):pFirst;
    A grace period therefore shifts the final principal date and extends interest
    payments, while the number of principal instalments remains duration/frequency. */
 const principalAnchor=new Date(pFirst);let firstPrincipal=new Date(principalAnchor),skipPrincipal=0;
-while(firstPrincipal<=start&&skipPrincipal<5000){skipPrincipal++;firstPrincipal=nextInstallmentDate(principalAnchor,pFreq,skipPrincipal)}
+while(firstPrincipal<=start&&skipPrincipal<5000){skipPrincipal++;firstPrincipal=nextInstallmentDate(principalAnchor,pFreq,skipPrincipal,calendarMode)}
 const durationDays=Math.max(1,Math.round((end-start)/86400000));
 const durationMonths=$('unit').value==='days'?null:Math.max(1,Math.round(Number($('duration').value)*($('unit').value==='years'?12:1)));
 let principalCount;
@@ -573,8 +572,8 @@ if(pFreq==='daily')principalCount=$('unit').value==='days'?durationDays:Math.cei
 else if(pFreq==='weekly')principalCount=$('unit').value==='days'?Math.ceil(durationDays/7):Math.ceil(durationMonths*365/84);
 else principalCount=$('unit').value==='days'?Math.ceil(durationDays/(Number(pFreq)*30.4375)):Math.ceil(durationMonths/Number(pFreq));
 principalCount=Math.max(1,Math.min(5000,principalCount));
-end=nextInstallmentDate(firstPrincipal,pFreq,principalCount-1);
-function makeDates(freq,first,fromIssueDate){let arr=[],anchor=fromIssueDate?new Date(start):new Date(first),idx=fromIssueDate?1:0,d=fromIssueDate?nextInstallmentDate(anchor,freq,1):new Date(first);if(!Number.isFinite(d.getTime()))return [new Date(end)];while(d<=start&&idx<5000){idx++;d=nextInstallmentDate(anchor,freq,idx);if(!Number.isFinite(d.getTime()))return [new Date(end)]}for(;d<end&&idx<5000&&arr.length<5000;){arr.push(new Date(d));const next=nextInstallmentDate(anchor,freq,idx+1);if(!Number.isFinite(next.getTime())||next<=d)break;idx++;d=next}arr.push(new Date(end));return arr}
+end=nextInstallmentDate(firstPrincipal,pFreq,principalCount-1,calendarMode);
+function makeDates(freq,first,fromIssueDate){let arr=[],anchor=fromIssueDate?new Date(start):new Date(first),idx=fromIssueDate?1:0,d=fromIssueDate?nextInstallmentDate(anchor,freq,1):new Date(first);if(!Number.isFinite(d.getTime()))return [new Date(end)];while(d<=start&&idx<5000){idx++;d=nextInstallmentDate(anchor,freq,idx,calendarMode);if(!Number.isFinite(d.getTime()))return [new Date(end)]}for(;d<end&&idx<5000&&arr.length<5000;){arr.push(new Date(d));const next=nextInstallmentDate(anchor,freq,idx+1,calendarMode);if(!Number.isFinite(next.getTime())||next<=d)break;idx++;d=next}arr.push(new Date(end));return arr}
 const pDates=makeDates(pFreq,pFirst,false),iDates=makeDates(iFreq,iFirst,false),key=d=>isoDate(d),map=new Map();
 function event(d,k){const id=key(d);if(!map.has(id))map.set(id,{date:new Date(d),principal:false,interest:false});map.get(id)[k]=true}
 pDates.forEach(d=>event(d,'principal'));iDates.forEach(d=>event(d,'interest'));event(end,'principal');event(end,'interest');
