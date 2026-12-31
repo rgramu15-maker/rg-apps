@@ -653,8 +653,8 @@ $('saveLoanProfile').addEventListener('click',()=>{
  const principal=Number(x.principal),rate=Number(x.rate),duration=Number(x.duration);if(!(principal>0)||!Number.isFinite(principal)||!Number.isFinite(rate)||rate<0||!(duration>0)||!Number.isFinite(duration)){showToast('Enter a valid principal, interest rate and duration.');return}
  const issueDate=new Date(x.issue+'T00:00:00');if(!/^\d{4}-\d{2}-\d{2}$/.test(x.issue)||!Number.isFinite(issueDate.getTime())||isoDate(issueDate)!==x.issue){showToast('Please select a valid Loan Issue Date.');return}
  if(mode.type==='copy'&&loanProfileCopyBaseline===profileComparable(x)){showToast('No changes to save.');return}
- const duplicate=a.some(p=>profileComparable(p)===profileComparable(x)&&!(mode.type==='edit'&&profileIdentity(p)===mode.identity));
- if(duplicate){showToast('This loan profile already exists.');return}
+ const duplicateName=a.some(p=>String(p.name||'').trim().toLowerCase()===x.name.toLowerCase()&&!(mode.type==='edit'&&profileIdentity(p)===mode.identity));
+ if(duplicateName){showToast('A loan profile with this name already exists.');$('profileName').focus();return}
  if(mode.type==='edit'){const i=a.findIndex(p=>profileIdentity(p)===mode.identity);if(i<0){showToast('Original profile not found.');return}x.id=a[i].id||('rgic-'+Date.now());a[i]=x}
  else{x.id='rgic-'+Date.now()+'-'+Math.random().toString(36).slice(2,8);a.push(x)}
  localStorage.setItem(PROFILE_KEY,JSON.stringify(a));updateHomeLoanCount();autoBackup();refreshReportFilter();renderLoanProfiles();$('reportProfileFilter').value=x.name;applyLoanProfile(x);closeLoanProfileForm();showToast(mode.type==='edit'?'Loan profile updated successfully.':'Loan profile saved successfully.');
