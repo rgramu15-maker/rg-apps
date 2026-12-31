@@ -561,6 +561,19 @@ const iMonth=separate?(getScheduleMonth('interest')||issueMonth):pMonth;
 const iMode=separate?$('interestDayMode').value:$('principalDayMode').value;
 const iDay=separate?$('interestSetDay').value:$('principalSetDay').value;
 const iFirst=separate?monthDueDate(iMonth,iMode,iDay):pFirst;
+/* Principal duration is counted from the first eligible principal due date.
+   A grace period therefore shifts the final principal date and extends interest
+   payments, while the number of principal instalments remains duration/frequency. */
+const principalAnchor=new Date(pFirst);let firstPrincipal=new Date(principalAnchor),skipPrincipal=0;
+while(firstPrincipal<=start&&skipPrincipal<5000){skipPrincipal++;firstPrincipal=nextInstallmentDate(principalAnchor,pFreq,skipPrincipal)}
+const durationDays=Math.max(1,Math.round((end-start)/86400000));
+const durationMonths=$('unit').value==='days'?null:Math.max(1,Math.round(Number($('duration').value)*($('unit').value==='years'?12:1)));
+let principalCount;
+if(pFreq==='daily')principalCount=$('unit').value==='days'?durationDays:Math.ceil(durationMonths*365/12);
+else if(pFreq==='weekly')principalCount=$('unit').value==='days'?Math.ceil(durationDays/7):Math.ceil(durationMonths*365/84);
+else principalCount=$('unit').value==='days'?Math.ceil(durationDays/(Number(pFreq)*30.4375)):Math.ceil(durationMonths/Number(pFreq));
+principalCount=Math.max(1,Math.min(5000,principalCount));
+end=nextInstallmentDate(firstPrincipal,pFreq,principalCount-1);
 function makeDates(freq,first,fromIssueDate){let arr=[],anchor=fromIssueDate?new Date(start):new Date(first),idx=fromIssueDate?1:0,d=fromIssueDate?nextInstallmentDate(anchor,freq,1):new Date(first);if(!Number.isFinite(d.getTime()))return [new Date(end)];while(d<=start&&idx<5000){idx++;d=nextInstallmentDate(anchor,freq,idx);if(!Number.isFinite(d.getTime()))return [new Date(end)]}for(;d<end&&idx<5000&&arr.length<5000;){arr.push(new Date(d));const next=nextInstallmentDate(anchor,freq,idx+1);if(!Number.isFinite(next.getTime())||next<=d)break;idx++;d=next}arr.push(new Date(end));return arr}
 const pDates=makeDates(pFreq,pFirst,false),iDates=makeDates(iFreq,iFirst,false),key=d=>isoDate(d),map=new Map();
 function event(d,k){const id=key(d);if(!map.has(id))map.set(id,{date:new Date(d),principal:false,interest:false});map.get(id)[k]=true}
