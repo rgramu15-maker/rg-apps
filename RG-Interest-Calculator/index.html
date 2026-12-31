@@ -470,8 +470,8 @@ html,body{max-width:100%;overflow-x:hidden}
  if(form&&form.parentNode){
   const homeSlot=document.createElement('div');homeSlot.id='calculatorFormHomeSlot';
   form.parentNode.insertBefore(homeSlot,form);homeSlot.appendChild(form);
-  window.__rgMoveProfileFormToPage=()=>{const slot=byId('loanProfileFormSlot');if(slot)slot.appendChild(form)};
-  window.__rgMoveProfileFormToCalculator=()=>homeSlot.appendChild(form);
+  window.__rgMoveProfileFormToPage=()=>{const slot=byId('loanProfileFormSlot');if(slot){const title=byId('modeTitle');if(title)slot.appendChild(title);slot.appendChild(form)}};
+  window.__rgMoveProfileFormToCalculator=()=>{const title=byId('modeTitle');if(title)homeSlot.appendChild(title);homeSlot.appendChild(form)};
  }
 })();
 </script>
