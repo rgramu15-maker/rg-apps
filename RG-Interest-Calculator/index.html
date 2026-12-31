@@ -447,7 +447,7 @@ document.getElementById('saveSettings').addEventListener('click',()=>{const lang
   mark(page,mode);pages[mode]=page;
  });
  const loanCalendar=pages.simple.querySelector('#loanIssueCalendar');
- const loanCalendarCopy=pages.loan.querySelector('#loanIssueCalendar');
+ const loanCalendarCopy=pages.loan.querySelector('[data-original-id="loanIssueCalendar"]');
  if(loanCalendar&&loanCalendarCopy)loanCalendarCopy.replaceWith(loanCalendar);
  ['compound','emi','loan'].forEach(mode=>{
   const page=pages[mode];
@@ -465,6 +465,7 @@ document.getElementById('saveSettings').addEventListener('click',()=>{const lang
    if(source)source.dispatchEvent(new Event(type));
   },true));
  });
+ ['loanProfileFilterBox','loanProfileSearch','loanProfilePreview','loanProfileTable','loanProfileEmpty','loanProfileFab'].forEach(id=>{const el=document.getElementById(id);if(el)el.dataset.originalId=id;});
  window.__rgCalculatorPages=pages;
 })();
 </script>
