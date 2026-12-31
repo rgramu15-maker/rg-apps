@@ -724,7 +724,9 @@ const loanDatePicker=new RGCalendar({container:'#loanIssueCalendar',mode:'BS',la
  apply();
 })();
 </script><script>
-/* Maintain a separate input snapshot for every calculator mode. */
+/* Keep calculator inputs isolated by calculator, even though legacy calculation
+   functions share one DOM form. Save every edit immediately and restore only the
+   active calculator's own fields when its page is opened. */
 (function(){
  const fieldsByMode={
   simple:['principal','rate'],
@@ -734,9 +736,30 @@ const loanDatePicker=new RGCalendar({container:'#loanIssueCalendar',mode:'BS',la
  };
  const state={simple:{},compound:{},emi:{},loan:{}};
  const el=id=>document.getElementById(id);
- function save(mode){(fieldsByMode[mode]||[]).forEach(id=>{const node=el(id);if(node)state[mode][id]=node.value})}
- function restore(mode){(fieldsByMode[mode]||[]).forEach(id=>{const node=el(id);if(node)node.value=Object.prototype.hasOwnProperty.call(state[mode],id)?state[mode][id]:''})}
- window.__rgCalculatorInputState={save,restore};
+ function save(mode){
+  if(!state[mode])return;
+  (fieldsByMode[mode]||[]).forEach(id=>{const node=el(id);if(node)state[mode][id]=node.value});
+ }
+ function restore(mode){
+  if(!state[mode])return;
+  (fieldsByMode[mode]||[]).forEach(id=>{
+   const node=el(id);
+   if(node)node.value=Object.prototype.hasOwnProperty.call(state[mode],id)?state[mode][id]:'';
+  });
+  if(mode==='loan'&&typeof syncInterestScheduleFields==='function')syncInterestScheduleFields();
+ }
+ window.__rgCalculatorInputState={save,restore,state};
+ const form=el('calculatorFields');
+ if(form){
+  const remember=e=>{
+   const node=e.target;
+   if(!node||!node.id)return;
+   const mode=({simple:'simple',compound:'compound',emi:'emi',loan:'loan'})[active];
+   if(mode&&(fieldsByMode[mode]||[]).includes(node.id))save(mode);
+  };
+  form.addEventListener('input',remember,true);
+  form.addEventListener('change',remember,true);
+ }
  save('simple');
 })();</script>
 
