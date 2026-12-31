@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#e8f5e9"><meta name="description" content="RG Interest Calculator — simple interest, compound interest, EMI and loan calculations."><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><title>RG Interest Calculator</title><link rel="stylesheet" href="./rg-calendar.css">
 <style>
-:root{--green:#16834b;--deep:#075b35;--lime:#b9e6c8;--bg:#f4f7fb;--ink:#182230;--muted:#667085;--line:#e4eaf2;--white:#fff;--shadow:0 5px 18px #102a1810}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}button,input,select{font:inherit}button{cursor:pointer}.top{background:#fff;color:var(--ink);padding:14px max(18px,calc((100vw - 1180px)/2));display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}.logo{width:46px;height:46px;object-fit:contain;border-radius:0;background:transparent;flex:0 0 46px}.brand{min-width:0}.brand h1{font-size:19px;line-height:1.2;margin:0;color:var(--ink);font-weight:800}.brand p{margin:3px 0 0;font-size:12px;color:var(--muted);opacity:1}.wrap{max-width:1180px;margin:22px auto;padding:0 16px}.intro{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:17px}.intro h2{font-size:23px;margin:0}.intro p{color:var(--muted);margin:3px 0 0}.actions{display:flex;gap:8px}.btn{border:1px solid var(--line);border-radius:10px;padding:9px 13px;background:#fff;color:var(--deep);font-weight:650}.btn.primary{background:var(--green);border-color:var(--green);color:#fff}.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:17px}.nav,.panel,.result{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}.nav{padding:12px;height:max-content;position:sticky;top:12px}.nav button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;text-align:left;padding:12px;border-radius:10px;color:#43564a;font-weight:650;margin:2px 0}.nav button.active{background:#e7f6ed;color:var(--deep)}.nav .ico{width:23px;text-align:center;font-size:18px}.content{min-width:0}.panel{padding:20px}.panel h3{margin:0 0 4px;font-size:18px}.hint{margin:0 0 18px;color:var(--muted);font-size:13px}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.field label{display:block;font-weight:650;font-size:13px;margin-bottom:6px}.field input,.field select{width:100%;height:44px;border:1px solid #d7e3d8;border-radius:9px;padding:0 12px;background:#fff;color:var(--ink);outline:none}.field input:focus,.field select:focus{border-color:#3aab5b;box-shadow:0 0 0 3px #31a65319}.full{grid-column:1/-1}.calcrow{display:flex;gap:10px;margin-top:18px}.calcrow .btn{min-width:120px}.results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}.result{padding:14px}.result small{display:block;color:var(--muted);font-size:12px}.result strong{display:block;font-size:clamp(17px,2.5vw,23px);margin-top:4px;overflow-wrap:anywhere}.result.total{background:#e7f6ed;border-color:#b9e4c8}.formula{font-size:12px;color:var(--muted);margin-top:14px;padding:11px 13px;background:#f7faf7;border-radius:9px}.hidden{display:none!important}.foot{text-align:center;color:#849187;font-size:12px;padding:22px}.period-note{font-size:12px;color:var(--muted);margin-top:7px}.table-scroll{overflow-x:auto;margin-top:10px}#loanTable{width:100%;border-collapse:collapse;min-width:680px;font-size:13px}#loanTable th,#loanTable td{border:1px solid var(--line);padding:9px 10px;text-align:right;white-space:nowrap}#loanTable th{background:#e7f6ed;color:var(--deep);font-size:11px}#loanTable th:first-child,#loanTable td:first-child{text-align:center}#loanTable tbody tr:nth-child(even){background:#fafcfb}#loanSummary{margin-top:12px}.mobile-tabs{display:none}@media(max-width:760px){.wrap{margin:16px auto;padding:0 12px}.intro{align-items:start;flex-direction:column}.layout{display:block}.nav{display:none}.mobile-tabs{display:flex;overflow:auto;gap:6px;padding:7px;margin:0 0 12px;position:sticky;top:0;z-index:5}.mobile-tabs button{white-space:nowrap;border:0;border-radius:9px;padding:9px 11px;background:#f3f8f3;color:#48604d;font-weight:650}.mobile-tabs button.active{background:#ddf2df;color:var(--deep)}.panel{padding:16px}.results{grid-template-columns:1fr 1fr}.top{padding:12px 14px}.logo{width:46px;height:46px}.brand h1{font-size:17px}}@media(max-width:420px){.fields{grid-template-columns:1fr}.results{grid-template-columns:1fr 1fr}.result{padding:11px}.calcrow .btn{flex:1}.actions{width:100%}.actions button{flex:1}}@media print{body{background:#fff}.top{background:#fff;color:#111;box-shadow:none;border-bottom:1px solid #aaa}.wrap{margin:10px auto}.nav,.mobile-tabs,.actions,.calcrow{display:none!important}.layout{display:block}.table-scroll{overflow:visible}#loanTable{min-width:0;font-size:10px}#loanTable th,#loanTable td{padding:5px 3px;white-space:normal}.panel,.result{box-shadow:none;break-inside:avoid}.foot{display:none}}
+:root{--green:#16834b;--deep:#075b35;--lime:#b9e6c8;--bg:#f4f7fb;--ink:#182230;--muted:#667085;--line:#e4eaf2;--white:#fff;--shadow:0 5px 18px #102a1810}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}button,input,select{font:inherit}button{cursor:pointer}.top{background:#fff;color:var(--ink);padding:14px max(18px,calc((100vw - 1180px)/2));display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}.logo{width:46px;height:46px;object-fit:contain;border-radius:0;background:transparent;flex:0 0 46px}.brand{min-width:0}.brand h1{font-size:19px;line-height:1.2;margin:0;color:var(--ink);font-weight:800}.brand p{margin:3px 0 0;font-size:12px;color:var(--muted);opacity:1}.wrap{max-width:1180px;margin:22px auto;padding:0 16px}.intro{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:17px}.intro h2{font-size:23px;margin:0}.intro p{color:var(--muted);margin:3px 0 0}.actions{display:flex;gap:8px}.btn{border:1px solid var(--line);border-radius:10px;padding:9px 13px;background:#fff;color:var(--deep);font-weight:650}.btn.primary{background:var(--green);border-color:var(--green);color:#fff}.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:17px}.nav,.panel,.result{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}.nav{padding:12px;height:max-content;position:sticky;top:12px}.nav button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;text-align:left;padding:12px;border-radius:10px;color:#43564a;font-weight:650;margin:2px 0}.nav button.active{background:#e7f6ed;color:var(--deep)}.nav .ico{width:23px;text-align:center;font-size:18px}.content{min-width:0}.panel{padding:20px}.panel h3{margin:0 0 4px;font-size:18px}.hint{margin:0 0 18px;color:var(--muted);font-size:13px}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.field label{display:block;font-weight:650;font-size:13px;margin-bottom:6px}.field input,.field select{width:100%;height:44px;border:1px solid #d7e3d8;border-radius:9px;padding:0 12px;background:#fff;color:var(--ink);outline:none}.field input:focus,.field select:focus{border-color:#3aab5b;box-shadow:0 0 0 3px #31a65319}.full{grid-column:1/-1}.calcrow{display:flex;gap:10px;margin-top:18px}.calcrow .btn{min-width:120px}.results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}.result{padding:14px}.result small{display:block;color:var(--muted);font-size:12px}.result strong{display:block;font-size:clamp(17px,2.5vw,23px);margin-top:4px;overflow-wrap:anywhere}.result.total{background:#e7f6ed;border-color:#b9e4c8}.formula{font-size:12px;color:var(--muted);margin-top:14px;padding:11px 13px;background:#f7faf7;border-radius:9px}.hidden{display:none!important}.foot{text-align:center;color:#849187;font-size:12px;padding:22px}.period-note{font-size:12px;color:var(--muted);margin-top:7px}.table-scroll{overflow-x:auto;margin-top:10px}[data-original-id="loanTable"]{width:100%;border-collapse:collapse;min-width:680px;font-size:13px}[data-original-id="loanTable"] th,[data-original-id="loanTable"] td{border:1px solid var(--line);padding:9px 10px;text-align:right;white-space:nowrap}[data-original-id="loanTable"] th{background:#e7f6ed;color:var(--deep);font-size:11px}[data-original-id="loanTable"] th:first-child,[data-original-id="loanTable"] td:first-child{text-align:center}[data-original-id="loanTable"] tbody tr:nth-child(even){background:#fafcfb}[data-original-id="loanSummary"]{margin-top:12px}.mobile-tabs{display:none}@media(max-width:760px){.wrap{margin:16px auto;padding:0 12px}.intro{align-items:start;flex-direction:column}.layout{display:block}.nav{display:none}.mobile-tabs{display:flex;overflow:auto;gap:6px;padding:7px;margin:0 0 12px;position:sticky;top:0;z-index:5}.mobile-tabs button{white-space:nowrap;border:0;border-radius:9px;padding:9px 11px;background:#f3f8f3;color:#48604d;font-weight:650}.mobile-tabs button.active{background:#ddf2df;color:var(--deep)}.panel{padding:16px}.results{grid-template-columns:1fr 1fr}.top{padding:12px 14px}.logo{width:46px;height:46px}.brand h1{font-size:17px}}@media(max-width:420px){.fields{grid-template-columns:1fr}.results{grid-template-columns:1fr 1fr}.result{padding:11px}.calcrow .btn{flex:1}.actions{width:100%}.actions button{flex:1}}@media print{body{background:#fff}.top{background:#fff;color:#111;box-shadow:none;border-bottom:1px solid #aaa}.wrap{margin:10px auto}.nav,.mobile-tabs,.actions,.calcrow{display:none!important}.layout{display:block}.table-scroll{overflow:visible}[data-original-id="loanTable"]{min-width:0;font-size:10px}[data-original-id="loanTable"] th,[data-original-id="loanTable"] td{padding:5px 3px;white-space:normal}.panel,.result{box-shadow:none;break-inside:avoid}.foot{display:none}}
 /* RG Apps shared UI standard */
 :root{--green:#16834b;--deep:#075b35;--lime:#e8f5ed;--bg:#f2f8f3;--ink:#203329;--muted:#68796e;--line:#d4e5d8;--surface:#fff}
 body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans Devanagari",sans-serif}
@@ -16,7 +16,7 @@ body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"
 .field input:focus,.field select:focus,.settings-field select:focus{border-color:#16834b;box-shadow:0 0 0 3px #16834b20;outline:0}
 .btn{min-height:44px;border-radius:10px;padding:10px 16px;font-weight:700}.btn.primary{background:#16834b;border-color:#16834b}
 .result{border-radius:12px;border-color:#dce9df;padding:15px}.result.total{background:#e8f5ed;border-color:#b9dfc4}
-.table-scroll{border:1px solid var(--line);border-radius:12px}#loanTable{margin:0}#loanTable th{background:#e8f5ed;color:#075b35;font-weight:750}#loanTable td{font-variant-numeric:tabular-nums}
+.table-scroll{border:1px solid var(--line);border-radius:12px}[data-original-id="loanTable"]{margin:0}[data-original-id="loanTable"] th{background:#e8f5ed;color:#075b35;font-weight:750}[data-original-id="loanTable"] td{font-variant-numeric:tabular-nums}
 .rg-calendar-host{max-width:100%}
 .toast{position:fixed;left:50%;bottom:24px;z-index:1000;transform:translate(-50%,20px);opacity:0;pointer-events:none;max-width:min(92vw,480px);padding:12px 16px;border:1px solid #c9dfcf;border-radius:12px;background:#fff;color:#173d29;box-shadow:0 8px 26px #10291c24;font-size:14px;font-weight:650;transition:opacity .18s,transform .18s}.toast.show{opacity:1;transform:translate(-50%,0)}
 .standard-dialog{width:min(92vw,480px);max-width:480px;padding:0;border:1px solid #d5e3d8;border-radius:17px;background:#fff;color:var(--ink);box-shadow:0 18px 55px #10291c38}.standard-dialog::backdrop{background:#10291c66;backdrop-filter:blur(2px)}
@@ -42,7 +42,7 @@ html,body{max-width:100%;overflow-x:hidden}
 .content{margin-left:0!important;min-width:0!important}
 .intro{margin:0 0 14px!important}
 .panel{border-radius:14px!important;padding:16px!important;margin-bottom:15px!important}
-#formula{display:none!important}
+[data-original-id="formula"]{display:none!important}
 .greeting-box{display:flex;flex-direction:column;gap:3px;margin:0 0 16px;padding:14px 17px;border:1px solid var(--line);border-radius:13px;background:#fff}
 .greeting-message{font-size:18px;font-weight:800;color:var(--green)}
 .greeting-company{font-size:13px;color:var(--muted)}
@@ -86,7 +86,7 @@ html,body{max-width:100%;overflow-x:hidden}
 .page-heading{margin-bottom:14px}.page-heading h2{margin:0;font-size:23px}.page-heading p{margin:3px 0;color:var(--muted);font-size:13px}
 .action-box,.form-box,.filter-box,.preview-box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 14px;box-shadow:0 3px 14px #163d2408}
 .action-box{display:flex;gap:8px;flex-wrap:wrap}.form-box h3,.filter-box h3,.preview-box h3{margin:0 0 10px;font-size:16px}
-#calculatorPage.wrap{margin:0!important;padding:18px 20px 32px 240px!important}#calculatorPage .intro{margin-top:0}#calculatorPage .intro .actions{padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:none}#calculatorPage .panel{position:relative}#calculatorPage #reportFilterWrap{padding:12px;border:1px solid var(--line);border-radius:11px;background:#fbfdfb}#calculatorPage #loanPreview{padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff}
+#calculatorPage.wrap{margin:0!important;padding:18px 20px 32px 240px!important}#calculatorPage .intro{margin-top:0}#calculatorPage .intro .actions{padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:none}#calculatorPage .panel{position:relative}#calculatorPage [data-original-id="reportFilterWrap"]{padding:12px;border:1px solid var(--line);border-radius:11px;background:#fbfdfb}#calculatorPage [data-original-id="loanPreview"]{padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff}
 #calculatorPage .panel{margin-top:0}
 @media(max-width:900px){.primary-tabs{top:auto;left:0;right:0;bottom:0;width:100%;height:auto;min-height:64px;flex-direction:row;justify-content:space-around;gap:1px;padding:5px 3px calc(5px + env(safe-area-inset-bottom));border:0;border-top:1px solid var(--line);box-shadow:0 -2px 10px #14233a10}.primary-tab{flex:1;min-width:0;min-height:52px;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 2px;text-align:center;font-size:10px}.primary-tab span{display:block;font-size:10px}.shared-greeting{margin:86px 10px 0}.page-panel{padding:0 10px 20px;margin:12px 10px}.settings-menu{top:78px;right:8px}#calculatorPage.wrap{padding:13px 13px calc(100px + env(safe-area-inset-bottom))!important}#nav{display:flex!important;overflow-x:auto!important;flex-wrap:nowrap!important;justify-content:flex-start!important}#nav button{flex:0 0 auto!important}.mobile-tabs{display:none!important}}
 
@@ -94,9 +94,9 @@ html,body{max-width:100%;overflow-x:hidden}
 #calculatorActionBox{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 14px;padding:12px 14px;background:#fff;border:1px solid var(--line);border-radius:13px;box-shadow:0 3px 12px #163d2408}
 #calculatorActionBox.hidden{display:none!important}
 #layout.report-mode #nav,#layout.report-mode #mobileTabs{display:none!important}
-#layout.report-mode .panel>h3,#layout.report-mode .panel>.hint,#layout.report-mode #calculatorFields,#layout.report-mode #loanProfileActions,#layout.report-mode .panel>.results,#layout.report-mode #formula,#layout.report-mode .period-note{display:none!important}
-#layout.report-mode #reportFilterWrap{display:block!important;margin:0 0 14px!important}
-#layout.report-mode #loanPreview{display:block!important;margin-top:0!important}
+#layout.report-mode .panel>h3,#layout.report-mode .panel>.hint,#layout.report-mode [data-original-id="calculatorFields"],#layout.report-mode [data-original-id="loanProfileActions"],#layout.report-mode .panel>.results,#layout.report-mode [data-original-id="formula"],#layout.report-mode .period-note{display:none!important}
+#layout.report-mode [data-original-id="reportFilterWrap"]{display:block!important;margin:0 0 14px!important}
+#layout.report-mode [data-original-id="loanPreview"]{display:block!important;margin-top:0!important}
 @media(max-width:900px){#calculatorActionBox{margin-bottom:12px;padding:10px}}
 
 /* Ensure the submenu's display rule never overrides its closed state */
@@ -129,8 +129,8 @@ html,body{max-width:100%;overflow-x:hidden}
 
 
 /* Keep repayment summary values available internally for calculations, but hide the six summary cards from the Reports tab. */
-#layout.loan-calculator-mode #loanSummary,
-#layout.report-mode #loanSummary{display:none!important}
+#layout.loan-calculator-mode [data-original-id="loanSummary"],
+#layout.report-mode [data-original-id="loanSummary"]{display:none!important}
 /* Navigation visual standard: neutral by default, green only when selected */
 .primary-tabs,.primary-tab,.primary-tab.active,
 #primaryTabs>.primary-tab,#primaryTabs>.primary-tab.active{
@@ -228,18 +228,18 @@ html,body{max-width:100%;overflow-x:hidden}
 }
 
 /* All calculator modes: separate input and result cards. */
-#calculatorFormPanel{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
-#calculatorInputCard,#calculatorResultCard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 3px 14px #163d2408;margin:0 0 14px}
-#calculatorResultCard{min-height:72px}
-#calculatorResultCard #results{margin-top:0}
-#calculatorResultCard #simpleInterestBreakdown{margin-top:12px}
-#calculatorResultCard #loanPreview{margin-top:12px}
-@media(max-width:600px){#calculatorInputCard,#calculatorResultCard{padding:14px}}
+[data-original-id="calculatorFormPanel"]{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+[data-original-id="calculatorInputCard"],[data-original-id="calculatorResultCard"]{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 3px 14px #163d2408;margin:0 0 14px}
+[data-original-id="calculatorResultCard"]{min-height:72px}
+[data-original-id="calculatorResultCard"] [data-original-id="results"]{margin-top:0}
+[data-original-id="calculatorResultCard"] [data-original-id="simpleInterestBreakdown"]{margin-top:12px}
+[data-original-id="calculatorResultCard"] [data-original-id="loanPreview"]{margin-top:12px}
+@media(max-width:600px){[data-original-id="calculatorInputCard"],[data-original-id="calculatorResultCard"]{padding:14px}}
 /* Simple Interest: keep inputs and action buttons together, with results in a separate card. */
-#calculatorFormPanel.simple-input-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 3px 14px #163d2408}
-#simpleInterestBreakdown.simple-result-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 3px 14px #163d2408;margin-top:14px}
-#simpleInterestBreakdown.simple-result-card .simple-period-card{background:#f8fbf8;border:1px solid var(--line);border-radius:10px}
-@media(max-width:600px){#calculatorFormPanel.simple-input-card{padding:14px}#simpleInterestBreakdown.simple-result-card{padding:12px}}
+[data-original-id="calculatorFormPanel"].simple-input-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 3px 14px #163d2408}
+[data-original-id="simpleInterestBreakdown"].simple-result-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 3px 14px #163d2408;margin-top:14px}
+[data-original-id="simpleInterestBreakdown"].simple-result-card .simple-period-card{background:#f8fbf8;border:1px solid var(--line);border-radius:10px}
+@media(max-width:600px){[data-original-id="calculatorFormPanel"].simple-input-card{padding:14px}[data-original-id="simpleInterestBreakdown"].simple-result-card{padding:12px}}
 /* Simple interest period-wise principal, interest and total breakdown */
 .simple-period-card{display:flex;flex-direction:column;gap:8px}.simple-period-title{font-size:16px!important;color:var(--deep)}.simple-period-line{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:6px;border-top:1px solid var(--line)}.simple-period-line small{color:var(--muted);font-size:12px}.simple-period-line strong{font-size:14px!important;margin:0!important;text-align:right}
 
@@ -251,16 +251,16 @@ html,body{max-width:100%;overflow-x:hidden}
 #calculatorPage .action-box,#calculatorPage .form-box,#calculatorPage .filter-box,#calculatorPage .preview-box{margin-bottom:14px}
 #calculatorPage .calculator-form-box{margin-top:0}
 /* EMI calculator: requested field order and controls */
-#layout.emi-mode #calculatorFields{display:flex;flex-wrap:wrap;align-items:flex-start}
-#layout.emi-mode #calculatorFields>.field{flex:1 1 calc(50% - 8px);min-width:0}
-#layout.emi-mode #calculatorFields>.field:has(>#principal){order:1}
-#layout.emi-mode #calculatorFields>#downPaymentWrap{order:2}
-#layout.emi-mode #calculatorFields>#emiFrequencyWrap{order:3}
-#layout.emi-mode #calculatorFields>#durationWrap{order:4}
-#layout.emi-mode #calculatorFields>.field:has(>#rate){order:5}
-@media(max-width:430px){#layout.emi-mode #calculatorFields>.field{flex-basis:100%}}
+#layout.emi-mode [data-original-id="calculatorFields"]{display:flex;flex-wrap:wrap;align-items:flex-start}
+#layout.emi-mode [data-original-id="calculatorFields"]>.field{flex:1 1 calc(50% - 8px);min-width:0}
+#layout.emi-mode [data-original-id="calculatorFields"]>.field:has(>[data-original-id="principal"]){order:1}
+#layout.emi-mode [data-original-id="calculatorFields"]>[data-original-id="downPaymentWrap"]{order:2}
+#layout.emi-mode [data-original-id="calculatorFields"]>[data-original-id="emiFrequencyWrap"]{order:3}
+#layout.emi-mode [data-original-id="calculatorFields"]>[data-original-id="durationWrap"]{order:4}
+#layout.emi-mode [data-original-id="calculatorFields"]>.field:has(>[data-original-id="rate"]){order:5}
+@media(max-width:430px){#layout.emi-mode [data-original-id="calculatorFields"]>.field{flex-basis:100%}}
 
-#layout.emi-mode #principalResult{order:1}#layout.emi-mode #emiResult{order:2}#layout.emi-mode .result:has(>#interestOut){order:3}#layout.emi-mode .result:has(>#totalOut){order:4}
+#layout.emi-mode [data-original-id="principalResult"]{order:1}#layout.emi-mode [data-original-id="emiResult"]{order:2}#layout.emi-mode .result:has(>[data-original-id="interestOut"]){order:3}#layout.emi-mode .result:has(>[data-original-id="totalOut"]){order:4}
 
 /* Mobile Settings submenu: vertical list above the bottom navigation */
 @media(max-width:900px){
@@ -283,10 +283,10 @@ html,body{max-width:100%;overflow-x:hidden}
 
 /* Dedicated Reports and Loan Profile pages */
 #reportsPage,#loanProfilesPage{max-width:1180px;margin:18px 18px 18px 240px;padding:0 0 24px}
-#reportsPage #loanPreview{display:block!important}
-#reportsPage #reportFilterWrap{display:block!important;margin:0 0 14px!important;padding:14px!important;background:#fff!important;border:1px solid var(--line)!important;border-radius:12px!important}
-#loanProfilesPage #loanProfileFilterBox,#loanProfilesPage #loanProfilePreview{display:block!important}
-#loanProfilesPage #calculatorFormPanel{margin:0 0 14px}
+#reportsPage [data-original-id="loanPreview"]{display:block!important}
+#reportsPage [data-original-id="reportFilterWrap"]{display:block!important;margin:0 0 14px!important;padding:14px!important;background:#fff!important;border:1px solid var(--line)!important;border-radius:12px!important}
+#loanProfilesPage [data-original-id="loanProfileFilterBox"],#loanProfilesPage [data-original-id="loanProfilePreview"]{display:block!important}
+#loanProfilesPage [data-original-id="calculatorFormPanel"]{margin:0 0 14px}
 @media(max-width:900px){#reportsPage,#loanProfilesPage{margin:12px 10px 90px;padding:0 10px 20px}}
 
 /* Print exactly one preview table; never print the surrounding page or preview box. */
@@ -300,57 +300,57 @@ html,body{max-width:100%;overflow-x:hidden}
 }
 
 /* Loan Profile management */
-#loanProfileSearch{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:#fff;color:var(--ink)}
-#loanProfileTable{width:100%;min-width:760px;border-collapse:collapse;font-size:13px}#loanProfileTable th,#loanProfileTable td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}#loanProfileTable th{background:#e8f5ed;color:#075b35;font-weight:750}#loanProfileTable td:nth-child(3),#loanProfileTable td:nth-child(4){text-align:right;font-variant-numeric:tabular-nums}
+[data-original-id="loanProfileSearch"]{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:#fff;color:var(--ink)}
+[data-original-id="loanProfileTable"]{width:100%;min-width:760px;border-collapse:collapse;font-size:13px}[data-original-id="loanProfileTable"] th,[data-original-id="loanProfileTable"] td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}[data-original-id="loanProfileTable"] th{background:#e8f5ed;color:#075b35;font-weight:750}[data-original-id="loanProfileTable"] td:nth-child(3),[data-original-id="loanProfileTable"] td:nth-child(4){text-align:right;font-variant-numeric:tabular-nums}
 .profile-row-menu{position:relative;display:inline-block}.profile-row-menu summary{list-style:none;cursor:pointer;width:34px;height:34px;display:grid;place-items:center;border:0!important;border-radius:8px;font-size:22px;line-height:1;background:transparent!important;box-shadow:none!important;outline:0!important}.profile-row-menu summary:hover,.profile-row-menu summary:focus,.profile-row-menu summary:active{border:0!important;background:transparent!important;box-shadow:none!important;outline:0!important}.profile-row-menu summary::-webkit-details-marker{display:none}.profile-menu-items{position:absolute;right:0;top:38px;z-index:20;min-width:112px;padding:5px;background:#fff;border:1px solid var(--line);border-radius:9px;box-shadow:0 7px 20px #10291c20}.profile-menu-items button{display:block;width:100%;padding:8px 10px;border:0;border-radius:6px;background:#fff;text-align:left;color:var(--ink);font-size:13px}.profile-menu-items button:hover{background:#e8f5ed}.loan-profile-fab{position:fixed;right:22px;bottom:24px;z-index:99999;width:58px;height:58px;border:0;border-radius:50%;background:var(--green);color:#fff;font-size:34px;line-height:1;box-shadow:0 5px 18px #123b2450;pointer-events:auto;touch-action:manipulation}.loan-profile-fab.hidden{display:none!important}
 @media(max-width:900px){.loan-profile-fab{right:16px;bottom:calc(78px + env(safe-area-inset-bottom));width:54px;height:54px}}
-@media print{#loanProfilePreview{display:block!important}#loanProfileTable{min-width:0!important;width:100%!important;font-size:10px}#loanProfileTable th,#loanProfileTable td{white-space:normal!important;padding:5px 4px!important}.profile-row-menu summary{display:none!important}}
+@media print{[data-original-id="loanProfilePreview"]{display:block!important}[data-original-id="loanProfileTable"]{min-width:0!important;width:100%!important;font-size:10px}[data-original-id="loanProfileTable"] th,[data-original-id="loanProfileTable"] td{white-space:normal!important;padding:5px 4px!important}.profile-row-menu summary{display:none!important}}
 
 /* Preview boxes use their natural content height without reserved extra rows. */
-.preview-box,#results,#simpleInterestBreakdown,#loanPreview{min-height:0;padding-bottom:16px}
-@media print{.preview-box,#results,#simpleInterestBreakdown,#loanPreview{min-height:0!important;padding-bottom:10px!important}}
+.preview-box,[data-original-id="results"],[data-original-id="simpleInterestBreakdown"],[data-original-id="loanPreview"]{min-height:0;padding-bottom:16px}
+@media print{.preview-box,[data-original-id="results"],[data-original-id="simpleInterestBreakdown"],[data-original-id="loanPreview"]{min-height:0!important;padding-bottom:10px!important}}
 
 /* Loan Profile-only sections must stay hidden on every other page, regardless of shared box display rules. */
-#loanProfileFilterBox.hidden,#loanProfilePreview.hidden{display:none!important}
+[data-original-id="loanProfileFilterBox"].hidden,[data-original-id="loanProfilePreview"].hidden{display:none!important}
 
 
 /* Keep the schedule total as the final row of the preview/report table. */
-#loanTable tfoot th{font-weight:800;background:#edf7f0;border-top:2px solid var(--green);padding:10px 8px;text-align:right;white-space:nowrap}
-#loanTable tfoot th:first-child{text-align:left}
+[data-original-id="loanTable"] tfoot th{font-weight:800;background:#edf7f0;border-top:2px solid var(--green);padding:10px 8px;text-align:right;white-space:nowrap}
+[data-original-id="loanTable"] tfoot th:first-child{text-align:left}
 /* Loan Calculator table headings: wrap long labels to two lines and left-align. */
-#loanTable{width:100%;min-width:560px;table-layout:fixed}
-#loanTable th{white-space:normal!important;text-align:left!important;vertical-align:middle;line-height:1.3;padding:10px 8px}
-#loanTable th:first-child{text-align:left!important;width:9%}
-#loanTable th:nth-child(2){width:19%}
-#loanTable th:nth-child(3){width:27%}
-#loanTable th:nth-child(4){width:19%}
-#loanTable th:nth-child(5){width:26%}
+[data-original-id="loanTable"]{width:100%;min-width:560px;table-layout:fixed}
+[data-original-id="loanTable"] th{white-space:normal!important;text-align:left!important;vertical-align:middle;line-height:1.3;padding:10px 8px}
+[data-original-id="loanTable"] th:first-child{text-align:left!important;width:9%}
+[data-original-id="loanTable"] th:nth-child(2){width:19%}
+[data-original-id="loanTable"] th:nth-child(3){width:27%}
+[data-original-id="loanTable"] th:nth-child(4){width:19%}
+[data-original-id="loanTable"] th:nth-child(5){width:26%}
 
 /* Keep Miti and Date in Reports only; Loan Calculator preview remains five columns. */
-#layout:not(.report-mode) #loanTable th:nth-child(2),#layout:not(.report-mode) #loanTable td:nth-child(2),#layout:not(.report-mode) #loanTable th:nth-child(3),#layout:not(.report-mode) #loanTable td:nth-child(3){display:none!important}
-#layout.report-mode #loanTable{min-width:900px}
-#layout.report-mode #loanTable th:nth-child(1){width:6%;text-align:center}
-#layout.report-mode #loanTable th:nth-child(2){width:13%}
-#layout.report-mode #loanTable th:nth-child(3){width:14%}
-#layout.report-mode #loanTable th:nth-child(4){width:15%}
-#layout.report-mode #loanTable th:nth-child(5){width:19%}
-#layout.report-mode #loanTable th:nth-child(6){width:15%}
-#layout.report-mode #loanTable th:nth-child(7){width:18%}
+#layout:not(.report-mode) [data-original-id="loanTable"] th:nth-child(2),#layout:not(.report-mode) [data-original-id="loanTable"] td:nth-child(2),#layout:not(.report-mode) [data-original-id="loanTable"] th:nth-child(3),#layout:not(.report-mode) [data-original-id="loanTable"] td:nth-child(3){display:none!important}
+#layout.report-mode [data-original-id="loanTable"]{min-width:900px}
+#layout.report-mode [data-original-id="loanTable"] th:nth-child(1){width:6%;text-align:center}
+#layout.report-mode [data-original-id="loanTable"] th:nth-child(2){width:13%}
+#layout.report-mode [data-original-id="loanTable"] th:nth-child(3){width:14%}
+#layout.report-mode [data-original-id="loanTable"] th:nth-child(4){width:15%}
+#layout.report-mode [data-original-id="loanTable"] th:nth-child(5){width:19%}
+#layout.report-mode [data-original-id="loanTable"] th:nth-child(6){width:15%}
+#layout.report-mode [data-original-id="loanTable"] th:nth-child(7){width:18%}
 
 /* EMI result cards follow the requested reading order. */
-#layout.emi-mode #emiTenderResult{order:1}
-#layout.emi-mode #payableResult{order:2}
-#layout.emi-mode #principalResult{order:3}
-#layout.emi-mode #periodResult{order:4}
-#layout.emi-mode #emiResult{order:5}
-#layout.emi-mode #emiInterestResult{order:6}
+#layout.emi-mode [data-original-id="emiTenderResult"]{order:1}
+#layout.emi-mode [data-original-id="payableResult"]{order:2}
+#layout.emi-mode [data-original-id="principalResult"]{order:3}
+#layout.emi-mode [data-original-id="periodResult"]{order:4}
+#layout.emi-mode [data-original-id="emiResult"]{order:5}
+#layout.emi-mode [data-original-id="emiInterestResult"]{order:6}
 /* Flatten wrapper surfaces so cards do not look nested inside another card. */
-#calculatorFormPanel.simple-input-card{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important}
-#simpleInterestBreakdown.simple-result-card{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;margin-top:14px}
-#calculatorResultCard #loanPreview{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important}
+[data-original-id="calculatorFormPanel"].simple-input-card{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important}
+[data-original-id="simpleInterestBreakdown"].simple-result-card{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;margin-top:14px}
+[data-original-id="calculatorResultCard"] [data-original-id="loanPreview"]{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important}
 .form-box>.results>.result{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
 /* Report profile search: keep the input, remove its extra nested card frame. */
-#calculatorPage #reportFilterWrap{padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+#calculatorPage [data-original-id="reportFilterWrap"]{padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
 </style></head><body>
 <header class="top"><img class="logo" src="icon-192.png" alt="RG logo"><div class="brand"><h1>RG Interest Calculator</h1></div><button class="header-settings" id="settingsOpen" type="button" aria-label="Settings" title="Settings">⚙</button></header><nav class="primary-tabs" id="primaryTabs" aria-label="Main navigation"><button class="primary-tab active" data-page="home">⌂ <span>Main Page</span></button><button class="primary-tab" data-page="calculator">▦ <span>Calculator</span></button><button class="primary-tab" data-page="reports">▤ <span>Reports</span></button><button class="primary-tab" data-page="settings">⚙ <span>Settings</span></button><div class="settings-menu settings-submenu hidden" id="settingsMenu"><button data-menu="language">Language</button><button data-menu="loanProfile">Loan Profile</button><button data-menu="backup">Backup</button><button data-menu="backupFolder">Backup Folder Setting</button><button data-menu="restore">Restore</button><button data-menu="about">About Us</button><button data-menu="logout">Log Out</button></div></nav>
 <section class="greeting-box shared-greeting"><div class="greeting-message" id="rgGreetingText">👋 शुभ प्रभात · Good Morning</div><div class="greeting-welcome">🙏 Welcome To RG Interest Calculator 🙏</div><div class="greeting-datetime"><span>Miti: <b id="rgGreetingMiti">—</b></span><span>Date: <b id="rgGreetingDate">—</b></span><span>Weekday: <b id="rgGreetingWeekday">—</b></span><span>Time: <b id="rgGreetingTime">—</b></span></div></section><section class="page-panel" id="homePage"><div class="page-heading"><h2>Main Page</h2><p>RG Interest Calculator overview</p></div><div class="action-box rg-shared-actions"><button class="btn" data-page-print>⎙ Print</button><button class="btn" data-xlsx-export>⇧ Export Excel</button><button class="btn" data-xlsx-import>⇩ Import Excel</button></div><div class="form-box"><h3>Loan Overview</h3><p class="hint">Your saved loan profiles will appear here.</p><div class="results"><div class="result"><small>Loan Profiles</small><strong id="homeLoanCount">0</strong></div></div></div><div class="filter-box"><h3>Quick Access</h3><div class="quick-access-links"><a href="#" class="quick-access-link" data-goto="calculator">Open Calculator</a><a href="#" class="quick-access-link" data-goto="reports">View Reports</a></div></div></section><section class="page-panel hidden" id="aboutPage"><div class="page-heading"><h2>About Us</h2><p>RG Apps · Smart • Simple • Accurate</p></div><div class="action-box rg-shared-actions"><button class="btn" data-page-print>⎙ Print</button><button class="btn" data-xlsx-export>⇧ Export Excel</button><button class="btn" data-xlsx-import>⇩ Import Excel</button></div><div class="form-box"><div class="about-brand"><img src="icon-192.png" alt="RG logo"><div><strong>RG Interest Calculator</strong><span>Version 1.0</span></div></div><p>Simple interest, compound interest, EMI and loan repayment calculations in one place.</p><p>Part of the RG Apps family, with a consistent interface, responsive layout and Nepali BS / Gregorian AD date support.</p></div></section><main class="wrap hidden" id="calculatorPage"><div class="intro"><div><h2 id="activePageTitle">Simple Interest</h2></div></div><section class="action-box" id="calculatorActionBox" aria-label="Action Box"><button class="btn" id="printTop">⎙ Print</button><button class="btn" data-xlsx-export>⇧ Export Excel</button><button class="btn" data-xlsx-import>⇩ Import Excel</button></section>
@@ -425,15 +425,26 @@ document.getElementById('saveSettings').addEventListener('click',()=>{const lang
  simple.dataset.calculatorDom='simple';
  original.replaceWith(simple);simple.appendChild(original);
  const pages={simple};
- const mark=page=>page.querySelectorAll('[id]').forEach(el=>el.dataset.originalId=el.id);
- mark(simple);
+ const mark=(page,mode)=>{
+  page.querySelectorAll('[id]').forEach(el=>{
+   const originalId=el.id;el.dataset.originalId=originalId;
+   if(mode!=='simple')el.id=originalId+'__'+mode;
+  });
+  if(mode!=='simple')page.querySelectorAll('[for],[list],[aria-controls],[aria-labelledby],[aria-describedby],[aria-owns]').forEach(el=>{
+   ['for','list','aria-controls','aria-labelledby','aria-describedby','aria-owns'].forEach(attr=>{
+    const value=el.getAttribute(attr);if(!value)return;
+    el.setAttribute(attr,value.split(/\s+/).map(id=>id+'__'+mode).join(' '));
+   });
+  });
+ };
+ mark(simple,'simple');
  ['compound','emi','loan'].forEach(mode=>{
   const page=document.createElement('section');
   page.className='calculator-dom-page hidden';
   page.dataset.calculatorDom=mode;
   page.appendChild(original.cloneNode(true));
   content.appendChild(page);
-  mark(page);pages[mode]=page;
+  mark(page,mode);pages[mode]=page;
  });
  const loanCalendar=pages.simple.querySelector('#loanIssueCalendar');
  const loanCalendarCopy=pages.loan.querySelector('#loanIssueCalendar');
@@ -617,7 +628,7 @@ document.addEventListener('keydown',e=>{
  const target=e.target;
  if(!target||!target.matches('input,select,textarea'))return;
  if(target.closest('.search-select,.custom-select,.date-picker-pop,[role="listbox"]'))return;
- const group=target.closest('#calculatorFields,.loan-profile-form,.profile-form,.settings-form');
+ const group=target.closest('[data-original-id="calculatorFields"],.loan-profile-form,.profile-form,.settings-form');
  if(!group)return;
  e.preventDefault();e.stopImmediatePropagation();
  const fields=[...group.querySelectorAll('input:not([type="hidden"]):not([disabled]),select:not([disabled]),textarea:not([disabled])')]
