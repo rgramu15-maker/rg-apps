@@ -289,14 +289,38 @@ html,body{max-width:100%;overflow-x:hidden}
 #loanProfilesPage [data-original-id="calculatorFormPanel"]{margin:0 0 14px}
 @media(max-width:900px){#reportsPage,#loanProfilesPage{margin:12px 10px 90px;padding:0 10px 20px}}
 
-/* Print exactly one preview table; never print the surrounding page or preview box. */
+/* Report print follows the repository Print sample: report heading, loan details,
+   compact totals, then a continuous multi-page repayment table. */
+.rg-report-print-header{display:none}
 @media print{
+ @page{size:Letter portrait;margin:12mm}
  body.rg-print-preview>*{visibility:hidden!important}
- body.rg-print-preview .rg-print-target,
- body.rg-print-preview .rg-print-target *{visibility:visible!important}
- body.rg-print-preview table.rg-print-target{display:table!important;position:absolute!important;top:0!important;left:0!important;width:100%!important;min-width:0!important;margin:0!important;padding:0!important;background:#fff!important;box-shadow:none!important;border:0!important;border-collapse:collapse!important;table-layout:auto!important;break-inside:auto!important}
+ body.rg-print-preview #reportsPage,
+ body.rg-print-preview #reportsPage .rg-report-print-header,
+ body.rg-print-preview #reportsPage .rg-print-target,
+ body.rg-print-preview #reportsPage .rg-print-target *{visibility:visible!important}
+ body.rg-print-preview #reportsPage{display:block!important;position:absolute!important;top:0!important;left:0!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;background:#fff!important}
+ body.rg-print-preview #reportsPage>.page-heading,
+ body.rg-print-preview #reportsPage>.action-box,
+ body.rg-print-preview #reportsPage #reportsFilterSlot{display:none!important}
+ body.rg-print-preview .rg-report-print-header{display:block!important;margin:0 0 10px!important;color:#111!important;font-family:Arial,sans-serif!important}
+ body.rg-print-preview .rg-report-print-header h1{font-size:16px!important;text-align:center!important;margin:0 0 3px!important}
+ body.rg-print-preview .rg-report-print-header h2{font-size:12px!important;text-align:center!important;margin:0 0 10px!important}
+ body.rg-print-preview .rg-report-print-meta{display:grid!important;grid-template-columns:1fr 1fr!important;gap:4px 18px!important;font-size:9px!important;margin:0 0 8px!important}
+ body.rg-print-preview .rg-report-print-totals{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:8px!important;margin:8px 0!important;padding:6px 0!important;border-top:1px solid #555!important;border-bottom:1px solid #555!important;font-size:9px!important;text-align:right!important}
+ body.rg-print-preview .rg-report-print-totals strong{display:block!important;font-size:10px!important}
+ body.rg-print-preview #reportsPreviewSlot{display:block!important;margin:0!important;padding:0!important}
+ body.rg-print-preview #reportsPreviewSlot [data-original-id="loanPreview"]{display:block!important;margin:0!important;padding:0!important;border:0!important;background:#fff!important}
+ body.rg-print-preview #reportsPreviewSlot .table-scroll{display:block!important;overflow:visible!important;margin:0!important;border:0!important}
+ body.rg-print-preview table.rg-print-target{display:table!important;position:static!important;width:100%!important;min-width:0!important;margin:0!important;padding:0!important;background:#fff!important;box-shadow:none!important;border:0!important;border-collapse:collapse!important;table-layout:auto!important;font-size:8px!important;break-inside:auto!important}
+ body.rg-print-preview table.rg-print-target thead{display:table-header-group!important}
+ body.rg-print-preview table.rg-print-target tfoot{display:table-footer-group!important}
+ body.rg-print-preview table.rg-print-target tr{break-inside:avoid!important;page-break-inside:avoid!important}
  body.rg-print-preview table.rg-print-target th,
- body.rg-print-preview table.rg-print-target td{white-space:normal!important;overflow:visible!important}
+ body.rg-print-preview table.rg-print-target td{white-space:normal!important;overflow:visible!important;padding:4px 3px!important;border:1px solid #777!important;color:#111!important;background:#fff!important}
+ body.rg-print-preview table.rg-print-target th{font-size:8px!important;font-weight:700!important;text-align:center!important}
+ body.rg-print-preview table.rg-print-target td{font-size:8px!important}
+ body.rg-print-preview table.rg-print-target td:first-child{text-align:center!important}
 }
 
 /* Loan Profile management */
@@ -530,7 +554,44 @@ const tbody=$('loanTable').querySelector('tbody');tbody.innerHTML=rows.map(x=>'<
 [['tableTotalPrincipal',p],['tableTotalPrincipalPaid',principalPaid],['tableTotalInterest',totalInterest],['tableTotalPaid',totalPaid]].forEach(([id,v])=>$(id).textContent=money(v));
 [['sumPrincipal',p],['sumPaid',principalPaid],['sumInterest',totalInterest],['sumTotal',totalPaid],['sumBalance',balance]].forEach(([id,v])=>{$(id).textContent=money(v);$(id).dataset.value=String(v)});$('sumCount').textContent=String(rows.length);
 $('formula').textContent='Loan Issued: '+displayDate(start)+' | Maturity: '+displayDate(end)+' | Interest calculated on outstanding principal for actual days (365-day basis).';return true}
-function reset(){hideCalculatedResults();$('profileName').value='';$('principal').value='';$('rate').value='';$('duration').value='';$('downPayment').value='';$('unit').value='years';$('frequency').value='12';$('dayBasis').value='365';$('principalFreq').value='1';$('interestFreq').value='1';$('principalStartMode').value='month';$('interestStartMode').value='month';syncScheduleMonthOptions('principal');syncScheduleMonthOptions('interest');setScheduleMonth('principal','');setScheduleMonth('interest',getScheduleMonth('principal'));$('principalDayMode').value='set';$('principalSetDay').value='1';$('interestScheduleMode').value='same';setScheduleMonth('interest',getScheduleMonth('principal'));$('interestDayMode').value='set';$('interestSetDay').value='1';syncInterestScheduleFields();const pMonthMode=$('principalStartMode').value==='month';$('principalFirstMonthWrap').classList.toggle('hidden',!pMonthMode);$('principalDayModeWrap').classList.toggle('hidden',!pMonthMode);$('principalSetDayWrap').classList.toggle('hidden',!pMonthMode||$('principalDayMode').value!=='set');calculate()}for(const id of ['nav','mobileTabs'])modes.filter(([key])=>['simple','compound','emi','loan'].includes(key)).forEach(([key,ico,name])=>{let b=document.createElement('button');b.dataset.mode=key;b.innerHTML='<span class="ico">'+ico+'</span><span>'+name+'</span>';b.addEventListener('click',()=>{calculatorMenuOpen=false;setMode(key)});$(id).append(b)});const calculatorTab=document.querySelector('.primary-tab[data-page="calculator"]');if(calculatorTab){$('nav').classList.add('calculator-submenu');calculatorTab.after($('nav'))}$('layout')?.after($('mobileTabs'));const runCalculation=()=>{const p=Number($('principal').value),rate=Number($('rate').value),duration=Number($('duration').value);const durationValid=active==='simple'||($('duration').value!==''&&duration>0&&Number.isFinite(duration));const valid=p>0&&Number.isFinite(p)&&$('rate').value!==''&&rate>=0&&Number.isFinite(rate)&&durationValid&&(active!=='emi'||$('downPayment').value===''||(Number($('downPayment').value)>=0&&Number($('downPayment').value)<=100));if(!valid){hideCalculatedResults();return}resultsApproved=true;$('results').classList.remove('hidden');if(active==='simple')$('simpleInterestBreakdown').classList.remove('hidden');calculate()};$('calculate').addEventListener('click',runCalculation);$('simpleCalculate').addEventListener('click',runCalculation);$('compoundCalculate').addEventListener('click',runCalculation);$('compoundClear').addEventListener('click',()=>{['principal','rate','duration'].forEach(id=>$(id).value='');$('frequency').value='12';hideCalculatedResults();$('principal').focus()});$('emiCalculate').addEventListener('click',runCalculation);$('emiClear').addEventListener('click',()=>{['principal','downPayment','duration','rate'].forEach(id=>$(id).value='');$('emiFrequency').value='30';['emiOut','principalOut','payableOut','interestOut','totalOut','periodOut'].forEach(id=>$(id).textContent='—');$('principal').focus()});$('simpleClear').addEventListener('click',()=>{$('principal').value='';$('rate').value='';hideCalculatedResults();$('principal').focus()});$('reset').addEventListener('click',reset);function printRelatedPreviewTable(){const layout=$('layout');let table=null;if(currentPage==='reports'&&layout.classList.contains('report-mode'))table=$('loanTable');else if(currentPage==='loanProfiles'&&!$('loanProfilePreview').classList.contains('hidden'))table=$('loanProfileTable');if(!table||!table.querySelector('tbody tr')){showToast('There is no preview table to print on this page.');return}document.body.classList.add('rg-print-preview');table.classList.add('rg-print-target');const cleanup=()=>{document.body.classList.remove('rg-print-preview');table.classList.remove('rg-print-target')};window.addEventListener('afterprint',cleanup,{once:true});window.print()}$('printTop').addEventListener('click',printRelatedPreviewTable);['principal','rate','duration','unit','frequency','downPayment','emiFrequency','dayBasis','principalFreq','interestFreq','principalStartMode','principalFirstMonth','principalDayMode','principalSetDay','interestStartMode','interestFirstMonth','interestDayMode','interestSetDay'].forEach(id=>$(id).addEventListener('input',hideCalculatedResults));
+function reset(){hideCalculatedResults();$('profileName').value='';$('principal').value='';$('rate').value='';$('duration').value='';$('downPayment').value='';$('unit').value='years';$('frequency').value='12';$('dayBasis').value='365';$('principalFreq').value='1';$('interestFreq').value='1';$('principalStartMode').value='month';$('interestStartMode').value='month';syncScheduleMonthOptions('principal');syncScheduleMonthOptions('interest');setScheduleMonth('principal','');setScheduleMonth('interest',getScheduleMonth('principal'));$('principalDayMode').value='set';$('principalSetDay').value='1';$('interestScheduleMode').value='same';setScheduleMonth('interest',getScheduleMonth('principal'));$('interestDayMode').value='set';$('interestSetDay').value='1';syncInterestScheduleFields();const pMonthMode=$('principalStartMode').value==='month';$('principalFirstMonthWrap').classList.toggle('hidden',!pMonthMode);$('principalDayModeWrap').classList.toggle('hidden',!pMonthMode);$('principalSetDayWrap').classList.toggle('hidden',!pMonthMode||$('principalDayMode').value!=='set');calculate()}for(const id of ['nav','mobileTabs'])modes.filter(([key])=>['simple','compound','emi','loan'].includes(key)).forEach(([key,ico,name])=>{let b=document.createElement('button');b.dataset.mode=key;b.innerHTML='<span class="ico">'+ico+'</span><span>'+name+'</span>';b.addEventListener('click',()=>{calculatorMenuOpen=false;setMode(key)});$(id).append(b)});const calculatorTab=document.querySelector('.primary-tab[data-page="calculator"]');if(calculatorTab){$('nav').classList.add('calculator-submenu');calculatorTab.after($('nav'))}$('layout')?.after($('mobileTabs'));const runCalculation=()=>{const p=Number($('principal').value),rate=Number($('rate').value),duration=Number($('duration').value);const durationValid=active==='simple'||($('duration').value!==''&&duration>0&&Number.isFinite(duration));const valid=p>0&&Number.isFinite(p)&&$('rate').value!==''&&rate>=0&&Number.isFinite(rate)&&durationValid&&(active!=='emi'||$('downPayment').value===''||(Number($('downPayment').value)>=0&&Number($('downPayment').value)<=100));if(!valid){hideCalculatedResults();return}resultsApproved=true;$('results').classList.remove('hidden');if(active==='simple')$('simpleInterestBreakdown').classList.remove('hidden');calculate()};$('calculate').addEventListener('click',runCalculation);$('simpleCalculate').addEventListener('click',runCalculation);$('compoundCalculate').addEventListener('click',runCalculation);$('compoundClear').addEventListener('click',()=>{['principal','rate','duration'].forEach(id=>$(id).value='');$('frequency').value='12';hideCalculatedResults();$('principal').focus()});$('emiCalculate').addEventListener('click',runCalculation);$('emiClear').addEventListener('click',()=>{['principal','downPayment','duration','rate'].forEach(id=>$(id).value='');$('emiFrequency').value='30';['emiOut','principalOut','payableOut','interestOut','totalOut','periodOut'].forEach(id=>$(id).textContent='—');$('principal').focus()});$('simpleClear').addEventListener('click',()=>{$('principal').value='';$('rate').value='';hideCalculatedResults();$('principal').focus()});$('reset').addEventListener('click',reset);function buildReportPrintHeader(){
+ const slot=$('reportsPreviewSlot'),old=slot.querySelector('.rg-report-print-header');if(old)old.remove();
+ const profile=getLoanProfiles().find(p=>p.name===$('reportProfileFilter').value)||{};
+ const principal=Number($('tableTotalPrincipal').dataset.value||$('sumPrincipal').dataset.value||profile.principal||0);
+ const principalPaid=Number($('tableTotalPrincipalPaid').dataset.value||$('sumPaid').dataset.value||0);
+ const interest=Number($('tableTotalInterest').dataset.value||$('sumInterest').dataset.value||0);
+ const total=Number($('tableTotalPaid').dataset.value||$('sumTotal').dataset.value||0);
+ const issueValue=profile.issue||$('loanIssueDate').value||'';
+ let issueText='—',maturityText='—';
+ if(/^\\d{4}-\\d{2}-\\d{2}$/.test(String(issueValue))){
+  const issue=dateOnly(issueValue);issueText=displayBsDate(issue)+' / '+displayDate(issue);
+  const unit=profile.unit||$('unit').value,duration=Number(profile.duration||$('duration').value||0);
+  const maturity=unit==='days'?new Date(issue.getFullYear(),issue.getMonth(),issue.getDate()+duration):addMonths(issue,Math.round(duration*(unit==='months'?1:12)));
+  maturityText=displayBsDate(maturity)+' / '+displayDate(maturity);
+ }
+ const meta=[
+  ['Loan Profile',profile.name||$('reportProfileFilter').value||'—'],
+  ['Principal Amount',money(principal)],
+  ['Annual Interest Rate',String(profile.rate??$('rate').value??'—')+'%'],
+  ['Duration',String(profile.duration??$('duration').value??'—')+' '+String(profile.unit||$('unit').value||'')],
+  ['Loan Issue Date',issueText],['Maturity Date',maturityText],
+  ['Principal Frequency',normalizeInstallmentFrequency(profile.pFreq||$('principalFreq').value)],
+  ['Interest Frequency',normalizeInstallmentFrequency(profile.iFreq||$('interestFreq').value)]
+ ];
+ const header=document.createElement('section');header.className='rg-report-print-header';
+ header.innerHTML='<h1>RG INTEREST CALCULATOR</h1><h2>LOAN REPAYMENT SCHEDULE</h2><div class="rg-report-print-meta">'+meta.map(([k,v])=>'<div><b>'+escapeProfileText(k)+':</b> '+escapeProfileText(v)+'</div>').join('')+'</div><div class="rg-report-print-totals"><div>Total Principal<strong>'+money(principal)+'</strong></div><div>Principal Paid<strong>'+money(principalPaid)+'</strong></div><div>Total Interest<strong>'+money(interest)+'</strong></div><div>Total Instalment<strong>'+money(total)+'</strong></div></div>';
+ slot.insertBefore(header,slot.firstChild);
+}
+function printRelatedPreviewTable(){
+ const layout=$('layout');let table=null;
+ if(currentPage==='reports'&&layout.classList.contains('report-mode'))table=$('loanTable');
+ else if(currentPage==='loanProfiles'&&!$('loanProfilePreview').classList.contains('hidden'))table=$('loanProfileTable');
+ if(!table||!table.querySelector('tbody tr')){showToast('There is no preview table to print on this page.');return}
+ if(currentPage==='reports')buildReportPrintHeader();
+ document.body.classList.add('rg-print-preview');table.classList.add('rg-print-target');
+ const cleanup=()=>{document.body.classList.remove('rg-print-preview');table.classList.remove('rg-print-target');$('reportsPreviewSlot').querySelector('.rg-report-print-header')?.remove()};
+ window.addEventListener('afterprint',cleanup,{once:true});window.print();
+}$('printTop').addEventListener('click',printRelatedPreviewTable);['principal','rate','duration','unit','frequency','downPayment','emiFrequency','dayBasis','principalFreq','interestFreq','principalStartMode','principalFirstMonth','principalDayMode','principalSetDay','interestStartMode','interestFirstMonth','interestDayMode','interestSetDay'].forEach(id=>$(id).addEventListener('input',hideCalculatedResults));
 $('interestScheduleMode').addEventListener('change',()=>{syncInterestScheduleFields();hideCalculatedResults()});
 $('principalStartMode').addEventListener('change',()=>{const month=$('principalStartMode').value==='month';$('principalFirstMonthWrap').classList.toggle('hidden',!month);$('principalDayModeWrap').classList.toggle('hidden',!month);$('principalSetDayWrap').classList.toggle('hidden',!month||$('principalDayMode').value!=='set');calculate()});
 $('principalDayMode').addEventListener('change',()=>{$('principalSetDayWrap').classList.toggle('hidden',$('principalDayMode').value!=='set'||$('principalStartMode').value!=='month');calculate()});
