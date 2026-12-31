@@ -414,6 +414,7 @@ html,body{max-width:100%;overflow-x:hidden}
 <script>
 /* Move report and profile sections only after the full page markup exists. */
 (function(){
+ document.querySelectorAll('[id]').forEach(node=>{if(!node.hasAttribute('data-original-id'))node.dataset.originalId=node.id});
  const byId=id=>document.getElementById(id);
  const reportFilter=byId('reportFilterWrap'),reportPreview=byId('loanPreview');
  const filterSlot=byId('reportsFilterSlot'),previewSlot=byId('reportsPreviewSlot'),listSlot=byId('loanProfilesListSlot');
@@ -428,6 +429,7 @@ html,body{max-width:100%;overflow-x:hidden}
   window.__rgMoveProfileFormToCalculator=()=>homeSlot.appendChild(form);
  }
 })();
+</script>
 <div class="toast" id="appToast" role="status" aria-live="polite"></div>
 <dialog class="standard-dialog" id="aboutDialog"><div class="dialog-head"><div><h2>About RG Interest Calculator</h2><p>RG Apps · Smart • Simple • Accurate</p></div><button class="dialog-close" data-close="aboutDialog" aria-label="Close">×</button></div><div class="dialog-body"><div class="about-brand"><img src="icon-192.png" alt="RG logo"><div><strong>RG Interest Calculator</strong><span>Version 1.0</span></div></div><p>Simple interest, compound interest, EMI and loan repayment calculations in one place.</p><p>Part of the RG Apps family, with a consistent interface, responsive layout and Nepali BS / Gregorian AD date support.</p></div><div class="dialog-actions"><button class="btn primary" data-close="aboutDialog">Close</button></div></dialog>
 <dialog class="standard-dialog" id="settingsDialog"><div class="dialog-head"><div><h2>Settings</h2><p>Application preferences</p></div><button class="dialog-close" data-close="settingsDialog" aria-label="Close">×</button></div><div class="dialog-body"><div class="settings-field"><label for="calendarLanguage">Calendar Language</label><select id="calendarLanguage"><option value="en">English</option><option value="ne">नेपाली</option></select><p class="settings-help">Date formats: BS yyyy-mm-dd · AD dd-mmm-yyyy.</p></div></div><div class="dialog-actions"><button class="btn" data-close="settingsDialog">Cancel</button><button class="btn primary" id="saveSettings">Save Settings</button></div></dialog>
