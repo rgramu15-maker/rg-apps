@@ -293,7 +293,12 @@ html,body{max-width:100%;overflow-x:hidden}
 
 /* Report print follows the repository Print sample: report heading, loan details,
    compact totals, then a continuous multi-page repayment table. */
-.rg-report-print-header{display:none}
+.rg-report-print-header{display:block;margin:0 0 14px;padding:16px 18px;background:#fff;border:1px solid var(--line);border-radius:12px;color:var(--ink);font-family:Arial,sans-serif}
+.rg-report-print-header h1{margin:0 0 5px;text-align:center;font-size:17px;font-weight:800;letter-spacing:.3px}
+.rg-report-print-header h2{margin:0 0 13px;text-align:center;font-size:14px;font-weight:750}
+.rg-report-print-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 18px;font-size:13px;line-height:1.45}
+.rg-report-print-meta>div{min-width:0}
+@media(max-width:560px){.rg-report-print-header{padding:13px}.rg-report-print-meta{grid-template-columns:1fr;gap:5px}}
 @media print{
  @page{size:Letter portrait;margin:12mm}
  body.rg-print-preview>*{visibility:hidden!important}
@@ -772,7 +777,7 @@ $('loanProfileTable').addEventListener('click',e=>{
  else if(b.dataset.profileAction==='delete'){if(!confirm('Delete loan profile "'+p.name+'"?'))return;a.splice(index,1);localStorage.setItem(PROFILE_KEY,JSON.stringify(a));autoBackup();refreshReportFilter();renderLoanProfiles();showToast('Loan profile deleted.')}
 });
 
-$('reportProfileFilter').addEventListener('change',()=>{const name=$('reportProfileFilter').value.trim();const x=getLoanProfiles().find(p=>p.name===name);if(x)applyLoanProfile(x);else showToast('Please select a loan profile from the list.');});
+$('reportProfileFilter').addEventListener('change',()=>{const name=$('reportProfileFilter').value.trim();const x=getLoanProfiles().find(p=>p.name===name);if(x){applyLoanProfile(x);if(currentPage==='reports')buildReportPrintHeader(false)}else showToast('Please select a loan profile from the list.');});
 localStorage.removeItem('rgic-payments');
 function goPage(page,restoring=false){
  const previousPage=currentPage;
@@ -792,7 +797,7 @@ function goPage(page,restoring=false){
  $('loanProfilesPage').classList.toggle('hidden',page!=='loanProfiles');
  $('aboutPage').classList.toggle('hidden',page!=='about');
  if(page==='home')updateHomeLoanCount();
- if(page==='reports'){setMode('report');$('reportFilterWrap').classList.remove('hidden');$('loanPreview').classList.remove('hidden');const selected=getLoanProfiles().find(p=>p.name===$('reportProfileFilter').value);if(selected)applyLoanProfile(selected)}
+ if(page==='reports'){setMode('report');$('reportFilterWrap').classList.remove('hidden');$('loanPreview').classList.remove('hidden');const selected=getLoanProfiles().find(p=>p.name===$('reportProfileFilter').value);if(selected){applyLoanProfile(selected);buildReportPrintHeader(false)}}
  if(page==='loanProfiles'){setMode('loanProfile');closeLoanProfileForm();$('loanProfileFilterBox').classList.remove('hidden');$('loanProfilePreview').classList.remove('hidden');renderLoanProfiles()}
  if(page==='calculator'&&(active==='report'||previousPage==='loanProfiles')){window.__rgSkipCalculatorStateSave=previousPage==='loanProfiles';setMode('simple');window.__rgSkipCalculatorStateSave=false;}
 }
