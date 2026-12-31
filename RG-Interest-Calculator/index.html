@@ -444,6 +444,43 @@ html,body{max-width:100%;overflow-x:hidden}
 #reportsPage [data-original-id="loanTable"] td:nth-child(6){width:15%}
 #reportsPage [data-original-id="loanTable"] th:nth-child(7),
 #reportsPage [data-original-id="loanTable"] td:nth-child(7){width:21%}
+
+/* Final loan schedule preview/print layout */
+@media screen{
+ #reportsPage #reportsPreviewSlot [data-original-id="loanPreview"],
+ #calculatorPage [data-original-id="loanPreview"]{width:100%;min-width:0}
+ #reportsPage #reportsPreviewSlot [data-original-id="loanTable"],
+ #calculatorPage [data-original-id="loanPreview"] [data-original-id="loanTable"]{width:100%;border-collapse:collapse}
+}
+@media print{
+ @page{size:A4 portrait;margin:10mm}
+ body.rg-print-preview #reportsPage,
+ body.rg-print-preview #calculatorPage{font-family:Arial,sans-serif!important;color:#111!important}
+ body.rg-print-preview .rg-report-print-header{display:block!important;width:100%!important}
+ body.rg-print-preview .rg-report-print-header h1,
+ body.rg-print-preview .rg-report-print-header h2{text-align:center!important;color:#111!important}
+ body.rg-print-preview .rg-report-print-meta{grid-template-columns:1fr 1fr!important;gap:3px 14px!important}
+ body.rg-print-preview .rg-report-print-totals{grid-template-columns:repeat(4,minmax(0,1fr))!important;text-align:right!important}
+ body.rg-print-preview #reportsPreviewSlot,
+ body.rg-print-preview #reportsPage .rg-print-target,
+ body.rg-print-preview #calculatorPage .rg-print-target{width:100%!important;max-width:100%!important}
+ body.rg-print-preview table.rg-print-target{width:100%!important;min-width:0!important;table-layout:fixed!important;font-size:7.5pt!important}
+ body.rg-print-preview table.rg-print-target th,
+ body.rg-print-preview table.rg-print-target td{padding:4px 3px!important;border:1px solid #777!important;white-space:normal!important;overflow-wrap:anywhere!important;color:#111!important}
+ body.rg-print-preview table.rg-print-target th{text-align:center!important;font-weight:700!important}
+ body.rg-print-preview table.rg-print-target td{text-align:right!important;font-variant-numeric:tabular-nums}
+ body.rg-print-preview table.rg-print-target td:first-child{text-align:center!important}
+ body.rg-print-preview table.rg-print-target td:nth-child(2),
+ body.rg-print-preview table.rg-print-target td:nth-child(3){text-align:center!important}
+ body.rg-print-preview table.rg-print-target tbody tr{break-inside:avoid!important;page-break-inside:avoid!important}
+ body.rg-print-preview .shared-greeting,
+ body.rg-print-preview .top,
+ body.rg-print-preview .primary-tabs,
+ body.rg-print-preview .mobile-tabs{display:none!important}
+ body.rg-print-preview .rg-report-print-header,
+ body.rg-print-preview #reportsPreviewSlot,
+ body.rg-print-preview #reportsPreviewSlot *{visibility:visible!important}
+}
 </style></head><body>
 <header class="top"><img class="logo" src="icon-192.png" alt="RG logo"><div class="brand"><h1>RG Interest Calculator</h1></div><button class="header-settings" id="settingsOpen" type="button" aria-label="Settings" title="Settings">⚙</button></header><nav class="primary-tabs" id="primaryTabs" aria-label="Main navigation"><button class="primary-tab active" data-page="home">⌂ <span>Main Page</span></button><button class="primary-tab" data-page="calculator">▦ <span>Calculator</span></button><button class="primary-tab" data-page="reports">▤ <span>Reports</span></button><button class="primary-tab" data-page="settings">⚙ <span>Settings</span></button><div class="settings-menu settings-submenu hidden" id="settingsMenu"><button data-menu="language">Language</button><button data-menu="loanProfile">Loan Profile</button><button data-menu="backup">Backup</button><button data-menu="backupFolder">Backup Folder Setting</button><button data-menu="restore">Restore</button><button data-menu="about">About Us</button><button data-menu="logout">Log Out</button></div></nav>
 <section class="greeting-box shared-greeting"><div class="greeting-message" id="rgGreetingText">👋 शुभ प्रभात · Good Morning</div><div class="greeting-welcome">🙏 Welcome To RG Interest Calculator 🙏</div><div class="greeting-datetime"><span>Miti: <b id="rgGreetingMiti">—</b></span><span>Date: <b id="rgGreetingDate">—</b></span><span>Weekday: <b id="rgGreetingWeekday">—</b></span><span>Time: <b id="rgGreetingTime">—</b></span></div></section><section class="page-panel" id="homePage"><div class="page-heading"><h2>Main Page</h2><p>RG Interest Calculator overview</p></div><div class="action-box rg-shared-actions"><button class="btn" data-page-print>⎙ Print</button><button class="btn" data-xlsx-export>⇧ Export Excel</button><button class="btn" data-xlsx-import>⇩ Import Excel</button></div><div class="form-box"><h3>Loan Overview</h3><p class="hint">Your saved loan profiles will appear here.</p><div class="results"><div class="result"><small>Loan Profiles</small><strong id="homeLoanCount">0</strong></div></div></div><div class="filter-box"><h3>Quick Access</h3><div class="quick-access-links"><a href="#" class="quick-access-link" data-goto="calculator">Open Calculator</a><a href="#" class="quick-access-link" data-goto="reports">View Reports</a></div></div></section><section class="page-panel hidden" id="aboutPage"><div class="page-heading"><h2>About Us</h2><p>RG Apps · Smart • Simple • Accurate</p></div><div class="action-box rg-shared-actions"><button class="btn" data-page-print>⎙ Print</button><button class="btn" data-xlsx-export>⇧ Export Excel</button><button class="btn" data-xlsx-import>⇩ Import Excel</button></div><div class="form-box"><div class="about-brand"><img src="icon-192.png" alt="RG logo"><div><strong>RG Interest Calculator</strong><span>Version 1.0</span></div></div><p>Simple interest, compound interest, EMI and loan repayment calculations in one place.</p><p>Part of the RG Apps family, with a consistent interface, responsive layout and Nepali BS / Gregorian AD date support.</p></div></section><main class="wrap hidden" id="calculatorPage"><div class="intro"><div><h2 id="activePageTitle">Simple Interest</h2></div></div><section class="action-box" id="calculatorActionBox" aria-label="Action Box"><button class="btn" id="printTop">⎙ Print</button><button class="btn" data-xlsx-export>⇧ Export Excel</button><button class="btn" data-xlsx-import>⇩ Import Excel</button></section>
@@ -625,10 +662,11 @@ function printRelatedPreviewTable(){
   window.addEventListener('afterprint',()=>document.body.classList.remove('rg-calculator-print','rg-calculator-print-simple'),{once:true});window.print();return;
  }
  const layout=$('layout');let table=null;
- if((currentPage==='reports'&&layout.classList.contains('report-mode'))||(currentPage==='calculator'&&active==='loan'&&!$('loanPreview').classList.contains('hidden')))table=$('loanTable');
+ const isLoanReport=(currentPage==='reports'&&layout.classList.contains('report-mode'))||(currentPage==='calculator'&&active==='loan'&&!$('loanPreview').classList.contains('hidden'));
+ if(isLoanReport)table=$('loanTable');
  else if(currentPage==='loanProfiles'&&!$('loanProfilePreview').classList.contains('hidden'))table=$('loanProfileTable');
  if(!table||!table.querySelector('tbody tr')){showToast('There is no preview table to print on this page.');return}
- if(currentPage==='reports'||(currentPage==='calculator'&&active==='loan'))buildReportPrintHeader(currentPage==='calculator');
+ if(isLoanReport)buildReportPrintHeader(currentPage==='calculator');
  document.body.classList.add('rg-print-preview');
  if(currentPage==='loanProfiles')document.body.classList.add('rg-print-profiles');
  table.classList.add('rg-print-target');
