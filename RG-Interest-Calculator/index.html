@@ -551,8 +551,8 @@ $('interestSetDayWrap').classList.toggle('hidden',!separate||$('interestDayMode'
 }
 function clearLoanSchedule(){ $('loanTable').querySelector('tbody').innerHTML='';['sumPrincipal','sumPaid','sumInterest','sumTotal','sumBalance'].forEach(id=>{const el=$(id);el.textContent=money(0);el.dataset.value='0'});$('sumCount').textContent='0'}
 function calculateLoanSchedule(p,r,t){const issue=$('loanIssueDate').value;if(!issue){$('loanIssueDate').focus();$('formula').textContent='Please select the Loan Issued Date.';clearLoanSchedule();return false}const start=dateOnly(issue);let end;if($('unit').value==='days')end=new Date(start.getFullYear(),start.getMonth(),start.getDate()+Number($('duration').value));else end=addMonths(start,Math.round(Number($('duration').value)*($('unit').value==='years'?12:1)));if(!(end>start)){ $('formula').textContent='Loan duration must be greater than zero.';clearLoanSchedule();return false}
-const pFreq=normalizeInstallmentFrequency($('principalFreq').value),iFreq=pFreq;
-$('principalFreq').value=pFreq;$('interestFreq').value=pFreq;
+const pFreq=normalizeInstallmentFrequency($('principalFreq').value),iFreq=normalizeInstallmentFrequency($('interestFreq').value);
+$('principalFreq').value=pFreq;$('interestFreq').value=iFreq;
 const issueMonth=issue.slice(0,7);
 const pMonth=getScheduleMonth('principal')||issueMonth;
 const pFirst=monthDueDate(pMonth,$('principalDayMode').value,$('principalSetDay').value);
