@@ -300,7 +300,11 @@ html,body{max-width:100%;overflow-x:hidden}
 .rg-report-print-meta>div{min-width:0}
 @media(max-width:560px){.rg-report-print-header{padding:13px}.rg-report-print-meta{grid-template-columns:1fr;gap:5px}}
 @media print{
- @page{size:Letter portrait;margin:12mm}
+ @page{size:Letter portrait;margin:16mm 12mm 18mm}
+ @page{
+  @bottom-left{content:"RG Interest Calculator";font-family:Arial,sans-serif;font-size:8px;color:#333;vertical-align:top;border-top:0.5px solid #999;padding-top:5px}
+  @bottom-right{content:"Page " counter(page) " of " counter(pages);font-family:Arial,sans-serif;font-size:8px;color:#333;vertical-align:top;border-top:0.5px solid #999;padding-top:5px}
+ }
  body.rg-print-preview>*{visibility:hidden!important}
  body.rg-print-preview #reportsPage,
  body.rg-print-preview #reportsPage .rg-report-print-header,
@@ -318,6 +322,10 @@ html,body{max-width:100%;overflow-x:hidden}
  body.rg-print-preview .rg-report-print-totals strong{display:block!important;font-size:10px!important}
  body.rg-print-preview #reportsPreviewSlot{display:block!important;margin:0!important;padding:0!important}
  body.rg-print-preview #reportsPreviewSlot [data-original-id="loanPreview"]{display:block!important;margin:0!important;padding:0!important;border:0!important;background:#fff!important}
+ body.rg-print-preview #reportsPreviewSlot [data-original-id="loanSummary"],
+ body.rg-print-preview #reportsPreviewSlot .loan-summary-card{display:none!important}
+ body.rg-print-preview table.rg-print-target th[data-action-column],
+ body.rg-print-preview table.rg-print-target td[data-action-column]{display:none!important}
  body.rg-print-preview #reportsPreviewSlot .table-scroll{display:block!important;overflow:visible!important;margin:0!important;border:0!important}
  body.rg-print-preview table.rg-print-target{display:table!important;position:static!important;width:100%!important;min-width:0!important;margin:0!important;padding:0!important;background:#fff!important;box-shadow:none!important;border:0!important;border-collapse:collapse!important;table-layout:auto!important;font-size:8px!important;break-inside:auto!important}
  body.rg-print-preview table.rg-print-target thead{display:table-header-group!important}
@@ -705,7 +713,18 @@ function printRelatedPreviewTable(){
  document.body.classList.add('rg-print-preview');
  if(currentPage==='loanProfiles')document.body.classList.add('rg-print-profiles');
  table.classList.add('rg-print-target');
- const cleanup=()=>{document.body.classList.remove('rg-print-preview','rg-print-profiles');table.classList.remove('rg-print-target');$('reportsPreviewSlot').querySelector('.rg-report-print-header')?.remove()};
+ const actionCells=[];
+ if(isLoanReport){
+  const headerCells=Array.from(table.querySelectorAll('thead th'));
+  headerCells.forEach((cell,index)=>{
+   if(cell.textContent.trim().toLowerCase()==='action'){
+    [cell,...Array.from(table.querySelectorAll('tbody tr, tfoot tr')).map(row=>row.children[index]).filter(Boolean)].forEach(node=>{
+     node.dataset.actionColumn='true';actionCells.push(node);
+    });
+   }
+  });
+ }
+ const cleanup=()=>{document.body.classList.remove('rg-print-preview','rg-print-profiles');table.classList.remove('rg-print-target');actionCells.forEach(node=>delete node.dataset.actionColumn);$('reportsPreviewSlot').querySelector('.rg-report-print-header')?.remove()};
  window.addEventListener('afterprint',cleanup,{once:true});window.print();
 }$('printTop').addEventListener('click',printRelatedPreviewTable);['principal','rate','duration','unit','frequency','downPayment','emiFrequency','dayBasis','principalFreq','interestFreq','principalStartMode','principalFirstMonth','principalDayMode','principalSetDay','interestStartMode','interestFirstMonth','interestDayMode','interestSetDay'].forEach(id=>$(id).addEventListener('input',hideCalculatedResults));
 $('interestScheduleMode').addEventListener('change',()=>{syncInterestScheduleFields();hideCalculatedResults()});
