@@ -1023,4 +1023,98 @@ refreshReportFilter();setMode('simple');readBackupHandle().then(h=>{if(h&&$('bac
 })();
 </script>
 
+
+<script>
+/* RGIC_FULL_APP_LANGUAGE_V1 — UI-only language layer; calculation/data logic remains untouched. */
+(function(){
+ const translations={
+  "RG Interest Calculator":"आरजी ब्याज गणक",
+  "Main Page":"मुख्य पृष्ठ","Calculator":"गणक","Reports":"प्रतिवेदन","Settings":"सेटिङ","Language":"भाषा",
+  "Loan Profile":"ऋण विवरण","Backup":"ब्याकअप","Backup Folder Setting":"ब्याकअप फोल्डर सेटिङ","Restore":"पुनःस्थापना","About Us":"हाम्रोबारे","Log Out":"बाहिरिनुहोस्",
+  "Welcome To RG Interest Calculator":"आरजी ब्याज गणकमा स्वागत छ","Miti:":"मिति:","Date:":"मिति:","Weekday:":"बार:","Time:":"समय:",
+  "RG Interest Calculator overview":"आरजी ब्याज गणकको परिचय","Actions":"कार्यहरू","Print":"प्रिन्ट","Export Excel":"एक्सेल निर्यात","Import Excel":"एक्सेल आयात",
+  "Loan Overview":"ऋण विवरण","Your saved loan profiles will appear here.":"तपाईंले सुरक्षित गर्नुभएका ऋण विवरणहरू यहाँ देखिनेछन्।","Loan Profiles":"ऋण विवरणहरू",
+  "Quick Access":"छिटो पहुँच","Open Calculator":"गणक खोल्नुहोस्","View Reports":"प्रतिवेदन हेर्नुहोस्",
+  "About Us":"हाम्रोबारे","Smart • Simple • Accurate":"स्मार्ट • सरल • सटीक",
+  "Simple interest, compound interest, EMI and loan repayment calculations in one place.":"साधारण ब्याज, चक्रवृद्धि ब्याज, ईएमआई र ऋण भुक्तानीको हिसाब एउटै ठाउँमा।",
+  "Part of the RG Apps family, with a consistent interface, responsive layout and Nepali BS / Gregorian AD date support.":"आरजी एप्स परिवारको एक भाग। एउटै शैलीको इन्टरफेस, अनुकूल लेआउट तथा नेपाली वि.सं. / अंग्रेजी ई.सं. मिति सुविधा।",
+  "Simple Interest":"साधारण ब्याज","Compound Interest":"चक्रवृद्धि ब्याज","EMI Calculator":"ईएमआई गणक","Loan Calculator":"ऋण गणक","Report":"प्रतिवेदन",
+  "Interest is added to the balance at each compounding period.":"प्रत्येक चक्रमा बाँकी रकममा ब्याज थपिन्छ।",
+  "Calculate fixed monthly instalments for a loan.":"ऋणको निश्चित किस्ता गणना गर्नुहोस्।",
+  "Calculate principal instalments and interest on the outstanding balance.":"साँवा किस्ता र बाँकी साँवामा लाग्ने ब्याज गणना गर्नुहोस्।",
+  "View repayment schedules by loan profile.":"ऋण विवरणअनुसार भुक्तानी तालिका हेर्नुहोस्।",
+  "Principal Amount":"साँवा रकम","Tender Amount":"बिल रकम","Annual Interest Rate (%)":"वार्षिक ब्याजदर (%)","Duration":"अवधि","Duration Unit":"अवधि एकाइ",
+  "Years":"वर्ष","Months":"महिना","Days":"दिन","Compounding Frequency":"ब्याज गणना आवृत्ति","Daily":"दैनिक","Weekly":"साप्ताहिक","Fortnightly":"पाक्षिक","Monthly":"मासिक","Quarterly":"त्रैमासिक","Half-yearly":"अर्धवार्षिक","Semi-yearly":"अर्धवार्षिक","Yearly":"वार्षिक",
+  "Down Payment (%)":"अग्रिम भुक्तानी (%)","Instalment Type":"किस्ता प्रकार","Day Count Basis":"दिन गणना आधार","365 days":"३६५ दिन","360 days":"३६० दिन",
+  "Principal Payment Frequency":"साँवा भुक्तानी आवृत्ति","Interest Payment Frequency":"ब्याज भुक्तानी आवृत्ति","Tertial (Every 4 Months)":"चार महिनामा एकपटक","Semi-Yearly":"अर्धवार्षिक","Yearly":"वार्षिक",
+  "Principal Payment Date":"साँवा भुक्तानी मिति","Year is fixed to the Loan Issued year.":"वर्ष ऋण जारी भएको वर्षअनुसार निश्चित हुन्छ।","Selected Month":"छानिएको महिना",
+  "Principal Payment Month / Year":"साँवा भुक्तानी महिना / वर्ष","Month":"महिना","Year":"वर्ष","Principal Payment Day":"साँवा भुक्तानी दिन",
+  "First of Month":"महिनाको पहिलो दिन","Set Day":"दिन तोक्नुहोस्","End of Month":"महिनाको अन्तिम दिन","Principal – Set Day":"साँवा भुक्तानीको तोकिएको दिन",
+  "Interest Payment Date":"ब्याज भुक्तानी मिति","Same as Principal":"साँवा भुक्तानीकै दिन","Set Separately":"छुट्टै तोक्नुहोस्","Interest Payment Month / Year":"ब्याज भुक्तानी महिना / वर्ष","Interest Payment Day":"ब्याज भुक्तानी दिन","Interest – Set Day":"ब्याज भुक्तानीको तोकिएको दिन",
+  "Calculate":"गणना गर्नुहोस्","Clear":"खाली गर्नुहोस्","Save Profile":"विवरण सुरक्षित गर्नुहोस्","Cancel":"रद्द गर्नुहोस्","Input":"इनपुट","Result":"नतिजा",
+  "Interest Amount":"ब्याज रकम","Interest":"ब्याज","Total Amount":"जम्मा रकम","Effective Duration":"वास्तविक अवधि","Number of Instalment":"किस्ता संख्या","Instalment":"किस्ता","Loan Amount":"ऋण रकम","Downpayment":"अग्रिम भुक्तानी",
+  "Daily":"दैनिक","Weekly":"साप्ताहिक","Monthly":"मासिक","Quarterly":"त्रैमासिक","Semi-yearly":"अर्धवार्षिक","Yearly":"वार्षिक","Principal":"साँवा","Total":"जम्मा",
+  "S.N.":"क्र.सं.","MITI":"मिति","DATE":"मिति","PRINCIPAL":"साँवा","INSTALMENT":"किस्ता","OF PRINCIPAL":"साँवाको","INTEREST":"ब्याज","TOTAL":"जम्मा","TOTAL INSTALMENT":"जम्मा किस्ता",
+  "Loan Summary":"ऋण सारांश","Total Principal":"कुल साँवा","Total Principal Paid":"भुक्तानी भएको कुल साँवा","Total Interest":"कुल ब्याज","Total Amount Paid":"कुल भुक्तानी रकम","Remaining Principal":"बाँकी साँवा","Number of Instalments":"किस्ता संख्या",
+  "Select Profile":"विवरण छान्नुहोस्","Repayment schedule by loan profile":"ऋण विवरणअनुसार भुक्तानी तालिका","Search profile name...":"ऋण विवरण खोज्नुहोस्...","Profile Name":"विवरणको नाम","Principal":"साँवा","Rate":"दर","Loan Issue Date":"ऋण जारी मिति","Action":"कार्य","No loan profiles saved yet.":"अहिलेसम्म कुनै ऋण विवरण सुरक्षित गरिएको छैन।",
+  "Create and manage loan profiles":"ऋण विवरण सिर्जना तथा व्यवस्थापन गर्नुहोस्","New Loan Profile":"नयाँ ऋण विवरण","Edit Loan Profile":"ऋण विवरण सम्पादन","Copy Loan Profile":"ऋण विवरण प्रतिलिपि","Update Profile":"विवरण अद्यावधिक गर्नुहोस्",
+  "Please enter a Loan Profile Name.":"कृपया ऋण विवरणको नाम लेख्नुहोस्।","Please select Loan Issue Date.":"कृपया ऋण जारी मिति छान्नुहोस्।","Enter a valid principal, interest rate and duration.":"कृपया सही साँवा, ब्याजदर र अवधि प्रविष्ट गर्नुहोस्।",
+  "Please select a valid Loan Issue Date.":"कृपया सही ऋण जारी मिति छान्नुहोस्।","No changes to save.":"सुरक्षित गर्न कुनै परिवर्तन छैन।","A loan profile with this name already exists.":"यो नामको ऋण विवरण पहिले नै छ।","Original profile not found.":"मूल ऋण विवरण भेटिएन।",
+  "Loan profile updated successfully.":"ऋण विवरण सफलतापूर्वक अद्यावधिक भयो।","Loan profile saved successfully.":"ऋण विवरण सफलतापूर्वक सुरक्षित भयो।","Loan profile deleted.":"ऋण विवरण मेटाइयो।","Delete loan profile":"ऋण विवरण मेटाउने",
+  "Please select a loan profile from the list.":"कृपया सूचीबाट ऋण विवरण छान्नुहोस्।","Settings saved successfully.":"सेटिङ सफलतापूर्वक सुरक्षित भयो।",
+  "Application preferences":"एपका प्राथमिकताहरू","Calendar Language":"क्यालेन्डर तथा एप भाषा","Date formats: BS yyyy-mm-dd · AD dd-mmm-yyyy.":"मिति ढाँचा: वि.सं. yyyy-mm-dd · ई.सं. dd-mmm-yyyy।",
+  "English":"अंग्रेजी","नेपाली":"नेपाली","Version 1.0":"संस्करण १.०","Close":"बन्द गर्नुहोस्",
+  "Please select the Loan Issued Date.":"कृपया ऋण जारी मिति छान्नुहोस्।","Loan duration must be greater than zero.":"ऋण अवधि शून्यभन्दा बढी हुनुपर्छ।",
+  "Backup saved: Latest/Previous in Rg apps/RG Interest Calculator/Backup.":"ब्याकअप सुरक्षित भयो: Rg apps/RG Interest Calculator/Backup मा Latest/Previous फाइल।",
+  "Automatic backup is not configured. Use Manual Backup to authorize your Downloads folder.":"स्वचालित ब्याकअप सेट गरिएको छैन। Downloads फोल्डर अनुमति दिन Manual Backup प्रयोग गर्नुहोस्।",
+  "Automatic backup could not run. Check Downloads folder authorization in Settings.":"स्वचालित ब्याकअप हुन सकेन। Settings मा Downloads फोल्डरको अनुमति जाँच गर्नुहोस्।",
+  "This browser cannot securely select a backup folder. Use a supported browser with folder access.":"यो ब्राउजरबाट सुरक्षित रूपमा ब्याकअप फोल्डर छान्न मिलेन। फोल्डर पहुँच भएको समर्थित ब्राउजर प्रयोग गर्नुहोस्।",
+  "Please select the actual Downloads folder as the base folder. No backup was written.":"कृपया वास्तविक Downloads फोल्डर छान्नुहोस्। कुनै ब्याकअप लेखिएन।",
+  "Downloads folder authorized for RG backups.":"आरजी ब्याकअपका लागि Downloads फोल्डरलाई अनुमति दिइयो।",
+  "Excel library is unavailable. Check your internet connection and reload.":"एक्सेल लाइब्रेरी उपलब्ध छैन। इन्टरनेट जडान जाँचेर पुनः खोल्नुहोस्।",
+  "Excel data imported successfully.":"एक्सेल डाटा सफलतापूर्वक आयात भयो।","Excel export failed: ":"एक्सेल निर्यात असफल भयो: ","Excel import failed: ":"एक्सेल आयात असफल भयो: ",
+  "Selected: Downloads":"छानिएको: Downloads","Copy":"प्रतिलिपि","Edit":"सम्पादन","Delete":"मेटाउनुहोस्",
+  "RG Interest Calculator · Version 1.0":"आरजी ब्याज गणक · संस्करण १.०",
+  "Formula: Simple Interest = (Principal × Rate × Time) ÷ 100":"सूत्र: साधारण ब्याज = (साँवा × ब्याजदर × समय) ÷ १००",
+  "Formula: A = P × (1 + r/n)^(n×t)":"सूत्र: A = P × (1 + r/n)^(n×t)",
+  "Loan Summary":"ऋण सारांश"
+ };
+ const english=new Map(Object.entries(translations).map(([en,ne])=>[ne,en]));
+ const langKey='rgic-calendar-language';
+ const getLang=()=>localStorage.getItem(langKey)||'en';
+ function convert(value){
+  const lang=getLang();if(!value||!String(value).trim())return value;
+  const raw=String(value),trim=raw.trim();
+  const out=lang==='ne'?(translations[trim]||trim):(english.get(trim)||trim);
+  return raw.replace(trim,out);
+ }
+ function apply(root=document){
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+  nodes.forEach(n=>{const p=n.parentElement;if(!p||/^(SCRIPT|STYLE|TEXTAREA|INPUT|OPTION)$/i.test(p.tagName))return;const next=convert(n.nodeValue);if(next!==n.nodeValue)n.nodeValue=next});
+  root.querySelectorAll?.('input[placeholder],input[aria-label],button[aria-label],button[title],img[alt],select[aria-label],.settings-help').forEach(el=>{
+   ['placeholder','aria-label','title','alt'].forEach(a=>{if(el.hasAttribute(a)){const v=convert(el.getAttribute(a));if(v!==el.getAttribute(a))el.setAttribute(a,v)}});
+  });
+  root.querySelectorAll?.('option').forEach(el=>{const v=convert(el.textContent);if(v!==el.textContent)el.textContent=v});
+ }
+ let applying=false;
+ function refresh(){
+  if(applying)return;applying=true;
+  try{apply(document);const lang=getLang();const title=document.querySelector('.brand h1');if(title)title.textContent=lang==='ne'?'आरजी ब्याज गणक':'RG Interest Calculator';
+   const select=document.getElementById('calendarLanguage');if(select){select.options[0].text=lang==='ne'?'अंग्रेजी':'English';select.options[1].text='नेपाली';}
+   document.documentElement.lang=lang==='ne'?'ne':'en';
+  }finally{applying=false}
+ }
+ const observer=new MutationObserver(records=>{
+  if(applying)return;applying=true;
+  try{for(const rec of records){if(rec.type==='characterData'){const v=convert(rec.target.nodeValue);if(v!==rec.target.nodeValue)rec.target.nodeValue=v}else rec.addedNodes.forEach(node=>{if(node.nodeType===Node.TEXT_NODE){const v=convert(node.nodeValue);if(v!==node.nodeValue)node.nodeValue=v}else if(node.nodeType===Node.ELEMENT_NODE)apply(node)})}}finally{applying=false}
+ });
+ observer.observe(document.body,{subtree:true,childList:true,characterData:true});
+ window.__rgApplyAppLanguage=refresh;
+ refresh();
+ const save=document.getElementById('saveSettings');
+ if(save)save.addEventListener('click',()=>setTimeout(refresh,0));
+})();
+</script>
+
 </body></html>
