@@ -370,6 +370,8 @@ html,body{max-width:100%;overflow-x:hidden}
  body.rg-calculator-print #calculatorPage #simpleInterestBreakdown{display:grid!important}
  body.rg-calculator-print-simple #calculatorPage #results{display:none!important}
  body.rg-calculator-print-simple #calculatorPage #simpleInterestBreakdown{display:grid!important}
+ body.rg-calculator-print-emi #calculatorPage #emiPreview{display:none!important}
+ body.rg-calculator-print-emi #calculatorPage .foot{display:block!important;position:static!important;margin-top:18px!important;padding-top:8px!important;border-top:1px solid #777!important;text-align:center!important;color:#333!important;font-size:11px!important}
  body.rg-calculator-print:not(.rg-calculator-print-simple) #calculatorPage #results{display:grid!important}
  body.rg-calculator-print:not(.rg-calculator-print-simple) #calculatorPage #simpleInterestBreakdown{display:none!important}
  body.rg-print-preview.rg-print-profiles #reportsPage{display:none!important;visibility:hidden!important}
@@ -702,7 +704,8 @@ function printRelatedPreviewTable(){
   if(!resultsApproved){showToast('Calculate first, then print the result.');return}
   document.body.classList.add('rg-calculator-print');
   if(active==='simple')document.body.classList.add('rg-calculator-print-simple');
-  window.addEventListener('afterprint',()=>document.body.classList.remove('rg-calculator-print','rg-calculator-print-simple'),{once:true});window.print();return;
+  if(active==='emi')document.body.classList.add('rg-calculator-print-emi');
+  window.addEventListener('afterprint',()=>document.body.classList.remove('rg-calculator-print','rg-calculator-print-simple','rg-calculator-print-emi'),{once:true});window.print();return;
  }
  const layout=$('layout');let table=null;
  const isLoanReport=(currentPage==='reports'&&layout.classList.contains('report-mode'))||(currentPage==='calculator'&&active==='loan'&&!$('loanPreview').classList.contains('hidden'));
