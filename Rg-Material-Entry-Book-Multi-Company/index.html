@@ -2118,7 +2118,7 @@ function parseLooseDate(text,mode){
 function activeFiscalRange(){
  const c=db.companies.find(x=>x.id===db.activeCompany?.[db.active]&&x.user===db.active);
  const fy=String(c?.fiscalYear||'').trim();
- const m=fy.match(/^(\\d{4})\\s*[/\\-]\\s*(\\d{2,4})$/);
+ const m=fy.match(/^(\d{4})\s*(?:\/|-)\s*(\d{2,4})$/);
  if(!m)return null;
  const startYear=Number(m[1]),endYear=Number(m[2].length===2?String(startYear).slice(0,2)+m[2]:m[2]);
  const endDays=BS_MONTH_DAYS[endYear];
