@@ -1961,6 +1961,7 @@ function settings(){const L=(en,ne)=>tr(en,ne),selected=lang==='np';return `<h1>
 <button class="panel setting-row setting-link" onclick="startRestore()"><span><b>${L('Restore','रिस्टोर')}</b><small>${L('Restore data from a backup file','ब्याकअप फाइलबाट डाटा फर्काउनुहोस्')}</small></span><span>⇧</span></button>
 
 <button class="panel setting-row setting-link" onclick="go('about')"><span><b>${L('About Us','हाम्रो बारेमा')}</b><small>${L('Application and developer information','एप र निर्माताको जानकारी')}</small></span><span>›</span></button>
+<button class="panel setting-row setting-link" onclick="logout()" style="color:var(--red)"><span><b>${L('Log Out','लग आउट')}</b><small>${L('Sign out of this account on this device','यो उपकरणबाट आफ्नो खाताबाट बाहिर निस्कनुहोस्')}</small></span><span>⇥</span></button>
 </div>`}
 let languageOpen=false;
 function toggleLanguageMenu(){languageOpen=!languageOpen;render()}
