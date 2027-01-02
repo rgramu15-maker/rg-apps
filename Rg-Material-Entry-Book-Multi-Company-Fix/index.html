@@ -2530,7 +2530,7 @@ const RG_NP_UI={
 function rgTranslateUi(root){const r=root||document;const reverse=Object.fromEntries(Object.entries(RG_NP_UI).map(([en,ne])=>[ne,en]));const dict=lang==='np'?RG_NP_UI:reverse;const walk=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);let n;while((n=walk.nextNode())){const par=n.parentElement;if(!par||/^(SCRIPT|STYLE|TEXTAREA|INPUT|OPTION)$/i.test(par.tagName)||par.closest('[data-user-content]'))continue;const raw=n.nodeValue,trim=raw.trim();if(!trim)continue;let val=dict[trim];if(!val){val=trim;for(const [en,ne] of Object.entries(dict)){if(en.length>2&&val.includes(en))val=val.split(en).join(ne)}}if(val!==trim)n.nodeValue=raw.replace(trim,val)}
  r.querySelectorAll('input[placeholder],textarea[placeholder],button[title],button[aria-label],select[aria-label]').forEach(el=>{for(const a of ['placeholder','title','aria-label']){const v=el.getAttribute(a);if(v&&dict[v])el.setAttribute(a,dict[v])}});
 }
-function rgIconForButton(t){const x=String(t||'').toLowerCase();if(/print|प्रिन्ट/.test(x))return '🖨️';if(/excel|import|आयात/.test(x))return '📥';if(/export|निर्यात|download|डाउनलोड/.test(x))return '📤';if(/delete|remove|मेटाउनु/.test(x))return '🗑️';if(/edit|सम्पादन/.test(x))return '✏️';if(/save|सुरक्षित|update|अद्यावधिक/.test(x))return '💾';if(/search|खोज/.test(x))return '🔍';if(/filter|छनोट/.test(x))return '⚙️';if(/setting|सेटिङ/.test(x))return '⚙️';if(/report|प्रतिवेदन/.test(x))return '📊';if(/login|लगइन/.test(x))return '🔐';if(/logout|लगआउट/.test(x))return '🚪';if(/add|new|create|थप|नयाँ|बनाउनु/.test(x))return '➕';if(/view|हेर्नु/.test(x))return '👁️';if(/back|पछाडि/.test(x))return '⬅️';if(/next|अर्को|continue|अगाडि/.test(x))return '➡️';if(/restore|पुनःस्थापना/.test(x))return '♻️';if(/close|बन्द|cancel|रद्द/.test(x))return '✖️';if(/party|पार्टी/.test(x))return '👥';if(/company|कम्पनी/.test(x))return '🏢';if(/account|खाता/.test(x))return '📒';if(/item|सामान/.test(x))return '📦';if(/language|भाषा/.test(x))return '🌐';return '🔹'}
+function rgIconForButton(t){const x=String(t||'').toLowerCase();if(/print|प्रिन्ट/.test(x))return '🖨️';if(/excel|import|आयात/.test(x))return '📥';if(/export|निर्यात|download|डाउनलोड/.test(x))return '📤';if(/delete|remove|मेटाउनु/.test(x))return '🗑️';if(/edit|सम्पादन/.test(x))return '✏️';if(/save|सुरक्षित|update|अद्यावधिक/.test(x))return '💾';if(/search|खोज/.test(x))return '🔍';if(/filter|छनोट/.test(x))return '⚙️';if(/setting|सेटिङ/.test(x))return '⚙️';if(/report|प्रतिवेदन/.test(x))return '📊';if(/login|लगइन/.test(x))return '🔐';if(/logout|लगआउट/.test(x))return '🚪';if(/add|new|create|थप|नयाँ|बनाउनु/.test(x))return '➕';if(/view|हेर्नु/.test(x))return '👁️';if(/back|पछाडि/.test(x))return '⬅️';if(/next|अर्को|continue|अगाडि/.test(x))return '➡️';if(/restore|पुनःस्थापना/.test(x))return '♻️';if(/close|बन्द|cancel|रद्द/.test(x))return '✖️';if(/party|पार्टी/.test(x))return '👥';if(/company|कम्पनी/.test(x))return '🏢';if(/account|खाता/.test(x))return '📒';if(/item|सामान/.test(x))return '📦';if(/language|भाषा/.test(x))return '🌐';return ''}
 function rgDecorateButtons(root){
  const r=root||document;
  const selector='button,input[type=button],input[type=submit],[role=button],a.btn,a.button,.btn:not(button)';
@@ -2553,10 +2553,10 @@ function rgDecorateButtons(root){
     else if(/next|right/.test(x))glyph='➡️';
     else if(/add|plus|new/.test(x))glyph='➕';
     else if(/search|find/.test(x))glyph='🔍';
-    else glyph='🔹';
+    else glyph='';
    }
-   const icon=document.createElement('span');icon.className='rg-button-icon';icon.setAttribute('aria-hidden','true');icon.textContent=glyph;
-   if(b.tagName==='INPUT'){b.value=glyph+' '+b.value}else{b.insertBefore(icon,b.firstChild);if(content)b.insertBefore(document.createTextNode(' '),icon.nextSibling)}
+   if(glyph){const icon=document.createElement('span');icon.className='rg-button-icon';icon.setAttribute('aria-hidden','true');icon.textContent=glyph;
+    if(b.tagName==='INPUT'){b.value=glyph+' '+b.value}else{b.insertBefore(icon,b.firstChild);if(content)b.insertBefore(document.createTextNode(' '),icon.nextSibling)}}
   }
   b.dataset.rgIconDone='1';
  });
