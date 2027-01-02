@@ -1,4 +1,4 @@
-const CACHE_NAME="rg-material-entry-book-multi-v1.0.4";
+const CACHE_NAME="rg-material-entry-book-multi-v1.0.5";
 const APP_SHELL=["./","./index.html","./RG_Material_Entry_Book_1.7.html","./manifest.webmanifest","./icon.svg","./rg-calendar.js","./rg-calendar.css"];
 self.addEventListener("install",event=>{event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(APP_SHELL)).then(()=>self.skipWaiting()));});
 self.addEventListener("activate",event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE_NAME).map(key=>caches.delete(key)))).then(()=>self.clients.claim()));});
