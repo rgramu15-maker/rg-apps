@@ -2866,5 +2866,5 @@ function rgMobileSubmenuDock(){
 }
 shell=function(){let h=rgShellWithDesktopGroups();const dock=rgMobileSubmenuDock();const at=h.indexOf('<nav class="mobilebottom">');if(at>=0&&dock)h=h.slice(0,at)+dock+h.slice(at);return h;};
 
-const rgCompanyPortalShell=shell;shell=function(){let h=rgCompanyPortalShell();const c=db.companies.find(x=>x.id===db.activeCompany[db.active]&&x.user===db.active);const label=c?(lang==='np'?c.name+' · कम्पनी बदल्नुहोस्':c.name+' · Switch company'):(lang==='np'?'कम्पनी पोर्टल':'Companies');return h.replace('</header>', '<button type="button" class="btn" style="margin-left:auto;margin-right:14px;white-space:nowrap" onclick="openCompanyPortal()">'+esc(label)+'</button></header>')};
+
 render();</script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(e=>console.warn("PWA service worker:",e)));}</script></body></html>
