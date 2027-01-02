@@ -1132,7 +1132,7 @@ function mastersSubNav(){const np=lang==='np';const L=(en,ne)=>np?ne:en;return `
 function setReportTab(t){reportTab=t;render()}
 function reportDateDefaults(){
   const fy=activeFiscalRange();
-  if(fy){reportFrom=fy.from;reportTo=fy.to;return;}
+  if(fy){if(!reportFrom||!isActiveFiscalDate(reportFrom))reportFrom=fy.from;if(!reportTo||!isActiveFiscalDate(reportTo))reportTo=fy.to;return;}
   if(!reportFrom||!reportTo){
     const n=new Date();const y=n.getFullYear(),m=String(n.getMonth()+1).padStart(2,'0');
     reportFrom=reportFrom||(y+'-'+m+'-01');
