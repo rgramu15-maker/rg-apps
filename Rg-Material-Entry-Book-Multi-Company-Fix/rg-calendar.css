@@ -316,3 +316,58 @@
     font-size: 12px;
   }
 }
+
+
+/* RG Calendar layout restoration: spacious popup, aligned selectors and seven-column grid. */
+.rg-calendar-host{
+  position:relative!important;
+  z-index:40!important;
+  width:100%!important;
+  min-width:0!important;
+}
+.rg-calendar-host .rgc-popup{
+  position:absolute!important;
+  top:calc(100% + 8px)!important;
+  left:0!important;
+  right:auto!important;
+  width:320px!important;
+  min-width:280px!important;
+  max-width:min(360px,calc(100vw - 40px))!important;
+  padding:16px!important;
+  border:1px solid #d7e2da!important;
+  border-radius:16px!important;
+  background:#fff!important;
+  box-shadow:0 12px 30px rgba(16,41,28,.16)!important;
+  z-index:9999!important;
+}
+.rg-calendar-host .rgc-popup[hidden]{display:none!important}
+.rg-calendar-host .rgc-title{
+  min-height:44px!important;
+  margin-bottom:14px!important;
+  border-radius:10px!important;
+  background:#eaf5ed!important;
+  color:#176b43!important;
+  font-size:16px!important;
+}
+.rg-calendar-host .rgc-selectors{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  gap:12px!important;
+  justify-content:stretch!important;
+  margin-bottom:14px!important;
+}
+.rg-calendar-host .rgc-selectors label{min-width:0!important;width:100%!important}
+.rg-calendar-host .rgc-selectors input{width:100%!important;min-width:0!important}
+.rg-calendar-host .rgc-week,
+.rg-calendar-host .rgc-days{
+  display:grid!important;
+  grid-template-columns:repeat(7,minmax(0,1fr))!important;
+  gap:6px!important;
+}
+.rg-calendar-host .rgc-days button,
+.rg-calendar-host .rgc-days span{min-height:38px!important;border-radius:9px!important;font-size:14px!important}
+.rg-calendar-host .rgc-footer{margin-top:14px!important;padding-top:12px!important;font-size:13px!important}
+@media(max-width:420px){
+ .rg-calendar-host .rgc-popup{width:320px!important;max-width:calc(100vw - 40px)!important;padding:13px!important}
+ .rg-calendar-host .rgc-days button,.rg-calendar-host .rgc-days span{min-height:36px!important;font-size:13px!important}
+}
