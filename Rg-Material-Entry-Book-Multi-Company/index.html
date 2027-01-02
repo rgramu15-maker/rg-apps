@@ -1099,7 +1099,7 @@ input:focus,select:focus,textarea:focus{outline-color:#16834b!important;border-c
 }
 </style>
 
-<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"></head><body><div id="root"></div><div id="toast" class="toast hide"></div><script>
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="stylesheet" href="./rg-calendar.css"></head><body><div id="root"></div><div id="toast" class="toast hide"></div><script src="./rg-calendar.js"></script><script>
 /* ============================================================
  * ON-SCREEN APP VERSION RULE (About Us + entire UI):
  *   Always display APP_VERSION = "1.0.16"
@@ -2177,32 +2177,24 @@ function setBsdateValue(wrap,iso){
   refreshBsdateDisplay(wrap);
 }
 function enhanceDateInput(input){
-  if(!input||input.dataset.bsEnhanced)return;
-  input.dataset.bsEnhanced='1';
-  const wrap=document.createElement('div');wrap.className='bsdate-wrap';
-  input.parentNode.insertBefore(wrap,input);
-  input.classList.add('bsdate-native');input.classList.add('searchselect-native'); /* visually hidden but in form */
+  if(!input||input.dataset.rgCalendarEnhanced)return;
+  if(!window.RGCalendar){console.error('RG Calendar library not loaded');return}
+  input.dataset.rgCalendarEnhanced='1';
+  const host=document.createElement('div');host.className='rg-material-calendar';
+  input.parentNode.insertBefore(host,input);
+  input.classList.add('bsdate-native','searchselect-native');
   input.style.cssText='position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0';
-  const disp=document.createElement('input');
-  disp.type='text';disp.className='bsdate-display';disp.placeholder=dateMode==='bs'?'yyyy-mm-dd (BS)':'dd-mmm-yyyy (AD)';
-  disp.autocomplete='off';
-  const btn=document.createElement('button');btn.type='button';btn.className='bsdate-open';btn.setAttribute('aria-label','Open calendar');btn.textContent='📅';
-  const under=document.createElement('div');under.className='bsdate-ad-under';
-  wrap.appendChild(input);wrap.appendChild(disp);wrap.appendChild(btn);wrap.appendChild(under);
-  refreshBsdateDisplay(wrap);
-  btn.onclick=e=>{e.preventDefault();e.stopPropagation();const p=buildBsPopup(wrap);const open=!p.classList.contains('open');closeAllBsPopups(p);if(open){fillBsCalendar(wrap);p.classList.add('open')}else p.classList.remove('open')};
-  disp.addEventListener('focus',()=>closeAllBsPopups());
-  disp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();disp.blur()}});
-  disp.addEventListener('blur',()=>{
-    const typed=disp.value.trim();
-    if(!typed){setBsdateValue(wrap,'');return}
-    const iso=parseLooseDate(typed,dateMode);
-    if(iso)setBsdateValue(wrap,iso);else{refreshBsdateDisplay(wrap);toast(lang==='np'?'मिति पहिचान भएन। YYYY-MM-DD लेख्नुहोस्।':'Could not parse date. Use YYYY-MM-DD.')}
-  });
-  /* keep display in sync if value set programmatically */
-  const obs=new MutationObserver(()=>refreshBsdateDisplay(wrap));
+  const initial=()=>{if(!input.value)return '';const a=input.value.split('-').map(Number);const b=RGCalendar.convert.adToBs(a[0],a[1],a[2]);return b?String(b.year)+'-'+String(b.month).padStart(2,'0')+'-'+String(b.day).padStart(2,'0'):''};
+  const cal=new RGCalendar({container:host,mode:dateMode==='ad'?'AD':'BS',language:lang==='np'?'ne':'en',value:initial(),onChange:result=>{
+    if(!result||!result.ad)return;input.value=result.ad;
+    input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));
+    const label=host.querySelector('.rgc-field-label');if(label)label.textContent=lang==='np'?(cal.mode==='BS'?'वि.सं. मिति':'ई.सं. मिति'):(cal.mode==='BS'?'BS Date':'AD Date');
+  }});
+  const label=host.querySelector('.rgc-field-label');if(label)label.textContent=lang==='np'?'वि.सं. मिति':'BS Date';
+  const obs=new MutationObserver(()=>{const v=initial();if(v&&cal.getValue().bs!==v)cal.setValue(v)});
   obs.observe(input,{attributes:true,attributeFilter:['value']});
-  input.addEventListener('change',()=>refreshBsdateDisplay(wrap));
+  input.addEventListener('change',()=>{const v=initial();if(v&&cal.getValue().bs!==v)cal.setValue(v)});
+  input._rgCalendar=cal;
 }
 function initAllDateFields(root){
   (root||document).querySelectorAll('input[type="date"]').forEach(enhanceDateInput);
