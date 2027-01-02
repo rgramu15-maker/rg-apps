@@ -1131,6 +1131,8 @@ function mastersSubNav(){const np=lang==='np';const L=(en,ne)=>np?ne:en;return `
 
 function setReportTab(t){reportTab=t;render()}
 function reportDateDefaults(){
+  const fy=activeFiscalRange();
+  if(fy){reportFrom=fy.from;reportTo=fy.to;return;}
   if(!reportFrom||!reportTo){
     const n=new Date();const y=n.getFullYear(),m=String(n.getMonth()+1).padStart(2,'0');
     reportFrom=reportFrom||(y+'-'+m+'-01');
@@ -1144,8 +1146,8 @@ function inDateRange(d,from,to){
   if(to&&x>to)return false;
   return true;
 }
-function chalanRows(){return db.records.filter(x=>x.user===db.active&&x.book==='chalan')}
-function tradeRows(){return db.records.filter(x=>x.user===db.active&&x.book==='trade')}
+function chalanRows(){return activeFiscalRecords(db.records.filter(x=>x.user===db.active&&x.book==='chalan'))}
+function tradeRows(){return activeFiscalRecords(db.records.filter(x=>x.user===db.active&&x.book==='trade'))}
 function reportSideKeys(type){return type==='Sales'?{party:'salesParty',rate:'salesRate',deduction:'salesDeduction',condition:'salesCondition'}:{party:'purchaseParty',rate:'purchaseRate',deduction:'purchaseDeduction',condition:'purchaseCondition'}}
 function reportHasSide(x,type){
   const k=reportSideKeys(type);
@@ -1595,7 +1597,7 @@ function greetingBoxHtml(){
 </div>`;
 }
 function dashboard(){
-  const rs=db.records.filter(x=>x.user===db.active);
+  const rs=activeFiscalRecords(db.records.filter(x=>x.user===db.active));
   return `<h1>${lang==='np'?'ड्यासबोर्ड':'Dashboard'}</h1>
 <p class="muted">${lang==='np'?'तपाईंको अफलाइन कार्यक्षेत्रको सारांश।':'Your offline workspace overview.'}</p>
 <div class="grid">
@@ -1620,7 +1622,7 @@ function tradeCompletionView(sauda){
  const isPurchase=String(sauda.type||'Purchase').toLowerCase()==='purchase';
  const partyKey=isPurchase?'purchaseParty':'salesParty',rateKey=isPurchase?'purchaseRate':'salesRate';
  const rate=Number(sauda.rate),start=String(sauda.date||'');
- const matches=db.records.filter(x=>x.user===db.active&&x.book==='chalan'&&String(x.date||'')>=start&&String(x.item||'').trim().toLowerCase()===String(sauda.item||'').trim().toLowerCase()&&String(x[partyKey]||'').trim().toLowerCase()===String(sauda.party||'').trim().toLowerCase()&&Number(x[rateKey])===rate);
+ const matches=chalanRows().filter(x=>String(x.date||'')>=start&&String(x.item||'').trim().toLowerCase()===String(sauda.item||'').trim().toLowerCase()&&String(x[partyKey]||'').trim().toLowerCase()===String(sauda.party||'').trim().toLowerCase()&&Number(x[rateKey])===rate);
  const completedKg=matches.reduce((a,x)=>a+(Number(x.loadedWeight)||0),0);
  const factor=(String(sauda.unit||'').toLowerCase()==='mt'?1000:21000);
  const totalKg=(Number(sauda.qty)||0)*factor, pendingKg=Math.max(0,totalKg-completedKg);
@@ -1630,11 +1632,11 @@ function tradeCompletionView(sauda){
  const pct=totalKg>0?Math.min(100,completedKg/totalKg*100):0;
  return `<div class="panel" style="margin-top:16px" id="saudaCompletionReport"><div class="actions" style="justify-content:space-between"><h2>${L('Sauda vs Chalan Completion Report','सौदा बनाम चलान पूरा विवरण')}</h2><button class="btn" onclick="selectedTradeReportId=null;render()">${L('Close View','दृश्य बन्द')}</button></div><div class="grid"><div class="metric">${L('Sauda Quantity','सौदा परिमाण')}<strong>${fmt(Number(sauda.qty)||0)} ${esc(unitLabel)}</strong></div><div class="metric">${L('Completed','पूरा भएको')}<strong>${fmt(conv(completedKg))} ${esc(unitLabel)}</strong></div><div class="metric">${L('Pending','बाँकी')}<strong>${fmt(conv(pendingKg))} ${esc(unitLabel)}</strong></div><div class="metric">${L('Completion','पूरा प्रतिशत')}<strong>${fmt(pct)}%</strong></div></div><p class="muted">${L('Party','पार्टी')}: ${esc(sauda.party)} · ${L('Item','सामान')}: ${esc(sauda.item)} · ${L('Rate per KG','प्रति के.जी. दर')}: ${money(rate)} · ${L('Sauda Date','सौदा मिति')}: ${npNum(sauda.date)}</p><p class="muted">${L('Matching Chalan Entries','मिलेका चलान इन्ट्री')}: ${npNum(matches.length)} · ${L('Chalan quantity is counted in KG; 1 Gadi = 21,000 KG and 1 MT = 1,000 KG.','चलान परिमाण के.जी.मा गणना हुन्छ; १ गाडी = २१,००० के.जी. र १ एम.टी. = १,००० के.जी.')}</p></div>`;
 }
-function bookPage(book){if(book==='chalan')return chalanPage();let rs=db.records.filter(x=>x.user===db.active&&x.book===book).slice().reverse();let purchaseParties=db.parties.filter(x=>x.user===db.active&&['Both','Supplier'].includes(String(x.type||'Both')));let selected=selectedTradeReportId?rs.find(x=>x.id===selectedTradeReportId):null;let tradeEd=editTradeId?rs.find(x=>x.id===editTradeId):null;const tv=(k,d='')=>tradeEd?(tradeEd[k]??d):d;const headers=[L('Date','मिति'),L('Type','प्रकार'),L('Party','पार्टी'),L('Item','सामान'),L('Sauda Qty','सौदा परिमाण'),L('Unit','एकाइ'),L('Rate / KG','दर / के.जी.'),L('Completed','पूरा भएको'),L('Remaining Sauda','बाँकी सौदा'),L('Condition','शर्त'),L('Action','कार्य')];
- const rows=rs.map(x=>{const isP=String(x.type||'Purchase').toLowerCase()==='purchase',pk=isP?'purchaseParty':'salesParty',rk=isP?'purchaseRate':'salesRate';const startDate=String(x.date||'');const factor=String(x.unit||'').toLowerCase()==='mt'?1000:21000;const total=(Number(x.qty)||0)*factor;const done=db.records.filter(c=>c.user===db.active&&c.book==='chalan'&&String(c.date||'')>=startDate&&String(c.item||'').trim().toLowerCase()===String(x.item||'').trim().toLowerCase()&&String(c[pk]||'').trim().toLowerCase()===String(x.party||'').trim().toLowerCase()&&Number(c[rk])===Number(x.rate)).reduce((v,c)=>v+(Number(c.loadedWeight)||0),0);const unit=String(x.unit||'').toLowerCase()==='mt'?'MT':L('Gadi','गाडी');const cv=n=>unit==='MT'?n/1000:n/21000;const fmt=n=>npNum((Math.round(n*1000)/1000).toLocaleString('en-IN'));return `<tr><td>${npNum(esc(x.date))}</td><td>${esc(x.type||'-')}</td><td>${esc(x.party||'-')}</td><td>${esc(x.item||'-')}</td><td>${npNum(esc(x.qty||0))}</td><td>${esc(x.unit||'-')}</td><td>${money(x.rate)}</td><td>${fmt(cv(done))} ${unit}</td><td>${fmt(cv(Math.max(0,total-done)))} ${unit}</td><td>${esc(x.status||'-')}</td><td><button class="btn" type="button" onclick="selectedTradeReportId='${esc(x.id)}';render()">${L('View','हेर्नुहोस्')}</button> <button class="btn" type="button" onclick="editTrade('${esc(x.id)}')">${L('Edit','सम्पादन')}</button> <button class="btn danger" type="button" onclick="deleteTrade('${esc(x.id)}')">${L('Delete','मेटाउनुहोस्')}</button></td></tr>`}).join('');return `<h1>${L('Trade Entry','ट्रेड इन्ट्री')}</h1><p class="muted">${L('Record purchase and sales Sauda before billing.','बिलिङ अघि खरिद तथा बिक्री सौदा रेकर्ड गर्नुहोस्।')}</p><div class="panel"><h2>${tradeEd?L('Edit Sauda Entry','सौदा इन्ट्री सम्पादन'):L('New Sauda Entry','नयाँ सौदा इन्ट्री')}</h2><form onsubmit="addEntry(event,'${book}')"><div class="fields"><div class="field"><label>${L('Date','मिति')}</label><input name="date" type="date" required value="${esc(tv('date',new Date().toISOString().slice(0,10)))}"></div><div class="field"><label>${L('Sauda Type','सौदा प्रकार')}</label><select name="type" onchange="updateTradePartyOptions(this.value)"><option value="Purchase" ${String(tv('type','Purchase'))==='Purchase'?'selected':''}>${L('Purchase','खरिद')}</option><option value="Sales" ${String(tv('type'))==='Sales'?'selected':''}>${L('Sales','बिक्री')}</option></select></div><div class="field"><label>${L('Party','पार्टी')}</label><select name="party" required><option value="">${L('Select Party','पार्टी छान्नुहोस्')}</option>${db.parties.filter(x=>x.user===db.active&&['Both',String(tv('type','Purchase'))==='Purchase'?'Supplier':'Customer'].includes(String(x.type||'Both'))).map(x=>`<option value="${esc(x.name)}" ${tv('party')===x.name?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div><div class="field"><label>${L('Item / Commodity','सामान')}</label><input name="item" list="items" required placeholder="${L('Item name','सामानको नाम')}" value="${esc(tv('item'))}"><datalist id="items">${db.items.filter(x=>x.user===db.active).map(x=>`<option>${esc(x.name)}</option>`).join('')}</datalist></div><div class="field"><label>${L('Quantity','परिमाण')}</label><input name="qty" type="number" min="0.001" step="any" required value="${esc(tv('qty'))}"></div><div class="field"><label>${L('Unit','एकाइ')}</label><select name="unit" required><option value="MT" ${tv('unit','MT')==='MT'?'selected':''}>MT</option><option value="Vehicle" ${tv('unit')==='Vehicle'?'selected':''}>${L('Vehicle','गाडी')}</option></select></div><div class="field"><label>${L('Rate','दर')}</label><input name="rate" type="number" min="0" step="any" value="${esc(tv('rate'))}"></div><div class="field"><label>${L('Trade Condition','ट्रेड कन्डिसन')}</label><select name="status"><option value="Delivered" ${tv('status','Delivered')==='Delivered'?'selected':''}>Delivered</option><option value="Ex-Works" ${tv('status')==='Ex-Works'?'selected':''}>Ex-Works</option></select></div></div><div class="actions" style="margin-top:16px"><button class="btn primary" type="submit">${tradeEd?L('Update Entry','अपडेट गर्नुहोस्'):L('Save Entry','इन्ट्री सुरक्षित')}</button>${tradeEd?`<button class="btn" type="button" onclick="cancelEditTrade()">${L('Cancel','रद्द')}</button>`:`<button class="btn" type="reset">${L('Clear','खाली')}</button>`}</div></form></div><div class="panel" style="margin-top:16px"><h2>${L('Trade Register','ट्रेड रेजिस्टर')}</h2><div class="tablewrap"><table><thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows||`<tr><td colspan="11" class="muted">${L('No entries yet.','अहिलेसम्म कुनै इन्ट्री छैन।')}</td></tr>`}</tbody></table></div></div>${selected?tradeCompletionView(selected):''}`;}
+function bookPage(book){if(book==='chalan')return chalanPage();let rs=activeFiscalRecords(db.records.filter(x=>x.user===db.active&&x.book===book)).slice().reverse();let purchaseParties=db.parties.filter(x=>x.user===db.active&&['Both','Supplier'].includes(String(x.type||'Both')));let selected=selectedTradeReportId?rs.find(x=>x.id===selectedTradeReportId):null;let tradeEd=editTradeId?rs.find(x=>x.id===editTradeId):null;const tv=(k,d='')=>tradeEd?(tradeEd[k]??d):d;const headers=[L('Date','मिति'),L('Type','प्रकार'),L('Party','पार्टी'),L('Item','सामान'),L('Sauda Qty','सौदा परिमाण'),L('Unit','एकाइ'),L('Rate / KG','दर / के.जी.'),L('Completed','पूरा भएको'),L('Remaining Sauda','बाँकी सौदा'),L('Condition','शर्त'),L('Action','कार्य')];
+ const rows=rs.map(x=>{const isP=String(x.type||'Purchase').toLowerCase()==='purchase',pk=isP?'purchaseParty':'salesParty',rk=isP?'purchaseRate':'salesRate';const startDate=String(x.date||'');const factor=String(x.unit||'').toLowerCase()==='mt'?1000:21000;const total=(Number(x.qty)||0)*factor;const done=chalanRows().filter(c=>String(c.date||'')>=startDate&&String(c.item||'').trim().toLowerCase()===String(x.item||'').trim().toLowerCase()&&String(c[pk]||'').trim().toLowerCase()===String(x.party||'').trim().toLowerCase()&&Number(c[rk])===Number(x.rate)).reduce((v,c)=>v+(Number(c.loadedWeight)||0),0);const unit=String(x.unit||'').toLowerCase()==='mt'?'MT':L('Gadi','गाडी');const cv=n=>unit==='MT'?n/1000:n/21000;const fmt=n=>npNum((Math.round(n*1000)/1000).toLocaleString('en-IN'));return `<tr><td>${npNum(esc(x.date))}</td><td>${esc(x.type||'-')}</td><td>${esc(x.party||'-')}</td><td>${esc(x.item||'-')}</td><td>${npNum(esc(x.qty||0))}</td><td>${esc(x.unit||'-')}</td><td>${money(x.rate)}</td><td>${fmt(cv(done))} ${unit}</td><td>${fmt(cv(Math.max(0,total-done)))} ${unit}</td><td>${esc(x.status||'-')}</td><td><button class="btn" type="button" onclick="selectedTradeReportId='${esc(x.id)}';render()">${L('View','हेर्नुहोस्')}</button> <button class="btn" type="button" onclick="editTrade('${esc(x.id)}')">${L('Edit','सम्पादन')}</button> <button class="btn danger" type="button" onclick="deleteTrade('${esc(x.id)}')">${L('Delete','मेटाउनुहोस्')}</button></td></tr>`}).join('');return `<h1>${L('Trade Entry','ट्रेड इन्ट्री')}</h1><p class="muted">${L('Record purchase and sales Sauda before billing.','बिलिङ अघि खरिद तथा बिक्री सौदा रेकर्ड गर्नुहोस्।')}</p><div class="panel"><h2>${tradeEd?L('Edit Sauda Entry','सौदा इन्ट्री सम्पादन'):L('New Sauda Entry','नयाँ सौदा इन्ट्री')}</h2><form onsubmit="addEntry(event,'${book}')"><div class="fields"><div class="field"><label>${L('Date','मिति')}</label><input name="date" type="date" required value="${esc(tv('date',new Date().toISOString().slice(0,10)))}"></div><div class="field"><label>${L('Sauda Type','सौदा प्रकार')}</label><select name="type" onchange="updateTradePartyOptions(this.value)"><option value="Purchase" ${String(tv('type','Purchase'))==='Purchase'?'selected':''}>${L('Purchase','खरिद')}</option><option value="Sales" ${String(tv('type'))==='Sales'?'selected':''}>${L('Sales','बिक्री')}</option></select></div><div class="field"><label>${L('Party','पार्टी')}</label><select name="party" required><option value="">${L('Select Party','पार्टी छान्नुहोस्')}</option>${db.parties.filter(x=>x.user===db.active&&['Both',String(tv('type','Purchase'))==='Purchase'?'Supplier':'Customer'].includes(String(x.type||'Both'))).map(x=>`<option value="${esc(x.name)}" ${tv('party')===x.name?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div><div class="field"><label>${L('Item / Commodity','सामान')}</label><input name="item" list="items" required placeholder="${L('Item name','सामानको नाम')}" value="${esc(tv('item'))}"><datalist id="items">${db.items.filter(x=>x.user===db.active).map(x=>`<option>${esc(x.name)}</option>`).join('')}</datalist></div><div class="field"><label>${L('Quantity','परिमाण')}</label><input name="qty" type="number" min="0.001" step="any" required value="${esc(tv('qty'))}"></div><div class="field"><label>${L('Unit','एकाइ')}</label><select name="unit" required><option value="MT" ${tv('unit','MT')==='MT'?'selected':''}>MT</option><option value="Vehicle" ${tv('unit')==='Vehicle'?'selected':''}>${L('Vehicle','गाडी')}</option></select></div><div class="field"><label>${L('Rate','दर')}</label><input name="rate" type="number" min="0" step="any" value="${esc(tv('rate'))}"></div><div class="field"><label>${L('Trade Condition','ट्रेड कन्डिसन')}</label><select name="status"><option value="Delivered" ${tv('status','Delivered')==='Delivered'?'selected':''}>Delivered</option><option value="Ex-Works" ${tv('status')==='Ex-Works'?'selected':''}>Ex-Works</option></select></div></div><div class="actions" style="margin-top:16px"><button class="btn primary" type="submit">${tradeEd?L('Update Entry','अपडेट गर्नुहोस्'):L('Save Entry','इन्ट्री सुरक्षित')}</button>${tradeEd?`<button class="btn" type="button" onclick="cancelEditTrade()">${L('Cancel','रद्द')}</button>`:`<button class="btn" type="reset">${L('Clear','खाली')}</button>`}</div></form></div><div class="panel" style="margin-top:16px"><h2>${L('Trade Register','ट्रेड रेजिस्टर')}</h2><div class="tablewrap"><table><thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows||`<tr><td colspan="11" class="muted">${L('No entries yet.','अहिलेसम्म कुनै इन्ट्री छैन।')}</td></tr>`}</tbody></table></div></div>${selected?tradeCompletionView(selected):''}`;}
 
 function chalanPage(){
- let rs=db.records.filter(x=>x.user===db.active&&x.book==='chalan').slice().sort((a,b)=>(+a.sn||0)-(+b.sn||0));
+ let rs=chalanRows().slice().sort((a,b)=>(+a.sn||0)-(+b.sn||0));
  let parties=db.parties.filter(x=>x.user===db.active),items=db.items.filter(x=>x.user===db.active);
  // Party group filtering: Both is shared; Supplier belongs to Purchase; Customer belongs to Sales.
  let purchaseParties=parties.filter(x=>['Both','Supplier'].includes(String(x.type||'Both')));
@@ -1850,7 +1852,7 @@ function downloadXlsx(filename,rows){
 }
 function exportChalanXlsx(){
   const headers=['S.N.','DATE','VEHICLE NO','BHADA','ITEM','LOADED WEIGHT','DELIVERED WEIGHT','PURCHASE PARTY','PURCHASE RATE','PURCHASE CONDITION','DEDUCTION ON PURCHASE','SALES PARTY','DEDUCTION ON SALES','SALES CONDITION','SALES RATE','COMPANY'];
-  const rows=[headers,...db.records.filter(x=>x.user===db.active&&x.book==='chalan').map(x=>[x.sn,x.date,x.vehicleNo,x.bhada,x.item,x.loadedWeight,x.deliveredWeight,x.purchaseParty,x.purchaseRate,x.purchaseCondition,x.purchaseDeduction,x.salesParty,x.salesDeduction,x.salesCondition,x.salesRate,x.company])];
+  const rows=[headers,...chalanRows().map(x=>[x.sn,x.date,x.vehicleNo,x.bhada,x.item,x.loadedWeight,x.deliveredWeight,x.purchaseParty,x.purchaseRate,x.purchaseCondition,x.purchaseDeduction,x.salesParty,x.salesDeduction,x.salesCondition,x.salesRate,x.company])];
   downloadXlsx('Chalan_Report.xlsx',rows);
   toast(L('Excel (.xlsx) file downloaded','Excel (.xlsx) फाइल डाउनलोड भयो'));
 }
@@ -2113,6 +2115,24 @@ function parseLooseDate(text,mode){
     if(mi>=0){const ad=bsToAd(year,mi+1,day);return fmtAdIso(ad.y,ad.m,ad.d)}}
   return null;
 }
+function activeFiscalRange(){
+ const c=db.companies.find(x=>x.id===db.activeCompany?.[db.active]&&x.user===db.active);
+ const fy=String(c?.fiscalYear||'').trim();
+ const m=fy.match(/^(\\d{4})\\s*[/\\-]\\s*(\\d{2,4})$/);
+ if(!m)return null;
+ const startYear=Number(m[1]),endYear=Number(m[2].length===2?String(startYear).slice(0,2)+m[2]:m[2]);
+ const endDays=BS_MONTH_DAYS[endYear];
+ if(!BS_MONTH_DAYS[startYear]||!endDays)return null;
+ const start=bsToAd(startYear,4,1),end=bsToAd(endYear,12,endDays[11]);
+ if(!start||!end)return null;
+ return {from:fmtAdIso(start.year,start.month,start.day),to:fmtAdIso(end.year,end.month,end.day),startBs:startYear+'-04-01',endBs:endYear+'-12-'+String(endDays[11]).padStart(2,'0')};
+}
+function isActiveFiscalDate(value){
+ const range=activeFiscalRange();if(!range)return true;
+ const d=String(value||'').slice(0,10);
+ return !!d&&d>=range.from&&d<=range.to;
+}
+function activeFiscalRecords(rows){return rows.filter(x=>isActiveFiscalDate(x.date))}
 let dateMode=localStorage.getItem('rgMaterialBookDateMode')||'ad';
 function setDateMode(mode){dateMode=mode;localStorage.setItem('rgMaterialBookDateMode',mode);document.querySelectorAll('.bsdate-wrap').forEach(w=>refreshBsdateDisplay(w))}
 function refreshBsdateDisplay(wrap){
@@ -2191,9 +2211,13 @@ function enhanceDateInput(input){
   input.parentNode.insertBefore(host,input);
   input.classList.add('bsdate-native','searchselect-native');
   input.style.cssText='position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0';
+  const range=activeFiscalRange();
   const initial=()=>{if(!input.value)return '';const a=input.value.split('-').map(Number);const b=RGCalendar.convert.adToBs(a[0],a[1],a[2]);return b?String(b.year)+'-'+String(b.month).padStart(2,'0')+'-'+String(b.day).padStart(2,'0'):''};
+  if(range&&!isActiveFiscalDate(input.value))input.value=range.from;
   const cal=new RGCalendar({container:host,mode:dateMode==='ad'?'AD':'BS',language:lang==='np'?'ne':'en',value:initial(),onChange:result=>{
-    if(!result||!result.ad)return;input.value=result.ad;
+    if(!result||!result.ad)return;
+    if(!isActiveFiscalDate(result.ad)){toast(L('Date must be within the active fiscal year','मिति सक्रिय आर्थिक वर्षभित्र हुनुपर्छ'));const old=input.value;if(old&&isActiveFiscalDate(old)){const p=old.split('-').map(Number);cal.setValue(RGCalendar.convert.adToBs(p[0],p[1],p[2])&&(()=>{const b=RGCalendar.convert.adToBs(p[0],p[1],p[2]);return String(b.year)+'-'+String(b.month).padStart(2,'0')+'-'+String(b.day).padStart(2,'0')})());}else if(range)cal.setValue(range.startBs);return;}
+    input.value=result.ad;
     input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));
     const label=host.querySelector('.rgc-field-label');if(label)label.textContent=lang==='np'?(cal.mode==='BS'?'वि.सं. मिति':'ई.सं. मिति'):(cal.mode==='BS'?'BS Date':'AD Date');
   }});
@@ -2631,7 +2655,7 @@ function rgRefreshVoucherAccounts(){
   if(allowed.includes(current))sel.value=current;else sel.value='';
  });
 }
-function rgVoucherRows(){return db.records.filter(x=>x.user===db.active&&x.book==='transaction').sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||(+b.created||0)-(+a.created||0))}
+function rgVoucherRows(){return activeFiscalRecords(db.records.filter(x=>x.user===db.active&&x.book==='transaction')).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||(+b.created||0)-(+a.created||0))}
 function rgSaveVoucher(e){
  e.preventDefault();const f=e.target,o=Object.fromEntries(new FormData(f));
  o.amount=Number(o.amount);o.date=String(o.date||'').slice(0,10);
